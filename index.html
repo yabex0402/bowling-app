@@ -47,8 +47,13 @@ nav button:disabled{opacity:.4}
 progress{width:min(80%,20em);height:18px;accent-color:var(--go)}
 #nudge{display:flex;gap:8px;align-items:center}#nudge b{flex:1.5;font-size:16px;line-height:1.2}#nudge button{flex:1;min-height:50px;border:2px solid var(--go);border-radius:12px;font-size:22px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
 #live{position:absolute;right:8px;top:8px;width:92px;height:min(74%,250px);background:var(--paper);border-radius:10px;padding:4px}#live canvas{width:100%;height:100%;display:block}
-#res{position:absolute;inset:0;background:var(--paper);color:var(--ink);padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}
-#res canvas{width:100%;height:100%;min-height:0;display:block}#res dl{min-height:0}#res dd{font-size:clamp(24px,5.6vh,40px)}#res #rS{font-size:clamp(34px,8vh,62px)}
+#res{position:absolute;inset:0;background:var(--paper);color:var(--ink);padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:auto minmax(0,1fr);gap:10px 14px}
+.judge{flex:none;border-radius:12px;padding:8px 14px;color:#fff;background:#5a6872}.judge b{display:block;font-size:clamp(23px,7vw,32px);line-height:1.2}.judge span{display:block;font-size:16px;line-height:1.35}
+.judge b small{display:block;font-size:16px;line-height:1.35}
+.j-pocket{background:#1b7340}.j-light{background:#1463c4}.j-high{background:#a84a08}.j-ura{background:#7434ad}.j-out{background:#46545d}
+.item .tag{grid-column:1/-1;justify-self:start;color:#fff;font-size:15px;font-weight:700;border-radius:8px;padding:1px 9px;margin-top:4px}
+.steady{background:#fff;border:1px solid #d8d2c4;border-radius:12px;padding:10px 14px}.steady table{width:100%;border-collapse:collapse}.steady th{text-align:left;font-size:16px;color:var(--mute);font-weight:600;padding:3px 0}.steady td{text-align:right;font-weight:800;font-size:19px;white-space:nowrap}.steady thead th:not(:first-child){text-align:right;font-size:15px}
+#res .judge{grid-column:1/-1}#res canvas{width:100%;height:100%;min-height:0;display:block}#res dl{min-height:0}#res dd{font-size:clamp(22px,4.4vh,38px)}#res #rS{font-size:clamp(30px,6.4vh,58px)}
 .sets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg{display:flex;border:2px solid #8fa1ae;border-radius:12px;overflow:hidden}
 .seg button{flex:1;min-height:50px;font-weight:700;padding:0 2px;font-size:17px;white-space:nowrap}
@@ -80,8 +85,9 @@ dl div{border-top:3px solid var(--ink);padding-top:4px}
 dt{font-size:15px;line-height:1.25;color:var(--mute);font-weight:600}
 dd{margin:0;font-weight:800;font-size:32px;line-height:1.15;white-space:nowrap}
 dd small{font-size:17px;font-weight:700}
-#top .row{flex:none}#top .sub{border-color:var(--ink)}
+#top .row{flex:none;display:grid;grid-template-columns:1fr 1fr}#top .sub{border-color:var(--ink)}
 .note{margin:0;font-size:15px;color:var(--mute);flex:none}
+@media (max-height:640px){#res{grid-template-columns:1fr}#res canvas{display:none}#res dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}#res dt{white-space:nowrap;overflow:hidden;text-overflow:clip}#res .judge{padding:6px 12px}#res dd,#res #rS{font-size:26px}}
 @media (orientation:landscape) and (max-height:560px){
  #cam{flex-direction:row}#panel{width:300px;overflow:auto}.sets{grid-template-columns:1fr}
  header{display:none}nav button{min-height:42px}.big{min-height:56px}
@@ -107,7 +113,7 @@ dd small{font-size:17px;font-weight:700}
     <div id="zoom" role="group" aria-label="カメラの拡大" hidden><button data-z="1">1倍</button><button data-z="2">2倍</button></div>
     <div id="recmark" hidden>0:00</div>
     <div id="live" hidden><canvas id="liveLane"></canvas></div>
-    <div id="res" hidden><canvas id="resLane" role="img" aria-label="今回のライン"></canvas><dl><div><dt>球速</dt><dd id="rS"></dd></div><div><dt>▲ スパット（ARROWS）</dt><dd id="rA"></dd></div><div><dt>● 一番外（BREAKPOINT）</dt><dd id="rO"></dd></div><div><dt>ピン手前</dt><dd id="rE"></dd></div></dl></div>
+    <div id="res" hidden><div class="judge" id="resJ"></div><canvas id="resLane" role="img" aria-label="今回のライン"></canvas><dl><div><dt>球速</dt><dd id="rS"></dd></div><div><dt>▲ スパット</dt><dd id="rA"></dd></div><div><dt>● 一番外</dt><dd id="rO"></dd></div><div><dt>ピン手前</dt><dd id="rE"></dd></div></dl></div>
     <div id="msg"><p id="msgText">レーンを映すために、カメラを使います。</p><progress id="bar" max="1" value="0" hidden></progress><button class="big" id="camOn">カメラを始める</button><button class="sub" id="pickFile">過去の動画を分析する</button><button class="sub inst" hidden>ホーム画面に入れる</button><button class="sub" id="cancel" hidden>中止</button></div>
   </div>
   <div id="panel" hidden>
@@ -126,6 +132,7 @@ dd small{font-size:17px;font-weight:700}
 
 <section id="top" class="view" role="tabpanel" aria-labelledby="tabTop" hidden>
   <div class="seg" id="pick" role="group" aria-label="投球を選ぶ"></div>
+  <div class="judge" id="topJ"></div>
   <div class="board">
     <canvas id="lane" role="img" aria-label="レーンを上から見た図とボールの通ったライン"></canvas>
     <dl>
@@ -135,7 +142,7 @@ dd small{font-size:17px;font-weight:700}
       <div><dt>ピン手前</dt><dd id="ddE"></dd></div>
     </dl>
   </div>
-  <div class="row"><button class="sub" id="replay">再生</button><button class="sub" id="saveImg">画像で保存</button><button class="sub" id="saveClip">線つき動画</button></div>
+  <div class="row"><button class="sub" id="replay">再生</button><button class="sub" id="saveImg">画像で保存</button><button class="sub" id="saveClip">線つき動画</button><button class="sub" id="share">送る（LINEなど）</button></div>
   <p class="note" id="topNote"></p>
 </section>
 
@@ -150,7 +157,7 @@ dd small{font-size:17px;font-weight:700}
 <script src="mp4fix.js?v=1"></script>
 <script>
 'use strict';
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 const SAMPLES=[{"speed":26,"arrow":14,"arrowB":13.05,"out":10,"outB":9.77,"outFt":40.2,"entry":17,"entryB":16.0,"p":[[0.0,11.17,13.41],[0.034,12.03,13.35],[0.068,12.89,13.27],[0.103,13.76,13.19],[0.137,14.62,13.1],[0.171,15.47,12.99],[0.205,16.33,12.88],[0.239,17.19,12.77],[0.273,18.04,12.64],[0.308,18.89,12.51],[0.342,19.74,12.38],[0.376,20.59,12.24],[0.41,21.44,12.1],[0.444,22.28,11.96],[0.479,23.12,11.82],[0.513,23.97,11.67],[0.547,24.81,11.53],[0.581,25.65,11.38],[0.615,26.48,11.24],[0.649,27.32,11.1],[0.684,28.15,10.96],[0.718,28.99,10.83],[0.752,29.82,10.7],[0.786,30.64,10.58],[0.82,31.47,10.46],[0.855,32.3,10.35],[0.889,33.12,10.24],[0.923,33.94,10.15],[0.957,34.77,10.06],[0.991,35.58,9.98],[1.025,36.4,9.92],[1.06,37.22,9.86],[1.094,38.03,9.82],[1.128,38.85,9.79],[1.162,39.66,9.77],[1.196,40.47,9.77],[1.23,41.27,9.78],[1.265,42.08,9.81],[1.299,42.89,9.86],[1.333,43.69,9.92],[1.367,44.49,10.0],[1.401,45.29,10.1],[1.436,46.09,10.22],[1.47,46.88,10.36],[1.504,47.68,10.52],[1.538,48.47,10.71],[1.572,49.27,10.91],[1.606,50.06,11.14],[1.641,50.84,11.4],[1.675,51.63,11.67],[1.709,52.42,11.98],[1.743,53.2,12.31],[1.777,53.98,12.67],[1.812,54.76,13.05],[1.846,55.54,13.47],[1.88,56.32,13.91],[1.914,57.09,14.39],[1.948,57.87,14.89],[1.982,58.64,15.43],[2.017,59.4,16.0]]},{"speed":25,"arrow":16,"arrowB":15.12,"out":8,"outB":7.79,"outFt":43.4,"entry":15,"entryB":14.87,"p":[[0.0,13.47,15.5],[0.034,14.28,15.3],[0.069,15.1,15.1],[0.103,15.91,14.88],[0.138,16.73,14.65],[0.172,17.54,14.42],[0.207,18.35,14.18],[0.241,19.16,13.93],[0.276,19.97,13.67],[0.31,20.78,13.41],[0.345,21.58,13.15],[0.379,22.38,12.89],[0.413,23.19,12.62],[0.448,23.99,12.35],[0.482,24.79,12.08],[0.517,25.59,11.81],[0.551,26.39,11.54],[0.586,27.18,11.27],[0.62,27.98,11.01],[0.655,28.77,10.75],[0.689,29.56,10.49],[0.724,30.35,10.25],[0.758,31.14,10.0],[0.793,31.93,9.77],[0.827,32.72,9.54],[0.861,33.5,9.33],[0.896,34.28,9.12],[0.93,35.07,8.93],[0.965,35.85,8.74],[0.999,36.63,8.57],[1.034,37.41,8.41],[1.068,38.18,8.27],[1.103,38.96,8.15],[1.137,39.73,8.04],[1.172,40.51,7.95],[1.206,41.28,7.88],[1.24,42.05,7.83],[1.275,42.82,7.8],[1.309,43.59,7.79],[1.344,44.35,7.81],[1.378,45.12,7.85],[1.413,45.88,7.92],[1.447,46.64,8.01],[1.482,47.4,8.14],[1.516,48.16,8.29],[1.551,48.92,8.47],[1.585,49.68,8.69],[1.62,50.43,8.94],[1.654,51.19,9.22],[1.688,51.94,9.53],[1.723,52.69,9.89],[1.757,53.44,10.28],[1.792,54.19,10.71],[1.826,54.94,11.17],[1.861,55.68,11.68],[1.895,56.43,12.23],[1.93,57.17,12.83],[1.964,57.92,13.46],[1.999,58.66,14.14],[2.033,59.4,14.87]]}];
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
@@ -329,7 +336,7 @@ async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;se
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=100');
+  if(worker)return worker;worker=new Worker('analyze.js?v=110');
   worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
@@ -540,19 +547,50 @@ const boardNo=(b,h=S.hand)=>h==='right'?Math.floor(b)+1:39-Math.floor(b);   // �
 const NG='<small>測定できません</small>',mai=n=>`${n}<small> 枚目</small>`;
 const prevOf=i=>{const s=SHOTS[i],q=SHOTS[i+1];return s&&!s.sample&&q&&day(q.t)===day(s.t)&&q.hand===s.hand?q:null};   // 同じ日の、1つ前の投球
 const outer=s=>{const b=s.p.map(p=>p[2]);return s.hand==='left'?Math.max(...b):Math.min(...b)};   // 「一番外」＝投げる手の側の端に最も近い所
+/* 当たり方の判定。測れていない投球では、判定を出さない */
+const known=s=>!!s.impact&&s.ruler!==false;
+function judge(s){
+  if(!known(s))return null;
+  const n=boardNo(s.entryB,s.hand),L=s.hand==='left',a=L?'左':'右',b=L?'右':'左';           // a＝利き手側
+  const[k,t]=n<=13?['out',`1番ピンに当たらず（${a}）`]:n===14?['light','かなり薄め']:n===15?['light','薄め']:n===16?['pocket','ポケット（薄め寄り）']:n<=18?['pocket','ポケットど真ん中']:n===19?['high','厚め']:n===20?['high','正面']:n===21?['ura','裏寄りの正面']:n<=23?['ura','裏ポケット']:n<=26?['ura','裏']:['out',`1番ピンに当たらず（${b}）`];
+  // 次の一言：外れた側へ、外れた枚数の半分だけ立つ位置を動かす（ねらいは同じまま）
+  const m=Math.min(4,Math.max(1,Math.round(Math.abs(n-17.5)/2)));
+  return{k,t,n,tip:n>=16&&n<=18?'次も同じ立つ位置で投げましょう。':`次は、立つ位置を${n<17?a:b}へ${m}枚。ねらいは同じで。`};
+}
+/* 入射角：ピンの手前8フィートの向き（板1枚＝1.064インチ） */
+function angle(s){
+  if(!known(s))return null;const e=s.p.at(-1)[1],q=s.p.filter(z=>z[1]>=e-8);if(q.length<3)return null;
+  const mx=q.reduce((a,z)=>a+z[1],0)/q.length,my=q.reduce((a,z)=>a+z[2],0)/q.length,d=q.reduce((a,z)=>a+(z[1]-mx)**2,0);
+  return d?Math.abs(Math.atan(q.reduce((a,z)=>a+(z[1]-mx)*(z[2]-my),0)/d*1.0641/12)*180/Math.PI):null;
+}
+const angText=s=>{const a=angle(s);return a==null?'':`入射角 約${Math.round(a)}度`};
+function paintJudge(box,s){
+  const j=judge(s),b=el('b','',j?j.t:'判定なし');box.className='judge'+(j?` j-${j.k}`:'');if(j&&angText(s))b.append(el('small','',angText(s)+'（目安）'));
+  box.replaceChildren(b,el('span','',j?j.tip:s.impact?'ピンの位置を確かめられませんでした。':'ピンに当たる瞬間が分かりませんでした。'));
+}
+/* 安定度：平均と、ふだんのばらつき（標準偏差） */
+function steady(){
+  const h=DB.shots[0]&&DB.shots[0].hand,L=DB.shots.filter(s=>s.hand===h).slice(0,10),R=[['球速',' km/h',s=>s.impact?s.speed:null],['スパット','枚目',s=>s.arrowOk===false?null:h==='left'?39-s.arrowB:s.arrowB],['一番外','枚目',s=>h==='left'?39-outer(s):outer(s)],['ピン手前','枚目',s=>known(s)?h==='left'?39-s.entryB:s.entryB:null]];
+  if(L.length<3)return null;
+  const box=el('div','steady'),T=el('table'),H=el('thead'),B=el('tbody'),tr=el('tr');tr.append(el('th','',`直近${L.length}投`),el('th','','平均'),el('th','','ばらつき'));H.append(tr);
+  for(const[n,u,f]of R){const v=L.map(f).filter(x=>x!=null),r=el('tr');r.append(el('th','',n));if(v.length<3)r.append(el('td','','－'),el('td','','－'));
+    else{const m=v.reduce((a,b)=>a+b)/v.length,d=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1));r.append(el('td','',u==='枚目'?`${Math.floor(m)+1}${u}`:`${m.toFixed(1)}${u}`),el('td','',`±${d.toFixed(1)}`))}B.append(r)}
+  T.append(H,B);box.append(T,el('p','note','ばらつきが小さいほど、同じ球を投げられています。測定のずれ（1枚ほど）も含みます。'));return box;
+}
 function numbers(s){
   const hit=s.sample||s.impact;
   return{S:hit?`約${Math.round(s.speed)}<small> km/h</small>`:NG,A:s.arrowOk===false?NG:mai(boardNo(s.arrowB,s.hand)),O:mai(boardNo(outer(s),s.hand)),E:hit?mai(boardNo(s.entryB,s.hand))+(s.ruler===false?'<small>（目安）</small>':''):NG};
 }
 function info(){
+  paintJudge($('topJ'),SHOTS[cur]);
   const s=SHOTS[cur],n=numbers(s);$('ddS').innerHTML=n.S;$('ddA').innerHTML=n.A;$('ddO').innerHTML=n.O;$('ddE').innerHTML=n.E;
-  $('topNote').textContent=(s.sample?'前の実験の2投（右投げ）を使った見本です。':`${when(s.t)}${s.bn?`・${s.bn}`:''}。${s.impact?'線の合わせ方で少し変わる、目安の数字です。':'ピンに当たる瞬間が分からず、球速とピン手前は出していません。ラインも目安です。'}`)+`枚数は${s.hand==='left'?'左投げ用に左端':'右投げ用に右端'}から数えています。横幅は見やすいように広げています。${prevOf(cur)?'点線は、1つ前の投球です。':''}`;
+  $('topNote').textContent=(s.sample?'前の実験の2投（右投げ）を使った見本です。':`${when(s.t)}${s.bn?`・${s.bn}`:''}。${s.impact?'線の合わせ方で少し変わる、目安の数字です。':'ピンに当たる瞬間が分からず、球速とピン手前は出していません。ラインも目安です。'}`)+`枚数は${s.hand==='left'?'左投げ用に左端':'右投げ用に右端'}から数えています。横幅は見やすいように広げています。${prevOf(cur)?'点線は、1つ前の投球です。':''}判定は、1枚ほどのずれで隣と入れ替わることがあります。入射角は、4〜6度くらいがよいとされます。`;
   $('saveClip').hidden=!(s.id&&OV.has(s.id)&&OV.get(s.id).src);
   const f=Math.max(0,Math.min(cur-3,SHOTS.length-10));
   $('pick').replaceChildren(...SHOTS.slice(f,f+10).map((q,i)=>{const b=document.createElement('button');b.dataset.i=i+f;b.textContent=q.label;b.setAttribute('aria-pressed',i+f===cur);return b}));
   const on=$('pick').children[cur-f];$('pick').scrollLeft=on.offsetLeft-$('pick').offsetLeft-40;
 }
-function paintRes(){const n=numbers(shotNow);for(const k in n)$('r'+k).innerHTML=n[k];requestAnimationFrame(()=>drawLane(9,$('resLane'),shotNow.p,false,shotNow.hand,prevOf(SHOTS.findIndex(q=>q.id===shotNow.id)),shotNow))}
+function paintRes(){paintJudge($('resJ'),shotNow);const n=numbers(shotNow);for(const k in n)$('r'+k).innerHTML=n[k];requestAnimationFrame(()=>drawLane(9,$('resLane'),shotNow.p,false,shotNow.hand,prevOf(SHOTS.findIndex(q=>q.id===shotNow.id)),shotNow))}
 function drawLane(time,cv=lane,p=SHOTS[cur].p,mini=false,hand=cv===lane?SHOTS[cur].hand:S.hand,prev=cv===lane?prevOf(cur):null,shot=cv===lane?SHOTS[cur]:null){
   const w=cv.w0||cv.clientWidth,h=cv.h0||cv.clientHeight,r=cv.r0||devicePixelRatio||1;if(!w||!h)return;
   if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
@@ -595,16 +633,23 @@ new ResizeObserver(()=>{if(!anim)drawLane(endT())}).observe(lane);
 /* ---------- 画像・線つき動画の保存 ---------- */
 const logo=new Image();logo.src='logo.png';
 const stamp=s=>{const d=new Date(s.t||Date.now());return`${d.getFullYear()}${D2(d.getMonth()+1)}${D2(d.getDate())}_${D2(d.getHours())}${D2(d.getMinutes())}${D2(d.getSeconds())}`};
+const JC={pocket:'#1b7340',light:'#1463c4',high:'#a84a08',ura:'#7434ad',out:'#46545d'};
 const plain=h=>h.replace(/<[^>]+>/g,'');
-$('saveImg').onclick=async()=>{
-  const s=SHOTS[cur],W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#0d0f1a';x.fillRect(0,0,W,H);
+async function picture(s){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#0d0f1a';x.fillRect(0,0,W,H);
   try{await logo.decode()}catch(e){}if(logo.naturalWidth)x.drawImage(logo,40,34,440,440*logo.naturalHeight/logo.naturalWidth);
   x.fillStyle='#c3ced6';x.font='600 32px system-ui,sans-serif';x.textAlign='right';x.fillText(s.sample?'見本':when(s.t),W-44,100,480);
   const l=document.createElement('canvas');l.w0=250;l.h0=540;l.r0=2;drawLane(99,l,s.p,false,s.hand,prevOf(cur),s);x.fillStyle='#f6f3ec';x.fillRect(40,206,524,1104);x.drawImage(l,52,218);
-  const n=numbers(s);x.textAlign='left';let y=290;for(const[t,k]of[['球速','S'],['▲ スパット','A'],['● 一番外','O'],['ピン手前','E']]){x.fillStyle='#8fa1ae';x.font='600 34px system-ui,sans-serif';x.fillText(t,610,y);x.fillStyle='#fff';x.font=`800 ${k==='S'?84:68}px system-ui,sans-serif`;x.fillText(plain(n[k]),610,y+88,430);y+=k==='S'?240:220}
-  if(s.bn){x.fillStyle='#c3ced6';x.font='600 34px system-ui,sans-serif';x.fillText(s.bn,610,1230,430)}
-  c.toBlob(b=>{if(b)saveFile(b,`strikon_${stamp(s)}.png`)},'image/png');
-};
+  const n=numbers(s);x.textAlign='left';let y=270;for(const[t,k]of[['球速','S'],['▲ スパット','A'],['● 一番外','O'],['ピン手前','E']]){x.fillStyle='#8fa1ae';x.font='600 34px system-ui,sans-serif';x.fillText(t,610,y);x.fillStyle='#fff';x.font=`800 ${k==='S'?84:68}px system-ui,sans-serif`;x.fillText(plain(n[k]),610,y+88,430);y+=k==='S'?196:176}
+  const j=judge(s);y=1010;if(j){x.fillStyle=JC[j.k];x.beginPath();x.roundRect?x.roundRect(596,y,444,136,18):x.rect(596,y,444,136);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='800 52px system-ui,sans-serif';x.fillText(j.t,818,y+86,412);x.textAlign='left';x.fillStyle='#c3ced6';x.font='600 34px system-ui,sans-serif';x.fillText(angText(s)&&angText(s)+'（目安）',610,y+194,430)}
+  if(s.bn){x.fillStyle='#c3ced6';x.font='600 34px system-ui,sans-serif';x.fillText(s.bn,610,1290,430)}
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+$('saveImg').onclick=async()=>{const s=SHOTS[cur],b=await picture(s);if(b)saveFile(b,`strikon_${stamp(s)}.png`)};
+/* 送る：スマホの共有画面を開く。使えない機種ではボタンを出さない */
+const canSend=(()=>{try{return!!navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'a.png',{type:'image/png'})]})}catch(e){return false}})();
+$('share').hidden=!canSend;
+$('share').onclick=async()=>{const s=SHOTS[cur],b=await picture(s);if(!b)return;try{await navigator.share({files:[new File([b],`strikon_${stamp(s)}.png`,{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')alert('送る画面を開けませんでした。「画像で保存」を使ってください。')}};
 let wk=0;$('workNo').onclick=()=>{wk++;$('work').hidden=true};
 $('saveClip').onclick=async()=>{
   const s=SHOTS[cur],o=OV.get(s.id);if(!o||!o.src)return;const me=++wk;$('work').hidden=false;$('workBar').value=0;$('workText').textContent='線つきの動画を作っています。このまま待ってください。';
@@ -612,14 +657,14 @@ $('saveClip').onclick=async()=>{
   try{
     await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(no,12000)});
     const len=Number.isFinite(v.duration)?v.duration:1e9,a=Math.max(0,o.start-o.base-2.5),b=Math.min(len,o.hit-o.base+3);if(b-a<.5)throw 0;
-    const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*k/2)*2,H=Math.round(v.videoHeight*k/2)*2,c=$('workCv');c.width=W;c.height=H;const x=c.getContext('2d'),n=numbers(s);
+    const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*k/2)*2,H=Math.round(v.videoHeight*k/2)*2,c=$('workCv');c.width=W;c.height=H;const x=c.getContext('2d'),n=numbers(s),J=judge(s);
     await new Promise(r=>{v.onseeked=r;v.currentTime=a;setTimeout(r,2500)});
     const paint=t=>{
       x.drawImage(v,0,0,W,H);const T=t+o.base,u=Math.min(W,H)/720;let sh=[0,0,0];for(const q of o.sh){if(q[0]>T+.02)break;sh=q}
       const P=o.path.filter(q=>q[0]<=T).map(q=>[(q[1]+sh[1])*W,(q[2]+sh[2])*H]);
       if(P.length>1){const y0=o.path[0][2]*H,y1=o.path.at(-1)[2]*H;x.lineCap=x.lineJoin='round';for(const[col,ex]of[['rgba(255,255,255,.9)',4],['#1f7bff',0]]){x.strokeStyle=col;for(let i=1;i<P.length;i++){const f=Math.min(1,Math.max(0,(P[i][1]-y1)/((y0-y1)||1)));x.lineWidth=(3+7*f+ex*(.5+.5*f))*u;x.beginPath();x.moveTo(...P[i-1]);x.lineTo(...P[i]);x.stroke()}}}
       if(logo.naturalWidth){const w=230*u;x.drawImage(logo,16*u,16*u,w,w*logo.naturalHeight/logo.naturalWidth)}
-      if(T>o.hit+.15){const h=118*u,y=H-h;x.fillStyle='rgba(13,15,26,.86)';x.fillRect(0,y,W,h);const A=[['球速',n.S],['▲スパット',n.A],['●一番外',n.O],['ピン手前',n.E]];A.forEach(([t,z],i)=>{const X=(i+.5)*W/4;x.textAlign='center';x.fillStyle='#c3ced6';x.font=`600 ${20*u}px system-ui,sans-serif`;x.fillText(t,X,y+36*u,W/4-8);x.fillStyle='#fff';x.font=`800 ${34*u}px system-ui,sans-serif`;x.fillText(plain(z).replace('測定できません','－').replace('（目安）',''),X,y+84*u,W/4-10)})}
+      if(T>o.hit+.15){const h=118*u,y=H-h;x.fillStyle='rgba(13,15,26,.86)';x.fillRect(0,y,W,h);if(J){const g=66*u;x.fillStyle=JC[J.k];x.fillRect(0,y-g,W,g);x.fillStyle='#fff';x.textAlign='center';x.font=`800 ${36*u}px system-ui,sans-serif`;x.fillText(J.t+(angText(s)?`　${angText(s)}`:''),W/2,y-g/2+13*u,W-20)}const A=[['球速',n.S],['▲スパット',n.A],['●一番外',n.O],['ピン手前',n.E]];A.forEach(([t,z],i)=>{const X=(i+.5)*W/4;x.textAlign='center';x.fillStyle='#c3ced6';x.font=`600 ${20*u}px system-ui,sans-serif`;x.fillText(t,X,y+36*u,W/4-8);x.fillStyle='#fff';x.font=`800 ${34*u}px system-ui,sans-serif`;x.fillText(plain(z).replace('測定できません','－').replace('（目安）',''),X,y+84*u,W/4-10)})}
     };
     paint(a);const type=['video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),C=[];
     R=new MediaRecorder(c.captureStream(60),{...(type?{mimeType:type}:{}),videoBitsPerSecond:9e6});R.ondataavailable=e=>{if(e.data.size)C.push(e.data)};R.start();
@@ -666,10 +711,11 @@ function paintLog(){
   if(logV==='shots'){
     if(!DB.shots.length)L.append(el('p','note','まだ記録がありません。投球を測ると、ここに自動で残ります。'));
     else L.append(el('p','note','数字は、スパット → 一番外 → ピン手前 の枚数です。押すと図で見られます。'));
+    const sd=steady();if(sd)L.append(el('h2','','安定度'),sd);
     let d='';for(const[i,s]of DB.shots.slice(0,shown2).entries()){
       if(day(s.t)!==d){d=day(s.t);L.append(el('h2','',`${d} ${DB.shots.filter(x=>day(x.t)===d).length}投`))}
       const r=el('div','item'),a=el('button'),x=el('button','del','消す'),h=s.hand,q=s.arrowOk?boardNo(s.arrowB,h):'－';
-      a.append(el('span','k',`${q} → ${boardNo(outer(s),h)} → ${s.impact?boardNo(s.entryB,h):'－'}`),el('b','',s.impact?`${Math.round(s.speed)} km/h`:'－'),el('span','',`${hm(s.t)}${s.bn?`・${s.bn}`:''}`));
+      a.append(el('span','k',`${q} → ${boardNo(outer(s),h)} → ${s.impact?boardNo(s.entryB,h):'－'}`),el('b','',s.impact?`${Math.round(s.speed)} km/h`:'－'),el('span','',`${hm(s.t)}${s.bn?`・${s.bn}`:''}`));const j=judge(s);if(j)a.append(el('span',`tag j-${j.k}`,j.k==='out'?'当たらず':j.t));
       a.onclick=()=>{cur=i;show('top')};x.setAttribute('aria-label',`${hm(s.t)}の投球を消す`);
       x.onclick=()=>{if(!confirm(`${when(s.t)} の投球を消しますか？元には戻せません。`))return;DB.shots=DB.shots.filter(y=>y.id!==s.id);if(shotNow&&shotNow.id===s.id){shotNow=null;if(state==='done'&&!blob)state='ready'}saveDB();refresh();cur=0;paintLog()};
       r.append(a,x);L.append(r)}
