@@ -210,12 +210,14 @@ class Analyzer{
       bAt=t=>{t=clamp(t,fine[0].t,fine.at(-1).t+.05);const hw=.17,A=fine.filter(p=>Math.abs(p.t-t)<hw*2.2);let W=null,s=null;for(let k=0;k<4;k++){W=A.map((p,i)=>{const e=s?Math.abs(poly(s,p.t-t)-p.b):0;return Math.exp(-(((p.t-t)/hw)**2))*p.s*(e<.45?1:.2/(e*e))});const q=polyfit(A.map(p=>p.t-t),A.map(p=>p.b),W,A.length>=7?2:1);if(!q)break;s=q}return s?s[0]:b1(t)}}
     const endOk=used.at(-1).t>tHit-.13;
     const N=60,out=[];for(let i=0;i<N;i++){const t=ts+(tHit-ts)*i/(N-1);out.push([+(t-ts).toFixed(3),+clamp(ftAt(t),0,PIN_FT).toFixed(2),+clamp(this.fix(bAt(t),ftAt(t)),0,39).toFixed(2)])}
+    // 画像の中での通り道（動画に線を重ねる時に使う）
+    const px=out.map(o=>{const t=ts+o[0],[x,y]=this.inv(bAt(t),clamp(ftAt(t),0,PIN_FT));return[+t.toFixed(3),+x.toFixed(1),+y.toFixed(1)]});
     let t15=ts;while(t15<tHit&&ftAt(t15)<15)t15+=.002;
     const speed=(PIN_FT-Math.max(15,ftAt(t15)))/(tHit-t15)*1.09728;let gap=0;for(let i=1;i<pt.length;i++)gap=Math.max(gap,pt[i].t-pt[i-1].t);
     const vel=t=>q[1]+2*(q[2]||0)*(t-t0),vr=vel(t15)/vel(tHit);
     const res=median(pt.filter(p=>p.ft>13&&p.ft<58).map(p=>Math.abs(ftAt(p.t)-p.ft)));
     if(!(speed>12&&speed<48)||pt[0].ft>24||res>3||(hit==null&&(pt[0].ft>17||pt.at(-1).ft<50||res>1.5)))return fail('unsure');   // あやしい時は数字を出さない
-    return{type:'shot',ok:true,speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,vr,first:pt[0].ft,arrowOk:used[0].ft<17.5,entryB:out.at(-1)[2],p:out,gap,res,impact:hit!=null&&endOk,start:ts,hit:tHit,track:used,fine:used===fine};
+    return{type:'shot',ok:true,speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,vr,first:pt[0].ft,arrowOk:used[0].ft<17.5,entryB:out.at(-1)[2],p:out,gap,res,impact:hit!=null&&endOk,start:ts,hit:tHit,track:used,px,fine:used===fine};
   }
   /* 道すじが決まったあと、1コマずつ正確な横位置を測り直す */
   refine(ftAt,bAt,ts,te){
@@ -263,9 +265,9 @@ function detectLane(rgba,W,H){
   let ra=0,rb=-1;for(let i=6;i<135;i++){let v=0;for(let k=-5;k<=5;k++)v+=B[i+k]*(1-Math.abs(k)/6);if(v>rb){rb=v;ra=i}}
   const an=(ra/10-7)/57.296,cs=Math.cos(an),sn=Math.sin(an),cx=W/2,cy=H/2;let Y=Y0;
   if(Math.abs(an)>.004){Y=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=clamp(cx+(x-cx)*cs-(y-cy)*sn,0,W-1.01),Z=clamp(cy+(x-cx)*sn+(y-cy)*cs,0,H-1.01),a=X|0,b=Z|0,f=X-a,g=Z-b,q=b*W+a;Y[y*W+x]=(Y0[q]*(1-f)+Y0[q+1]*f)*(1-g)+(Y0[q+W]*(1-f)+Y0[q+W+1]*f)*g}}
-  const g=detectStraight(Y,W,H);if(!g)return null;
+  const gs=detectStraight(Y,W,H);if(!gs.length)return null;
   const n=q=>{const x=q[0]-cx,y=q[1]-cy;return[(cx+x*cs-y*sn)/W,(cy+x*sn+y*cs)/H]};
-  return{fl:n(g.fl),fr:n(g.fr),bl:n(g.bl),br:n(g.br),quality:g.quality,pins:g.pins,roll:an*57.296};
+  const out=gs.map(g=>({fl:n(g.fl),fr:n(g.fr),bl:n(g.bl),br:n(g.br),quality:g.quality,score:g.score,pins:g.pins,ra:g.ra}));out[0].lanes=out.slice(0,4).map(g=>({...g}));return out[0];
 }
 function detectStraight(Y,W,H){
   const D=Math.max(W,H),at=(x,y)=>{x=clamp(x,0,W-1.01);y=clamp(y,0,H-1.01);const a=x|0,b=y|0,fx=x-a,fy=y-b,p=b*W+a;return(Y[p]*(1-fx)+Y[p+1]*fx)*(1-fy)+(Y[p+W]*(1-fx)+Y[p+W+1]*fx)*fy},nn=(x,y)=>Y[(y|0)*W+(x|0)];
@@ -275,7 +277,7 @@ function detectStraight(Y,W,H){
   let C=[];const w0=D*.04,w1=Math.min(W*.42,D*.26);
   for(let w=w0;w<w1;w*=1.07)for(let y=Math.max(H*.2,w*.3);y<H*.8;y+=Math.max(2,w*.035))for(let cx=w*.45;cx<W-w*.45;cx+=Math.max(1,w*.022)){const v=comb(nn,cx,y,w);if(v>26)C.push([v,cx,y,w])}
   C.sort((a,b)=>b[0]-a[0]);const K=[];for(const c of C){if(K.length>=7)break;if(K.every(k=>Math.hypot(k[1]-c[1],k[2]-c[2])>k[3]*.45))K.push(c)}
-  let best=null;
+  const all=[];
   for(let[v,cx,y,w]of K){
     for(const f of[.03,.015,.007])for(let n=0;n<5;n++){let mv=false;for(const[a,b,c]of[[f,0,0],[-f,0,0],[0,f,0],[0,-f,0],[0,0,f],[0,0,-f]]){const q=comb(at,cx+a*w,y+b*w,w*(1+c));if(q>v){v=q;cx+=a*w;y+=b*w;w*=1+c;mv=true;break}}if(!mv)break}
     if(v<30)continue;
@@ -283,15 +285,17 @@ function detectStraight(Y,W,H){
     const lo=q=>{const A=[];for(let i=1;i<24;i++)A.push(at(cx+w*(-.44+.88*i/24),q));A.sort((a,b)=>a-b);return A[2]};let far=null;
     for(let q=y+w*.22;q>y-w*.2;q-=.5){let dn=0,up=255;for(let k=0;k<5;k++)dn+=lo(q+k*w*.012+.5)/5;for(let k=1;k<=4;k++)up=Math.min(up,lo(q-k*.8));if(dn-up>13&&up<dn*.6){let bq=q,bd=-1;for(let e=q+1;e>q-w*.05-2;e-=.5){const d=lo(e+1.2)-lo(e-1.2);if(d>bd){bd=d;bq=e}}far={d:dn-up,y:bq};break}}
     if(!far)continue;
-    const L=lane(at,W,H,D,cx-w/2,cx+w/2,far.y-.5,w);if(!L)continue;
+    // カメラがふつうの位置の場合と、ずっと後ろの場合の両方で考え、証拠がはっきり強い時だけ「後ろ」を選ぶ
+    const near=lane(at,W,H,D,cx-w/2,cx+w/2,far.y-.5,w,.257),back=lane(at,W,H,D,cx-w/2,cx+w/2,far.y-.5,w,.335);const L=back&&(!near||back.q>near.q+MARGIN)?back:near;if(!L)continue;
     let mx=0,mc=0;for(let i=0;i<=8;i++){const a=clamp(L.bl[0]+(L.fl[0]-L.bl[0])*i/8,0,W),b=clamp(L.br[0]+(L.fr[0]-L.br[0])*i/8,0,W);if(b>a){mx+=(a+b)/2;mc++}}mx/=(mc||1);
-    L.pins=v;L.score=L.q*(.5+Math.min(1,v/70))*Math.exp(-(((mx-W/2)/(D*.17))**2));if(!best||L.score>best.score)best=L;
+    L.pins=v;L.score=L.q*(.5+Math.min(1,v/70))*Math.exp(-(((mx-W/2)/(D*.17))**2));L.quality=L.q;if(L.q>=QMIN)all.push(L);
   }
-  if(!best||best.q<QMIN)return null;best.quality=best.q;return best;
+  // 同じレーンを二重に数えない。良い順に返す
+  all.sort((a,b)=>b.score-a.score);const one=[];for(const L of all)if(one.every(o=>Math.abs((o.bl[0]+o.br[0]-L.bl[0]-L.br[0])/2)>(o.br[0]-o.bl[0])*.6||Math.abs(o.bl[1]-L.bl[1])>(o.br[0]-o.bl[0])*.6))one.push(L);return one;
 }
-const QMIN=2.6,ST=2,K1=[1,1.4,1,.5,1,1.5];
+const QMIN=2.6,ST=2,K1=[1,1.4,1,.5,1,1.5],MARGIN=1.1;
 /* 奥の左右の角から、レーンの縁をたどる */
-function lane(at,W,H,D,xl,xr,yf,w){
+function lane(at,W,H,D,xl,xr,yf,w,RC){
   const N=Math.min(Math.floor((H-3-yf)/1.5),Math.floor(D*.4/1.5)),st=1.5;if(N<20)return null;
   // u＝1画素下がるごとの横の進み。線の両側の明るさの差を、奥から順にためておく
   const ray=(x0,u,sg)=>{const S=new Float32Array(N+1),P=new Float32Array(N+1),M=new Float32Array(N+1),C=new Float32Array(N+1),l=Math.hypot(u,1);
@@ -302,25 +306,25 @@ function lane(at,W,H,D,xl,xr,yf,w){
   const mk=(x,sg)=>{const R=[];for(const dx of[-.03,-.015,0,.015,.03])for(let u=sg>0?-5.6:-1.6;u<=(sg>0?1.6:5.6);u+=.013*Math.max(1,Math.abs(u)*1.1))R.push(ray(x+dx*w,u,sg));return R};
   const RL=mk(xl,1),RR=mk(xr,-1),kOf=(s,ra)=>Math.round(w*(1/ra-1)/s/st);
   // 縁の候補を絞る（長さは、ふつうの立ち位置を仮定）
-  const pre=(R,o)=>{const A=[];for(const r of R){let b=0;for(const s of[1,1.5,2.4,4]){const k=kOf(s,.255);if(k<N&&k>14)b=Math.max(b,sc(r,k)||0)}if(b)A.push([b,r])}A.sort((a,b)=>b[0]-a[0]);const Z=[];for(const a of A){if(Z.length>=26)break;if(Z.filter(z=>Math.abs(z[1].u-a[1].u)<.02*(1+Math.abs(a[1].u))).length<1)Z.push(a)}return Z.map(z=>z[1])};
+  const pre=(R,o)=>{const A=[];for(const r of R){let b=0;for(const s of[1,1.5,2.4,4]){const k=kOf(s,RC);if(k<N&&k>14)b=Math.max(b,sc(r,k)||0)}if(b)A.push([b,r])}A.sort((a,b)=>b[0]-a[0]);const Z=[];for(const a of A){if(Z.length>=26)break;if(Z.filter(z=>Math.abs(z[1].u-a[1].u)<.02*(1+Math.abs(a[1].u))).length<1)Z.push(a)}return Z.map(z=>z[1])};
   const A=pre(RL),B=pre(RR),Q=[];
   for(const l of A)for(const r of B){const s=r.u-l.u,wd=r.x0-l.x0;if(s<.5||s>6)continue;
-    for(const ra of[.215,.235,.255,.275,.3,.33]){const k=Math.round(wd*(1/ra-1)/s/st);if(k>=N-2||k<14)continue;const a=sc(l,k),b=sc(r,k);if(a==null||b==null)continue;
-      Q.push({l,r,s,wd,v:K1[0]*(a+b)-K1[3]*Math.abs(l.x0-xl+(r.x0-xr))/w*4-.1*(((ra-.257)/.03)**2)-K1[5]*Math.log(s)})}}
+    for(const ra of RC<.3?[.215,.235,.255,.275,.3,.33]:[.28,.305,.33,.36,.4]){const k=Math.round(wd*(1/ra-1)/s/st);if(k>=N-2||k<14)continue;const a=sc(l,k),b=sc(r,k);if(a==null||b==null)continue;
+      Q.push({l,r,s,wd,v:K1[0]*(a+b)-K1[3]*Math.abs(l.x0-xl+(r.x0-xr))/w*4-.1*(((ra-RC)/.035)**2)-K1[5]*Math.log(s)})}}
   if(!Q.length)return null;Q.sort((a,b)=>b.v-a.v);
   // ファウルライン：縁の線が終わり、溝の帯が床に変わる高さ
   let best=null;const seen=new Set();
   for(const q of Q){const id=q.l.u.toFixed(2)+q.r.u.toFixed(2);if(seen.has(id))continue;seen.add(id);if(seen.size>24)break;const{l,r,s,wd}=q;
     const step=(R,sg,k)=>{const y=yf+k*st+1;if(y>H-7)return null;let sum=0,ab=0,n=0;for(let i=0;i<10;i++){const x=R.x0+R.u*(k*st+1)+sg*s*(k*st+wd/s)*(.02+.03*i);if(x<1||x>W-2)continue;const d=(at(x,y+2.2)+at(x,y+4))-(at(x,y-2.2)+at(x,y-4));sum+=d/2;ab+=Math.abs(d)/2;n++}return n<4?null:.6*Math.abs(sum/n)+.4*ab/n};
     const drop=(R,k)=>{const m=Math.max(6,Math.round(k*.16));if(k+m>N)return null;const pos=R.P[k]>=R.M[k],T=pos?R.P:R.M,c0=R.C[k]-R.C[k-m],c1=R.C[k+m]-R.C[k];if(c0<m*.6||c1<m*.6)return null;return(T[k]-T[k-m])/c0-(T[k+m]-T[k])/c1};
-    const k0=Math.max(14,Math.round(wd*(1/.345-1)/s/st)),k1=Math.min(N-4,Math.round(wd*(1/.19-1)/s/st));
+    const k0=Math.max(14,Math.round(wd*(1/(RC<.3?.345:.43)-1)/s/st)),k1=Math.min(N-4,Math.round(wd*(1/(RC<.3?.19:.27)-1)/s/st));
     for(let k=k0;k<=k1;k++){const a=sc(l,k),b=sc(r,k);if(a==null||b==null)continue;const ra=wd/(wd+s*k*st);
       const h=[step(l,-1,k),step(r,1,k)].filter(v=>v!=null),dr=[drop(l,k),drop(r,k)].filter(v=>v!=null);
-      const v=K1[0]*(a+b)+K1[1]*(h.length?Math.min(ST,Math.max(...h)/26):0)+K1[2]*(dr.length?Math.max(...dr):0)-K1[4]*.3*(((ra-.257)/.035)**2)-K1[3]*2*Math.abs((l.x0-xl)+(r.x0-xr))/w-K1[5]*Math.log(s);
+      const v=K1[0]*(a+b)+K1[1]*(h.length?Math.min(ST,Math.max(...h)/26):0)+K1[2]*(dr.length?Math.max(...dr):0)-K1[4]*.3*(((ra-RC)/.035)**2)-K1[3]*2*Math.abs((l.x0-xl)+(r.x0-xr))/w-K1[5]*Math.log(s);
       if(!best||v>best.q)best={q:v,l,r,k,s,wd,ra}}
   }
   if(!best)return null;const y=yf+best.k*st+1;
-  return{q:best.q,bl:[best.l.x0,yf],br:[best.r.x0,yf],fl:[best.l.x0+best.l.u*(y-yf),y],fr:[best.r.x0+best.r.u*(y-yf),y]};
+  return{q:best.q,ra:best.ra,bl:[best.l.x0,yf],br:[best.r.x0,yf],fl:[best.l.x0+best.l.u*(y-yf),y],fr:[best.r.x0+best.r.u*(y-yf),y]};
 }
 /* 画面側とのやりとり */
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
@@ -329,7 +333,7 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
     try{
       if(m.type==='lane')postMessage({type:'lane',id:m.id,guide:detectLane(new Uint8ClampedArray(m.buf),m.w,m.h)});
       else if(m.type==='init')A=new Analyzer({w:m.w,h:m.h,guide:m.guide,lag:m.lag});
-      else if(m.type==='frame'){const ev=A?A.frame(new Uint8ClampedArray(m.buf),m.t):[];for(const e of ev)delete e.track;postMessage({type:'did',job:m.job,ev})}
+      else if(m.type==='frame'){const ev=A?A.frame(new Uint8ClampedArray(m.buf),m.t):[];for(const e of ev)delete e.track;postMessage({type:'did',job:m.job,ev,t:m.t,s:A?A.shift:null})}
       else if(m.type==='end'){const ev=A?A.flush():[];A=null;for(const e of ev)delete e.track;postMessage({type:'ended',id:m.id,ev})}
       else if(m.type==='stop')A=null;
     }catch(e){A=null;postMessage({type:'error',id:m.id,job:m.job,message:String(e&&e.stack||e)})}

@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#16232e">
-<title>ボウリング分析 試作</title>
+<meta name="theme-color" content="#0d0f1a">
+<title>STRIKON</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="STRIKON">
 <style>
 :root{--ink:#16232e;--ink2:#243644;--paper:#f6f3ec;--maple:#e6bd83;--maple2:#d9aa6a;--line:#1463c4;--go:#ffd23f;--rec:#d62f2f;--mute:#5a6872}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -14,7 +18,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 button:focus-visible{outline:4px solid var(--line);outline-offset:2px}
 [hidden]{display:none!important}
 #app{height:100dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
-nav{display:flex;background:var(--ink);padding:env(safe-area-inset-top) 8px 0;flex:none}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0d0f1a;color:#c3ced6;padding:calc(6px + env(safe-area-inset-top)) 12px 4px}
+header img{height:38px;width:auto;display:block}header span{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+nav{display:flex;background:var(--ink);padding:0 8px;flex:none}
+#zoom{position:absolute;left:10px;top:44px;display:flex;gap:6px}#zoom button{min-width:52px;min-height:44px;border-radius:22px;background:#0c141bd9;color:#fff;font-weight:800;font-size:16px;border:2px solid #8fa1ae}#zoom button[aria-pressed=true]{background:var(--go);color:var(--ink);border-color:var(--go)}
+#work{position:fixed;inset:0;background:#0d0f1af2;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;z-index:9}#work p{margin:0;max-width:20em}#work canvas{max-height:52vh;max-width:80vw;border-radius:10px}#work .sub{max-width:20em}
 nav button{flex:1;min-height:54px;color:#c3ced6;font-weight:700;border-bottom:5px solid transparent}
 nav button[aria-selected=true]{color:#fff;border-color:var(--go)}
 nav button:disabled{opacity:.4}
@@ -69,19 +77,20 @@ form{display:flex;flex-direction:column;gap:12px}form label{font-weight:700;disp
 #lane{width:100%;height:100%;min-height:0;display:block}
 dl{margin:0;display:flex;flex-direction:column;justify-content:space-around;gap:6px}
 dl div{border-top:3px solid var(--ink);padding-top:4px}
-dt{font-size:16px;color:var(--mute);font-weight:600}
+dt{font-size:15px;line-height:1.25;color:var(--mute);font-weight:600}
 dd{margin:0;font-weight:800;font-size:32px;line-height:1.15;white-space:nowrap}
 dd small{font-size:17px;font-weight:700}
-#top .big{flex:none;background:var(--line);color:#fff}
+#top .row{flex:none}#top .sub{border-color:var(--ink)}
 .note{margin:0;font-size:15px;color:var(--mute);flex:none}
 @media (orientation:landscape) and (max-height:560px){
  #cam{flex-direction:row}#panel{width:300px;overflow:auto}.sets{grid-template-columns:1fr}
- nav button{min-height:42px}.big{min-height:56px}
+ header{display:none}nav button{min-height:42px}.big{min-height:56px}
 }
 </style>
 </head>
 <body>
 <div id="app">
+<header><img src="logo.png" alt="STRIKON"><span id="ver"></span></header>
 <nav role="tablist">
   <button role="tab" id="tabCam" aria-controls="cam" aria-selected="true">カメラ</button>
   <button role="tab" id="tabTop" aria-controls="top" aria-selected="false">上から図</button>
@@ -95,10 +104,11 @@ dd small{font-size:17px;font-weight:700}
     <canvas id="guide"></canvas>
     <canvas id="loupe" width="264" height="264" hidden></canvas>
     <p id="info" hidden></p>
+    <div id="zoom" role="group" aria-label="カメラの拡大" hidden><button data-z="1">1倍</button><button data-z="2">2倍</button></div>
     <div id="recmark" hidden>0:00</div>
     <div id="live" hidden><canvas id="liveLane"></canvas></div>
-    <div id="res" hidden><canvas id="resLane" role="img" aria-label="今回のライン"></canvas><dl><div><dt>球速</dt><dd id="rS"></dd></div><div><dt>スパット付近</dt><dd id="rA"></dd></div><div><dt>一番外</dt><dd id="rO"></dd></div><div><dt>ピン手前</dt><dd id="rE"></dd></div></dl></div>
-    <div id="msg"><p id="msgText">レーンを映すために、カメラを使います。</p><progress id="bar" max="1" value="0" hidden></progress><button class="big" id="camOn">カメラを始める</button><button class="sub" id="pickFile">過去の動画を分析する</button><button class="sub" id="cancel" hidden>中止</button></div>
+    <div id="res" hidden><canvas id="resLane" role="img" aria-label="今回のライン"></canvas><dl><div><dt>球速</dt><dd id="rS"></dd></div><div><dt>▲ スパット（ARROWS）</dt><dd id="rA"></dd></div><div><dt>● 一番外（BREAKPOINT）</dt><dd id="rO"></dd></div><div><dt>ピン手前</dt><dd id="rE"></dd></div></dl></div>
+    <div id="msg"><p id="msgText">レーンを映すために、カメラを使います。</p><progress id="bar" max="1" value="0" hidden></progress><button class="big" id="camOn">カメラを始める</button><button class="sub" id="pickFile">過去の動画を分析する</button><button class="sub inst" hidden>ホーム画面に入れる</button><button class="sub" id="cancel" hidden>中止</button></div>
   </div>
   <div id="panel" hidden>
     <p id="tip" aria-live="polite"></p>
@@ -120,12 +130,12 @@ dd small{font-size:17px;font-weight:700}
     <canvas id="lane" role="img" aria-label="レーンを上から見た図とボールの通ったライン"></canvas>
     <dl>
       <div><dt>球速</dt><dd id="ddS"></dd></div>
-      <div><dt>スパット付近</dt><dd id="ddA"></dd></div>
-      <div><dt>一番外</dt><dd id="ddO"></dd></div>
+      <div><dt>▲ スパット（ARROWS）</dt><dd id="ddA"></dd></div>
+      <div><dt>● 一番外（BREAKPOINT）</dt><dd id="ddO"></dd></div>
       <div><dt>ピン手前</dt><dd id="ddE"></dd></div>
     </dl>
   </div>
-  <button class="big" id="replay">もう一度見る</button>
+  <div class="row"><button class="sub" id="replay">再生</button><button class="sub" id="saveImg">画像で保存</button><button class="sub" id="saveClip">線つき動画</button></div>
   <p class="note" id="topNote"></p>
 </section>
 
@@ -136,9 +146,11 @@ dd small{font-size:17px;font-weight:700}
 </section>
 </div>
 
+<div id="work" hidden><p id="workText"></p><canvas id="workCv"></canvas><progress id="workBar" max="1" value="0"></progress><button class="sub" id="workNo">中止</button></div>
 <script src="mp4fix.js?v=1"></script>
 <script>
 'use strict';
+const VERSION='1.0.0';
 const SAMPLES=[{"speed":26,"arrow":14,"arrowB":13.05,"out":10,"outB":9.77,"outFt":40.2,"entry":17,"entryB":16.0,"p":[[0.0,11.17,13.41],[0.034,12.03,13.35],[0.068,12.89,13.27],[0.103,13.76,13.19],[0.137,14.62,13.1],[0.171,15.47,12.99],[0.205,16.33,12.88],[0.239,17.19,12.77],[0.273,18.04,12.64],[0.308,18.89,12.51],[0.342,19.74,12.38],[0.376,20.59,12.24],[0.41,21.44,12.1],[0.444,22.28,11.96],[0.479,23.12,11.82],[0.513,23.97,11.67],[0.547,24.81,11.53],[0.581,25.65,11.38],[0.615,26.48,11.24],[0.649,27.32,11.1],[0.684,28.15,10.96],[0.718,28.99,10.83],[0.752,29.82,10.7],[0.786,30.64,10.58],[0.82,31.47,10.46],[0.855,32.3,10.35],[0.889,33.12,10.24],[0.923,33.94,10.15],[0.957,34.77,10.06],[0.991,35.58,9.98],[1.025,36.4,9.92],[1.06,37.22,9.86],[1.094,38.03,9.82],[1.128,38.85,9.79],[1.162,39.66,9.77],[1.196,40.47,9.77],[1.23,41.27,9.78],[1.265,42.08,9.81],[1.299,42.89,9.86],[1.333,43.69,9.92],[1.367,44.49,10.0],[1.401,45.29,10.1],[1.436,46.09,10.22],[1.47,46.88,10.36],[1.504,47.68,10.52],[1.538,48.47,10.71],[1.572,49.27,10.91],[1.606,50.06,11.14],[1.641,50.84,11.4],[1.675,51.63,11.67],[1.709,52.42,11.98],[1.743,53.2,12.31],[1.777,53.98,12.67],[1.812,54.76,13.05],[1.846,55.54,13.47],[1.88,56.32,13.91],[1.914,57.09,14.39],[1.948,57.87,14.89],[1.982,58.64,15.43],[2.017,59.4,16.0]]},{"speed":25,"arrow":16,"arrowB":15.12,"out":8,"outB":7.79,"outFt":43.4,"entry":15,"entryB":14.87,"p":[[0.0,13.47,15.5],[0.034,14.28,15.3],[0.069,15.1,15.1],[0.103,15.91,14.88],[0.138,16.73,14.65],[0.172,17.54,14.42],[0.207,18.35,14.18],[0.241,19.16,13.93],[0.276,19.97,13.67],[0.31,20.78,13.41],[0.345,21.58,13.15],[0.379,22.38,12.89],[0.413,23.19,12.62],[0.448,23.99,12.35],[0.482,24.79,12.08],[0.517,25.59,11.81],[0.551,26.39,11.54],[0.586,27.18,11.27],[0.62,27.98,11.01],[0.655,28.77,10.75],[0.689,29.56,10.49],[0.724,30.35,10.25],[0.758,31.14,10.0],[0.793,31.93,9.77],[0.827,32.72,9.54],[0.861,33.5,9.33],[0.896,34.28,9.12],[0.93,35.07,8.93],[0.965,35.85,8.74],[0.999,36.63,8.57],[1.034,37.41,8.41],[1.068,38.18,8.27],[1.103,38.96,8.15],[1.137,39.73,8.04],[1.172,40.51,7.95],[1.206,41.28,7.88],[1.24,42.05,7.83],[1.275,42.82,7.8],[1.309,43.59,7.79],[1.344,44.35,7.81],[1.378,45.12,7.85],[1.413,45.88,7.92],[1.447,46.64,8.01],[1.482,47.4,8.14],[1.516,48.16,8.29],[1.551,48.92,8.47],[1.585,49.68,8.69],[1.62,50.43,8.94],[1.654,51.19,9.22],[1.688,51.94,9.53],[1.723,52.69,9.89],[1.757,53.44,10.28],[1.792,54.19,10.71],[1.826,54.94,11.17],[1.861,55.68,11.68],[1.895,56.43,12.23],[1.93,57.17,12.83],[1.964,57.92,13.46],[1.999,58.66,14.14],[2.033,59.4,14.87]]}];
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
@@ -151,7 +163,7 @@ const BF=[['name','名前'],['cover','カバーストック'],['core','コア'],
 function clean(o){ // 読み込んだものは、形が正しいものだけを使う
   const d={n:0,shots:[],balls:[]};if(!o||typeof o!=='object')return d;
   for(const s of Array.isArray(o.shots)?o.shots:[])if(s&&num(s.t,1e12,1e14)&&num(s.speed,5,70)&&num(s.arrowB,-2,42)&&num(s.entryB,-2,42)&&Array.isArray(s.p)&&s.p.length>4&&s.p.length<200&&s.p.every(q=>Array.isArray(q)&&num(q[0],0,20)&&num(q[1],0,70)&&num(q[2],-2,42)))
-    d.shots.push({id:txt(s.id,40)||String(s.t),n:num(s.n,1,1e6)?s.n:0,t:s.t,speed:s.speed,arrowB:s.arrowB,arrowOk:s.arrowOk!==false,entryB:s.entryB,impact:!!s.impact,p:s.p.map(q=>q.slice(0,3)),hand:s.hand==='left'?'left':'right',ball:txt(s.ball,40),bn:txt(s.bn)});
+    d.shots.push({id:txt(s.id,40)||String(s.t),n:num(s.n,1,1e6)?s.n:0,t:s.t,speed:s.speed,arrowB:s.arrowB,arrowOk:s.arrowOk!==false,entryB:s.entryB,impact:!!s.impact,ruler:s.ruler!==false,p:s.p.map(q=>q.slice(0,3)),hand:s.hand==='left'?'left':'right',ball:txt(s.ball,40),bn:txt(s.bn)});
   for(const b of Array.isArray(o.balls)?o.balls:[])if(b&&txt(b.id,40)&&txt(b.name)){const x={id:txt(b.id,40)};for(const[k]of BF)x[k]=txt(b[k]);d.balls.push(x)}
   d.shots.sort((a,b)=>b.t-a.t);d.n=Math.max(num(o.n,0,1e6)?o.n:0,...d.shots.map(s=>s.n));return d;
 }
@@ -160,14 +172,16 @@ function saveDB(){try{localStorage.setItem(LOG,JSON.stringify(DB));return true}c
 let SHOTS=[];
 function refresh(){SHOTS=DB.shots.length?DB.shots.map(s=>({...s,label:`投球${s.n}`})):SAMPLES.map((s,i)=>({...s,hand:'right',label:`見本${i+1}`,sample:true}))}
 refresh();
-let S={mode:'manual',hand:'right',ball:'',guide:structuredClone(DEF)};
+let S={zoom:1,mode:'manual',hand:'right',ball:'',guide:structuredClone(DEF)};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.guide&&o.guide.fl)S={...S,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- カメラ ---------- */
 const video=$('video'),stage=$('stage'),gc=$('guide'),loupe=$('loupe');
 const clip=$('clip');
-let guide=S.guide,clipUrl='',clipFrom='',job=0;                        // guide＝いま動かしている線
+const OV=new Map();                                                    // 線つき動画を作るための材料（閉じると消える）
+function trimOV(){let n=0;for(const id of[...OV.keys()].reverse()){const o=OV.get(id);if(o.src&&++n>6)OV.delete(id)}}
+let guide=S.guide,clipBlob=null,clipUrl='',clipFrom='',job=0;                        // guide＝いま動かしている線
 const shown=()=>clip.hidden?video:clip;
 let sel=null,shotNow=null,feed=null;                                     // 選んだ角 / 今回の結果 / 計算へ送っている映像
 let stream=null,state='off',rec=null,recTok=0,autoN=0,autoT=0,segT=0,blob=null,ext='mp4',fileName='',t0=0,timer=0,lock=null,saved=false,secs=0;
@@ -186,8 +200,25 @@ async function camOn(){
   video.srcObject=stream;
   stream.getVideoTracks()[0].addEventListener('ended',()=>{if(state==='rec')stopRec();stopCam();fail('カメラが止まりました。もう一度始めてください。')});
   try{await video.play()}catch(e){}
+  zoomInit();
   $('msg').hidden=true;$('panel').hidden=false;setState(blob||shotNow?'done':'adjust');
 }
+/* カメラの拡大（対応しているスマホだけ） */
+let zCap=null,zNow=1,zBusy=false,zWant=null;
+function zoomInit(){
+  const t=stream&&stream.getVideoTracks()[0],c=t&&t.getCapabilities?t.getCapabilities():{};zCap=c.zoom&&c.zoom.max>c.zoom.min?{a:Math.max(c.zoom.min,.5),b:Math.min(c.zoom.max,6)}:null;
+  if(zCap){zNow=(t.getSettings&&t.getSettings().zoom)||1;const z=S.zoom||1;if(Math.abs(z-zNow)>.02)setZoom(z,false)}paintZoom();
+}
+function paintZoom(){const on=zCap&&stream&&clip.hidden&&(state==='adjust'||state==='ready');$('zoom').hidden=!on;if(!on)return;
+  for(const b of $('zoom').children){const z=+b.dataset.z;b.hidden=z>zCap.b||z<zCap.a;b.setAttribute('aria-pressed',Math.abs(zNow-z)<.05)}}
+async function setZoom(z,move=true){
+  if(!zCap||!stream)return;z=Math.min(zCap.b,Math.max(zCap.a,z));zWant={z,move};if(zBusy)return;zBusy=true;
+  while(zWant&&stream){const{z,move}=zWant;zWant=null;try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:z}]})}catch(e){break}
+    if(move){const k=z/zNow;for(const n in guide)guide[n]=guide[n].map(v=>.5+(v-.5)*k);S.guide=guide;resetLanes()}   // 線も一緒に広げる
+    zNow=z;S.zoom=z}
+  zBusy=false;save();paintZoom();draw();
+}
+$('zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setZoom(+b.dataset.z)});
 function fail(t){$('msg').hidden=false;$('msgText').textContent=t;$('camOn').hidden=$('pickFile').hidden=false;$('bar').hidden=$('cancel').hidden=true;$('panel').hidden=!blob}
 function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('info').hidden=true}
 function showInfo(){
@@ -203,15 +234,15 @@ function setState(s){
   const c3=$('third');
   $('sets').hidden=!(s==='adjust'||s==='ready');b.hidden=c3.hidden=false;$('other').hidden=!(s==='file'&&clipFrom==='file');$('info').hidden=!clip.hidden||!stream||s==='rec'||s==='done';m.classList.toggle('stop',s==='rec');
   $('recmark').hidden=s!=='rec';$('live').hidden=s!=='rec';$('res').hidden=!(s==='done'&&shotNow);if(s!=='adjust'&&s!=='file')sel=null;paintNudge();$('tabTop').disabled=$('tabLog').disabled=s==='rec';b.disabled=false;$('ballRow').hidden=!(s==='ready'||s==='file')||!DB.balls.length;if(!$('ballRow').hidden)paintBalls();
-  if(s==='adjust'){$('tip').textContent=`スマホはレーンの真ん中より少し${side}に。「自動で合わせる」を押すか、4つの丸を動かして、線をレーンの角に合わせてください。`;m.textContent='この位置で決定';b.textContent='自動で合わせる';c3.textContent='最初の形に戻す'}
+  if(s==='adjust'){$('tip').textContent=`スマホはレーンの真ん中より少し${side}に。「自動で合わせる」を押すか、4つの丸を動かして、線をレーンの板の角に合わせてください（溝は入れません）。`;m.textContent='この位置で決定';resetLanes();c3.textContent='最初の形に戻す'}
   if(s==='ready'){$('tip').textContent=S.mode==='auto'?'1回押すと、終了を押すまで、何投でも続けて測ります。':'投げる前に押してください。結果は自動で出ます。';m.textContent='開始';b.textContent='線を合わせ直す';c3.textContent='過去の動画'}
   if(s==='rec'){$('tip').textContent='準備中です。レーンの前を空けてください…';m.textContent='終了';b.hidden=c3.hidden=true}
   if(s==='done'){
     b.disabled=!blob;b.textContent=!blob?(rec?'動画を仕上げ中':'動画なし'):saved?'もう一度保存':'動画を保存';
     if(shotNow){$('tip').textContent=(autoN?`${autoN}投を測って、記録しました。${blob?'最後の1投は動画も保存できます。':''}`:shotNow.impact?'測れました。記録に残しました。':'ピンに当たる瞬間が分からず、一部の数字は出していません。')+(saved?'保存を始めました。':'');m.textContent=autoN?'もう一度始める':'次の投球へ';c3.textContent='図で見る';paintRes()}
     else{$('tip').textContent=`撮れました（${secs}秒・${(blob.size/1e6).toFixed(1)}MB）。`+(saved?'保存を始めました。':'');m.textContent='この投球を分析';c3.textContent=saved?'次の投球へ':'保存しないで次へ'}}
-  if(s==='file'){$('tip').textContent='線をレーンの角に合わせてください。奥の線は、ピンのすぐ手前です。';m.textContent='この線で分析';b.textContent='自動合わせ';c3.textContent=clipFrom==='rec'?'分析をやめる':'カメラへ'}
-  draw();
+  if(s==='file'){$('tip').textContent='線をレーンの板の角に合わせてください（溝は入れません）。奥の線は、ピンのすぐ手前です。';m.textContent='この線で分析';resetLanes();c3.textContent=clipFrom==='rec'?'分析をやめる':'カメラへ'}
+  paintZoom();draw();
 }
 $('camOn').onclick=camOn;
 $('main').onclick=()=>{
@@ -247,7 +278,7 @@ async function endSeg(g){
   if(g.drop||!g.c.length)return null;const mt=(g.R.mimeType||'video/mp4').split(';')[0];let b=new Blob(g.c,{type:mt});g.c=[];
   if(mt==='video/mp4'&&b.size<4e8)try{const f=fixMp4(await b.arrayBuffer());if(f)b=new Blob([f],{type:mt})}catch(e){}
   const d=new Date(),p=n=>String(n).padStart(2,'0');
-  return{b,sec,ext:mt.includes('webm')?'webm':'mp4',name:`bowling_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`};
+  return{b,sec,ext:mt.includes('webm')?'webm':'mp4',name:`strikon_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`};
 }
 function dropSeg(){if(rec){rec.drop=true;rec.c=[];try{rec.R.stop()}catch(e){}rec=null}}
 function setClip(v){blob=v.b;secs=v.sec;ext=v.ext;fileName=`${v.name}.${v.ext}`;saved=false}
@@ -278,31 +309,28 @@ async function stopRec(){ // 「終了」を押したとき
 }
 /* 1投測れたとき */
 function gotShot(e){
-  shotNow=addShot(e);blob=null;saved=false;const g=rec,k=recTok;
-  const finish=async()=>{if(k!==recTok||!g||g.drop)return;const v=await endSeg(g);if(rec===g)rec=null;
-    if(k!==recTok)return;if(v)setClip(v);
+  const ov=e.ov;shotNow=addShot(e);blob=null;saved=false;const g=rec,k=recTok;if(g&&g.base!=null)ov.base=g.base;
+  const finish=async()=>{if(!g||g.drop)return;const v=await endSeg(g);if(rec===g)rec=null;
+    if(v){ov.src=v.b;trimOV()}if(k!==recTok)return;if(v)setClip(v);
     if(state==='rec'&&S.mode==='auto'){try{rec=newSeg()}catch(e){}segT=performance.now()}else if(state==='done')setState('done')};
   if(g){g.hold=true;setTimeout(finish,TAIL)}
   if(S.mode!=='auto'){endWatch();setState('done');return}
   autoN++;tick();paintRes();$('res').hidden=false;$('tip').textContent=`${autoN}投目を記録しました。続けて投げてください。`;trail=[];
   clearTimeout(autoT);autoT=setTimeout(()=>{if(state==='rec'){$('res').hidden=true;drawLane(1e9,$('liveLane'),[],true)}},9000);
 }
-async function saveVideo(){
-  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(!blob)return;const f=new File([blob],fileName,{type:blob.type});
-  if(ios&&navigator.canShare&&navigator.canShare({files:[f]})){   // iPhoneは共有画面から「ビデオを保存」
-    try{await navigator.share({files:[f]})}catch(e){return}
-  }else{
-    const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=fileName;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-  }
-  saved=true;setState('done');
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function saveFile(b,name){ // iPhoneは共有画面から保存、ほかはダウンロード
+  const f=new File([b],name,{type:b.type});
+  if(IOS&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){return false}}
+  const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true;
 }
+async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;setState('done')}}
 
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=4');
-  worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
+  if(worker)return worker;worker=new Worker('analyze.js?v=100');
+  worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
 }
@@ -311,23 +339,27 @@ function ask(msg,transfer=[],progress){const id=++askId;return new Promise((ok,n
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const grab=document.createElement('canvas'),gx=grab.getContext('2d',{willReadFrequently:true});
 
+/* 見つけたレーンの一覧。もう一度押すと、となりのレーンへ移る */
+let lanes=[],laneI=0;
+function laneBtn(){$('second').textContent=laneI+1<lanes.length?'となりのレーン':state==='file'?'自動合わせ':'自動で合わせる'}
+function resetLanes(){lanes=[];laneI=0;if(state==='adjust'||state==='file')laneBtn()}
+function useLane(){const g=lanes[laneI];guide={fl:g.fl.slice(),fr:g.fr.slice(),bl:g.bl.slice(),br:g.br.slice()};if(state==='adjust'){S.guide=guide;save()}draw();laneBtn();$('tip').textContent='線を合わせました。'+(laneI+1<lanes.length?'違うレーンなら「となりのレーン」へ。':'')+'ずれは丸を動かして直せます。'}
 /* 線を自動で合わせる。見つからなければ、線は動かさない */
 let finding=false;
 async function autoLane(){
-  const V=shown(),st=state;if(finding||!V.videoWidth)return;finding=true;$('second').disabled=true;$('tip').textContent='レーンをさがしています…';let g=null;
-  try{let q=0;for(const k of[1,1.12,.92,1.06]){
+  const V=shown(),st=state;if(finding||!V.videoWidth)return;if(laneI+1<lanes.length){laneI++;return useLane()}finding=true;$('second').disabled=true;$('tip').textContent='レーンをさがしています…';const all=[];
+  try{for(const k of[1,1.12,.92,1.06]){
       const s=Math.min(1,820*k/Math.max(V.videoWidth,V.videoHeight)),w=Math.round(V.videoWidth*s),h=Math.round(V.videoHeight*s);grab.width=w;grab.height=h;gx.drawImage(V,0,0,w,h);
-      const buf=gx.getImageData(0,0,w,h).data.buffer;const a=(await ask({type:'lane',buf,w,h},[buf])).guide;if(a&&a.quality>q){q=a.quality;g=a}if(state!==st||shown()!==V)break}
-  }catch(e){g=null}
+      const buf=gx.getImageData(0,0,w,h).data.buffer;const a=(await ask({type:'lane',buf,w,h},[buf])).guide;if(a)for(const l of a.lanes){const c=(l.bl[0]+l.br[0])/2,w=l.br[0]-l.bl[0],o=all.find(o=>Math.abs(o.c-c)<w*.6);if(o){o.n++;o.s+=l.score;if(l.quality>o.g.quality)o.g=l}else all.push({c,n:1,s:l.score,g:l})}if(state!==st||shown()!==V)break}
+  }catch(e){all.length=0}
   finding=false;$('second').disabled=false;if(state!==st||shown()!==V)return;
-  if(g){guide={fl:g.fl,fr:g.fr,bl:g.bl,br:g.br};if(st==='adjust'){S.guide=guide;save()}draw();$('tip').textContent='線を合わせました。ずれていたら、丸を動かして直してください。'}
-  else $('tip').textContent='レーンを見つけられませんでした。4つの丸を動かして合わせてください。';
+  lanes=all.filter(o=>o.n>1).sort((a,b)=>b.s-a.s).slice(0,4).map(o=>o.g);laneI=0;if(lanes.length)useLane();else $('tip').textContent='レーンを見つけられませんでした。4つの丸を動かして合わせてください。';
 }
 
 function closeClip(){if(clip.hidden)return;clip.pause();clip.hidden=true;clip.removeAttribute('src');clip.load();URL.revokeObjectURL(clipUrl);clipUrl='';guide=S.guide;showInfo()}
 /* 動画を開いて、最初のコマを出す */
 async function openClip(b,from){
-  closeClip();clipFrom=from;clipUrl=URL.createObjectURL(b);clip.hidden=false;clip.src=clipUrl;
+  closeClip();clipFrom=from;clipBlob=b;clipUrl=URL.createObjectURL(b);clip.hidden=false;clip.src=clipUrl;
   try{
     await new Promise((ok,no)=>{const t=setTimeout(no,12000);clip.onloadeddata=()=>{clearTimeout(t);ok()};clip.onerror=()=>{clearTimeout(t);no()}});
     if(!clip.videoWidth)throw 0;
@@ -355,39 +387,41 @@ function openFeed(V,g,max,lag,on){
   const W=V.videoWidth,H=V.videoHeight,P={};for(const k in g)P[k]=[g[k][0]*W,g[k][1]*H];
   const fw=P.br[0]-P.bl[0],x0=Math.max(0,Math.floor(Math.min(P.fl[0],P.bl[0])-fw*.35)),x1=Math.min(W,Math.ceil(Math.max(P.fr[0],P.br[0])+fw*.35)),y0=Math.max(0,Math.floor(Math.min(P.bl[1],P.br[1])-fw*1.7)),y1=Math.min(H,Math.ceil(Math.max(P.fl[1],P.fr[1])+4));
   const s=Math.min(1,Math.sqrt(max/((x1-x0)*(y1-y0)))),w=Math.round((x1-x0)*s),h=Math.round((y1-y0)*s),q=p=>[(p[0]-x0)*w/(x1-x0),(p[1]-y0)*h/(y1-y0)];
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true}),F={job:++job,pending:0,on,wake:null,fail:null,last:-1};
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true}),F={job:++job,pending:0,on,wake:null,fail:null,last:-1,first:null,sh:[],k:(x1-x0)/w,W,H};
   getWorker().postMessage({type:'init',w,h,lag,guide:{fl:q(P.fl),fr:q(P.fr),bl:q(P.bl),br:q(P.br)}});
-  F.send=t=>{if(t<=F.last)return;F.last=t;x.drawImage(V,x0,y0,x1-x0,y1-y0,0,0,w,h);const buf=x.getImageData(0,0,w,h).data.buffer;F.pending++;worker.postMessage({type:'frame',job:F.job,t,buf},[buf])};
+  F.over=e=>({path:e.px.map(q=>[q[0],(x0+q[1]*F.k)/W,(y0+q[2]*F.k)/H]),sh:F.sh,start:e.start,hit:e.hit,base:0,src:null});
+  F.send=t=>{if(t<=F.last)return;F.last=t;if(F.first==null)F.first=t;x.drawImage(V,x0,y0,x1-x0,y1-y0,0,0,w,h);const buf=x.getImageData(0,0,w,h).data.buffer;F.pending++;worker.postMessage({type:'frame',job:F.job,t,buf},[buf])};
   return F;
 }
 function addShot(r){
   const b=DB.balls.find(x=>x.id===S.ball),R=(v,d)=>+v.toFixed(d),t=Date.now();
-  DB.shots.unshift({id:`${t}-${Math.random().toString(36).slice(2,7)}`,n:++DB.n,t,speed:R(r.speed,2),arrowB:R(r.arrowB,2),arrowOk:r.arrowOk!==false,entryB:R(r.entryB,2),impact:!!r.impact,p:r.p.filter((_,i)=>i%2===0||i===r.p.length-1),hand:S.hand,ball:b?b.id:'',bn:b?b.name:''});
-  if(DB.shots.length>2500)DB.shots.length=2500;saveDB();refresh();cur=0;return SHOTS[0]}
+  DB.shots.unshift({id:`${t}-${Math.random().toString(36).slice(2,7)}`,n:++DB.n,t,speed:R(r.speed,2),arrowB:R(r.arrowB,2),arrowOk:r.arrowOk!==false,entryB:R(r.entryB,2),impact:!!r.impact,ruler:!!r.ruler,p:r.p.filter((_,i)=>i%2===0||i===r.p.length-1),hand:S.hand,ball:b?b.id:'',bn:b?b.name:''});
+  if(DB.shots.length>2500)DB.shots.length=2500;saveDB();refresh();cur=0;
+  if(r.ov){OV.set(DB.shots[0].id,r.ov);trimOV()}return SHOTS[0]}
 
 /* 撮りながら分析 */
-let trail=[],trailAt=0;
+let trail=[],trailAt=0,F0=null;
 function startLive(){
   trail=[];let ready=false;requestAnimationFrame(()=>drawLane(9,$('liveLane'),[],true));
   try{feed=openFeed(video,S.guide,125000,0,e=>{
     if(state!=='rec')return;
     if(e.type==='ready'&&!ready){ready=true;$('tip').textContent='投げてください。結果は自動で出ます。'}
     if(e.type==='ball'){trailAt=performance.now();const l=trail.at(-1);if(l&&(e.t-l.t>.6||e.ft<l.ft-6))trail=[];const k=trail.at(-1);trail.push({t:e.t,ft:k?Math.max(k.ft,k.ft+(e.ft-k.ft)*.5):e.ft,b:k?k.b+(e.b-k.b)*.4:e.b});drawLane(1e9,$('liveLane'),trail.map(p=>[0,p.ft,p.b]),true)}
-    if(e.type==='shot')gotShot(e);
+    if(e.type==='shot'){e.ov=F0.over(e);gotShot(e)}
     if(e.type==='miss'&&e.code==='unsure')$('tip').textContent='今の投球は測れませんでした。続けて投げてください。';
   })}catch(e){feed=null;$('tip').textContent='撮影中です。投げ終わったら終了を押してください。';return}
-  const F=feed;F.fail=()=>{if(feed===F){stopLive();$('tip').textContent='撮影は続いています。投げ終わったら終了を押してください。'}};
-  const f=(now,m)=>{if(feed!==F)return;if(F.pending<3)try{F.send(m?(m.captureTime?m.captureTime/1000:m.mediaTime||now/1000):now/1000)}catch(e){return F.fail()}loop()};
+  const F=feed;F0=F;if(rec)rec.base=null;F.fail=()=>{if(feed===F){stopLive();$('tip').textContent='撮影は続いています。投げ終わったら終了を押してください。'}};
+  const f=(now,m)=>{if(feed!==F)return;if(F.pending<3)try{if(rec&&rec.base==null)rec.wait=true;F.send(m?(m.captureTime?m.captureTime/1000:m.mediaTime||now/1000):now/1000)}catch(e){return F.fail()}if(rec&&rec.wait){rec.base=F.last-(performance.now()-rec.t)/1000;rec.wait=false}loop()};
   const loop=()=>{video.requestVideoFrameCallback?video.requestVideoFrameCallback(f):requestAnimationFrame(n=>f(n))};loop();
 }
 function stopLive(){if(feed){feed=null;job++;if(worker)worker.postMessage({type:'stop'})}}
 
 async function analyze(){
   setState('busy');$('msg').hidden=false;$('camOn').hidden=$('pickFile').hidden=true;$('bar').hidden=$('cancel').hidden=false;$('bar').value=0;$('msgText').textContent='動画を分析しています…';$('panel').hidden=true;
-  const len=Number.isFinite(clip.duration)?clip.duration:secs,got=[];let code='notfound',bad=false,me=0;
-  const on=e=>{if(e.type==='shot'){got.push(e);$('msgText').textContent=`動画を分析しています…（${got.length}投見つかりました）`}else if(e.type==='miss'&&e.code!=='notfound')code=e.code;else if(e.type==='short')code='short'};
+  const len=Number.isFinite(clip.duration)?clip.duration:secs,got=[],src=clipBlob;let code='notfound',bad=false,me=0,feedOf=null;
+  const on=e=>{if(e.type==='shot'){e.ov=feedOf.over(e);e.ov.src=src;got.push(e);$('msgText').textContent=`動画を分析しています…（${got.length}投見つかりました）`}else if(e.type==='miss'&&e.code!=='notfound')code=e.code;else if(e.type==='short')code='short'};
   try{
-    const F=feed=openFeed(clip,guide,170000,1.6,on);me=F.job;await seek(0);
+    const F=feed=feedOf=openFeed(clip,guide,170000,1.6,on);me=F.job;await seek(0);
     await new Promise((ok,no)=>{
       let lt=performance.now(),held=false,over=false;const done=()=>{if(over)return;over=true;clip.pause();clip.onended=null;clearInterval(k);ok()},stop=e=>{if(over)return;over=true;clearInterval(k);no(e)};F.fail=()=>stop(new Error('worker'));
       const k=setInterval(()=>{if(me!==job)return done();if(performance.now()-lt>6000)stop(new Error('stall'))},300);
@@ -444,7 +478,13 @@ function draw(){
 let drag=null;
 function pos(e){const b=stage.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
 function inside(q,P){const A=[P.fl,P.bl,P.br,P.fr];let c=false;for(let i=0,j=3;i<4;j=i++){const a=A[i],b=A[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+const PT=new Map();let pin=null;
+const spread=()=>{const[a,b]=[...PT.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+gc.addEventListener('pointerdown',e=>{PT.set(e.pointerId,pos(e));if(PT.size===2&&zCap&&clip.hidden&&(state==='adjust'||state==='ready')){if(drag){guide=drag.g;S.guide=guide;drag=null;loupe.hidden=true}pin={d:spread(),z:zNow};gc.setPointerCapture(e.pointerId)}});
+gc.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,pos(e));if(pin&&PT.size===2)setZoom(pin.z*spread()/Math.max(20,pin.d))});
+for(const n of['pointerup','pointercancel'])gc.addEventListener(n,e=>{PT.delete(e.pointerId);if(PT.size<2)pin=null});
 gc.addEventListener('pointerdown',e=>{
+  if(pin)return;
   if((state!=='adjust'&&state!=='file')||drag)return;const m=map(),q=pos(e);let best=null,bd=44;
   for(const k in guide){const h=handle(k,m),d=Math.hypot(h[0]-q[0],h[1]-q[1]);if(d<bd){bd=d;best=k}}
   if(!best){const P={};for(const k in guide)P[k]=toS(guide[k],m);if(!inside(q,P))return;best='all'}
@@ -498,21 +538,23 @@ $('sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 const lane=$('lane');let cur=0,anim=0;
 const boardNo=(b,h=S.hand)=>h==='right'?Math.floor(b)+1:39-Math.floor(b);   // 右投げ＝右端から、左投げ＝左端から
 const NG='<small>測定できません</small>',mai=n=>`${n}<small> 枚目</small>`;
+const prevOf=i=>{const s=SHOTS[i],q=SHOTS[i+1];return s&&!s.sample&&q&&day(q.t)===day(s.t)&&q.hand===s.hand?q:null};   // 同じ日の、1つ前の投球
 const outer=s=>{const b=s.p.map(p=>p[2]);return s.hand==='left'?Math.max(...b):Math.min(...b)};   // 「一番外」＝投げる手の側の端に最も近い所
 function numbers(s){
   const hit=s.sample||s.impact;
-  return{S:hit?`約${Math.round(s.speed)}<small> km/h</small>`:NG,A:s.arrowOk===false?NG:mai(boardNo(s.arrowB,s.hand)),O:mai(boardNo(outer(s),s.hand)),E:hit?mai(boardNo(s.entryB,s.hand)):NG};
+  return{S:hit?`約${Math.round(s.speed)}<small> km/h</small>`:NG,A:s.arrowOk===false?NG:mai(boardNo(s.arrowB,s.hand)),O:mai(boardNo(outer(s),s.hand)),E:hit?mai(boardNo(s.entryB,s.hand))+(s.ruler===false?'<small>（目安）</small>':''):NG};
 }
 function info(){
   const s=SHOTS[cur],n=numbers(s);$('ddS').innerHTML=n.S;$('ddA').innerHTML=n.A;$('ddO').innerHTML=n.O;$('ddE').innerHTML=n.E;
-  $('topNote').textContent=(s.sample?'前の実験の2投（右投げ）を使った見本です。':`${when(s.t)}${s.bn?`・${s.bn}`:''}。${s.impact?'線の合わせ方で少し変わる、目安の数字です。':'ピンに当たる瞬間が分からず、球速とピン手前は出していません。ラインも目安です。'}`)+`枚数は${s.hand==='left'?'左投げ用に左端':'右投げ用に右端'}から数えています。横幅は見やすいように広げています。`;
+  $('topNote').textContent=(s.sample?'前の実験の2投（右投げ）を使った見本です。':`${when(s.t)}${s.bn?`・${s.bn}`:''}。${s.impact?'線の合わせ方で少し変わる、目安の数字です。':'ピンに当たる瞬間が分からず、球速とピン手前は出していません。ラインも目安です。'}`)+`枚数は${s.hand==='left'?'左投げ用に左端':'右投げ用に右端'}から数えています。横幅は見やすいように広げています。${prevOf(cur)?'点線は、1つ前の投球です。':''}`;
+  $('saveClip').hidden=!(s.id&&OV.has(s.id)&&OV.get(s.id).src);
   const f=Math.max(0,Math.min(cur-3,SHOTS.length-10));
   $('pick').replaceChildren(...SHOTS.slice(f,f+10).map((q,i)=>{const b=document.createElement('button');b.dataset.i=i+f;b.textContent=q.label;b.setAttribute('aria-pressed',i+f===cur);return b}));
   const on=$('pick').children[cur-f];$('pick').scrollLeft=on.offsetLeft-$('pick').offsetLeft-40;
 }
-function paintRes(){const n=numbers(shotNow);for(const k in n)$('r'+k).innerHTML=n[k];requestAnimationFrame(()=>drawLane(9,$('resLane'),shotNow.p))}
-function drawLane(time,cv=lane,p=SHOTS[cur].p,mini=false,hand=cv===lane?SHOTS[cur].hand:S.hand){
-  const w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;if(!w||!h)return;
+function paintRes(){const n=numbers(shotNow);for(const k in n)$('r'+k).innerHTML=n[k];requestAnimationFrame(()=>drawLane(9,$('resLane'),shotNow.p,false,shotNow.hand,prevOf(SHOTS.findIndex(q=>q.id===shotNow.id)),shotNow))}
+function drawLane(time,cv=lane,p=SHOTS[cur].p,mini=false,hand=cv===lane?SHOTS[cur].hand:S.hand,prev=cv===lane?prevOf(cur):null,shot=cv===lane?SHOTS[cur]:null){
+  const w=cv.w0||cv.clientWidth,h=cv.h0||cv.clientHeight,r=cv.r0||devicePixelRatio||1;if(!w||!h)return;
   if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
   const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);
   const g=mini?5:12,L=g,R=w-g,T=mini?3:6,B=h-(mini?3:26),X=b=>R-(R-L)*b/39,Y=f=>B-(B-T-(mini?12:24))*f/62.6;
@@ -524,12 +566,22 @@ function drawLane(time,cv=lane,p=SHOTS[cur].p,mini=false,hand=cv===lane?SHOTS[cu
   c.fillStyle='#7a4a17';[4.5,9.5,14.5,19.5,24.5,29.5,34.5].forEach((b,i)=>{const y=Y(15.8-Math.abs(i-3)*1.1),x=X(b);c.beginPath();c.moveTo(x,y-9);c.lineTo(x+4,y+4);c.lineTo(x-4,y+4);c.fill()});
   const pin=[[19.5,60],[14,60.87],[25,60.87],[8.2,61.73],[19.5,61.73],[30.8,61.73],[2.6,62.6],[13.9,62.6],[25.1,62.6],[36.4,62.6]];
   for(const[b,f]of pin){c.beginPath();c.arc(X(b),Y(f)-(f-60)*(mini?1.6:4),mini?2.6:5.5,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#c22f2f';c.lineWidth=mini?1:2;c.stroke()}
+  c.lineCap=c.lineJoin='round';
+  if(prev){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=5;c.beginPath();prev.p.forEach((q,i)=>i?c.lineTo(X(q[2]),Y(q[1])):c.moveTo(X(q[2]),Y(q[1])));c.stroke();c.strokeStyle='#7d6a52';c.lineWidth=2.5;c.setLineDash([7,6]);c.stroke();c.setLineDash([])}
   const pts=[];
   for(let i=0;i<p.length;i++){if(p[i][0]<=time)pts.push([X(p[i][2]),Y(p[i][1])]);
     else{if(i){const a=p[i-1],b=p[i],k=(time-a[0])/(b[0]-a[0]);pts.push([X(a[2]+(b[2]-a[2])*k),Y(a[1]+(b[1]-a[1])*k)])}break}}
   if(!pts.length)return;
   c.lineCap=c.lineJoin='round';for(const[col,wd]of mini?[['#fff',6],['#1463c4',3.5]]:[['#fff',9],['#1463c4',5]]){c.strokeStyle=col;c.lineWidth=wd;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke()}
   const e=pts[pts.length-1];c.beginPath();c.arc(...e,mini?6:10,0,7);c.fillStyle='#1463c4';c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();
+  // 印：▲スパット、●一番外（通りすぎたら出す）
+  if(shot&&!mini){const d=pts.length,at=(ft)=>{for(let i=1;i<p.length;i++)if(p[i][1]>=ft){const a=p[i-1],b=p[i],k=(ft-a[1])/(b[1]-a[1]||1);return{t:a[0]+(b[0]-a[0])*k,b:a[2]+(b[2]-a[2])*k,f:ft}}return null};
+    const o=outer(shot),q=p.find(z=>z[2]===o),M=[];if(shot.arrowOk!==false){const a=at(15);if(a)M.push({...a,b:shot.arrowB,n:boardNo(shot.arrowB,hand),k:'a'})}if(q)M.push({t:q[0],b:q[2],f:q[1],n:boardNo(o,hand),k:'b'});
+    const R=cv.r1||1;c.font=`800 ${17*R}px system-ui,sans-serif`;c.textBaseline='middle';
+    for(const m of M)if(m.t<=time){const x=X(m.b),y=Y(m.f),tw=c.measureText(m.n).width,bw=tw+16*R,bh=26*R,lx=x-bw-15*R<L?x+15*R:x-bw-15*R;
+      c.fillStyle='#16232e';c.beginPath();c.roundRect?c.roundRect(lx,y-bh/2,bw,bh,8*R):c.rect(lx,y-bh/2,bw,bh);c.fill();c.fillStyle='#ffd23f';c.textAlign='center';c.fillText(m.n,lx+bw/2,y+1);
+      c.strokeStyle='#16232e';c.lineWidth=2.5*R;c.beginPath();if(m.k==='a'){c.moveTo(x,y-10*R);c.lineTo(x+9*R,y+7*R);c.lineTo(x-9*R,y+7*R);c.closePath()}else c.arc(x,y,8*R,0,7);c.fill();c.stroke()}
+    c.textBaseline='alphabetic'}
 }
 const endT=()=>SHOTS[cur].p.at(-1)[0];
 function play(){
@@ -539,6 +591,56 @@ function play(){
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;info();play()}});
 $('replay').onclick=play;
 new ResizeObserver(()=>{if(!anim)drawLane(endT())}).observe(lane);
+
+/* ---------- 画像・線つき動画の保存 ---------- */
+const logo=new Image();logo.src='logo.png';
+const stamp=s=>{const d=new Date(s.t||Date.now());return`${d.getFullYear()}${D2(d.getMonth()+1)}${D2(d.getDate())}_${D2(d.getHours())}${D2(d.getMinutes())}${D2(d.getSeconds())}`};
+const plain=h=>h.replace(/<[^>]+>/g,'');
+$('saveImg').onclick=async()=>{
+  const s=SHOTS[cur],W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#0d0f1a';x.fillRect(0,0,W,H);
+  try{await logo.decode()}catch(e){}if(logo.naturalWidth)x.drawImage(logo,40,34,440,440*logo.naturalHeight/logo.naturalWidth);
+  x.fillStyle='#c3ced6';x.font='600 32px system-ui,sans-serif';x.textAlign='right';x.fillText(s.sample?'見本':when(s.t),W-44,100,480);
+  const l=document.createElement('canvas');l.w0=250;l.h0=540;l.r0=2;drawLane(99,l,s.p,false,s.hand,prevOf(cur),s);x.fillStyle='#f6f3ec';x.fillRect(40,206,524,1104);x.drawImage(l,52,218);
+  const n=numbers(s);x.textAlign='left';let y=290;for(const[t,k]of[['球速','S'],['▲ スパット','A'],['● 一番外','O'],['ピン手前','E']]){x.fillStyle='#8fa1ae';x.font='600 34px system-ui,sans-serif';x.fillText(t,610,y);x.fillStyle='#fff';x.font=`800 ${k==='S'?84:68}px system-ui,sans-serif`;x.fillText(plain(n[k]),610,y+88,430);y+=k==='S'?240:220}
+  if(s.bn){x.fillStyle='#c3ced6';x.font='600 34px system-ui,sans-serif';x.fillText(s.bn,610,1230,430)}
+  c.toBlob(b=>{if(b)saveFile(b,`strikon_${stamp(s)}.png`)},'image/png');
+};
+let wk=0;$('workNo').onclick=()=>{wk++;$('work').hidden=true};
+$('saveClip').onclick=async()=>{
+  const s=SHOTS[cur],o=OV.get(s.id);if(!o||!o.src)return;const me=++wk;$('work').hidden=false;$('workBar').value=0;$('workText').textContent='線つきの動画を作っています。このまま待ってください。';
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.style.cssText='position:fixed;width:2px;height:2px;opacity:.01;left:0;top:0;pointer-events:none';document.body.append(v);const u=URL.createObjectURL(o.src);v.src=u;let R=null,out=null;
+  try{
+    await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(no,12000)});
+    const len=Number.isFinite(v.duration)?v.duration:1e9,a=Math.max(0,o.start-o.base-2.5),b=Math.min(len,o.hit-o.base+3);if(b-a<.5)throw 0;
+    const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),W=Math.round(v.videoWidth*k/2)*2,H=Math.round(v.videoHeight*k/2)*2,c=$('workCv');c.width=W;c.height=H;const x=c.getContext('2d'),n=numbers(s);
+    await new Promise(r=>{v.onseeked=r;v.currentTime=a;setTimeout(r,2500)});
+    const paint=t=>{
+      x.drawImage(v,0,0,W,H);const T=t+o.base,u=Math.min(W,H)/720;let sh=[0,0,0];for(const q of o.sh){if(q[0]>T+.02)break;sh=q}
+      const P=o.path.filter(q=>q[0]<=T).map(q=>[(q[1]+sh[1])*W,(q[2]+sh[2])*H]);
+      if(P.length>1){const y0=o.path[0][2]*H,y1=o.path.at(-1)[2]*H;x.lineCap=x.lineJoin='round';for(const[col,ex]of[['rgba(255,255,255,.9)',4],['#1f7bff',0]]){x.strokeStyle=col;for(let i=1;i<P.length;i++){const f=Math.min(1,Math.max(0,(P[i][1]-y1)/((y0-y1)||1)));x.lineWidth=(3+7*f+ex*(.5+.5*f))*u;x.beginPath();x.moveTo(...P[i-1]);x.lineTo(...P[i]);x.stroke()}}}
+      if(logo.naturalWidth){const w=230*u;x.drawImage(logo,16*u,16*u,w,w*logo.naturalHeight/logo.naturalWidth)}
+      if(T>o.hit+.15){const h=118*u,y=H-h;x.fillStyle='rgba(13,15,26,.86)';x.fillRect(0,y,W,h);const A=[['球速',n.S],['▲スパット',n.A],['●一番外',n.O],['ピン手前',n.E]];A.forEach(([t,z],i)=>{const X=(i+.5)*W/4;x.textAlign='center';x.fillStyle='#c3ced6';x.font=`600 ${20*u}px system-ui,sans-serif`;x.fillText(t,X,y+36*u,W/4-8);x.fillStyle='#fff';x.font=`800 ${34*u}px system-ui,sans-serif`;x.fillText(plain(z).replace('測定できません','－').replace('（目安）',''),X,y+84*u,W/4-10)})}
+    };
+    paint(a);const type=['video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),C=[];
+    R=new MediaRecorder(c.captureStream(60),{...(type?{mimeType:type}:{}),videoBitsPerSecond:9e6});R.ondataavailable=e=>{if(e.data.size)C.push(e.data)};R.start();
+    await v.play();
+    await new Promise((ok,no)=>{let lt=performance.now();const step=(_,m)=>{if(me!==wk)return ok();lt=performance.now();const t=m?m.mediaTime:v.currentTime;paint(t);$('workBar').value=(t-a)/(b-a);if(t>=b-.02||v.ended)return ok();next()},next=()=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(step):requestAnimationFrame(()=>step());next();v.onended=ok;const g=setInterval(()=>{if(me!==wk||v.ended||performance.now()-lt>5000){clearInterval(g);me===wk&&!v.ended&&performance.now()-lt>5000?no(new Error('stall')):ok()}},400)});
+    v.pause();await new Promise(r=>{R.onstop=r;R.stop();setTimeout(r,4000)});
+    if(me===wk){const mt=(R.mimeType||'video/mp4').split(';')[0];let z=new Blob(C,{type:mt});if(mt==='video/mp4'){const f=fixMp4(await z.arrayBuffer());if(f)z=new Blob([f],{type:mt})}out={z,n:`strikon_${stamp(s)}_line.${mt.includes('webm')?'webm':'mp4'}`}}
+  }catch(e){if(me===wk)alert('線つきの動画を作れませんでした。もう一度試してください。')}
+  if(R&&R.state!=='inactive')R.stop();v.remove();URL.revokeObjectURL(u);if(me!==wk)return;
+  if(!out){$('work').hidden=true;return}
+  if(IOS){$('workText').textContent='できました。';$('workBar').value=1;const b=$('workNo');b.textContent='保存する';b.onclick=async()=>{await saveFile(out.z,out.n);b.textContent='中止';b.onclick=()=>{wk++;$('work').hidden=true};$('work').hidden=true}}   // iPhoneは、押した直後でないと共有画面を開けない
+  else{await saveFile(out.z,out.n);$('work').hidden=true}
+};
+
+/* ---------- ホーム画面に入れる ---------- */
+$('ver').textContent=`v${VERSION}`;
+let ask4=null;const alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const paintInst=()=>document.querySelectorAll('.inst').forEach(b=>b.hidden=alone()||!(ask4||IOS));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask4=e;paintInst();if(!$('log').hidden)paintLog()});addEventListener('appinstalled',()=>{ask4=null;paintInst()});
+async function install(){if(ask4){const a=ask4;ask4=null;a.prompt();try{await a.userChoice}catch(e){}paintInst()}else alert('Safariの共有ボタン（四角から上向きの矢印）を押して、「ホーム画面に追加」を選んでください。')}
+document.addEventListener('click',e=>{if(e.target.closest('.inst'))install()});
 
 /* ---------- 画面の切り替え ---------- */
 function show(v){ // 'cam' / 'top' / 'log'
@@ -580,7 +682,7 @@ function paintLog(){
       a.setAttribute('aria-label',`${b.name}を直す`);a.onclick=()=>ballForm(b);x.setAttribute('aria-label',`${b.name}を消す`);x.onclick=()=>{if(!confirm(`「${b.name}」を消しますか？これまでの投球の記録は残ります。`))return;DB.balls=DB.balls.filter(y=>y.id!==b.id);saveDB();paintLog()};r.append(a,x);L.append(r)}
   }
   L.append(el('h2','','バックアップ'),el('p','note','記録は、このスマホのブラウザの中だけにあります。機種変更や、ブラウザのデータを消す前に書き出してください。'));
-  const w=el('button','sub','バックアップを書き出す'),i=el('button','sub','バックアップを読み込む');w.onclick=backup;i.onclick=()=>$('restore').click();L.append(w,i);
+  const w=el('button','sub','バックアップを書き出す'),i=el('button','sub','バックアップを読み込む');w.onclick=backup;i.onclick=()=>$('restore').click();L.append(w,i,el('h2','','アプリ'));const g=el('button','sub inst','ホーム画面に入れる');L.append(g,el('p','note',`STRIKON v${VERSION}`));paintInst();
 }
 function ballForm(b){
   const L=$('list'),f=el('form'),I={};f.noValidate=true;f.append(el('h2','',b?'ボールを直す':'ボールを登録'));
@@ -596,11 +698,7 @@ function ballForm(b){
     if(!b&&!S.ball){S.ball=v.id;save()}refresh();paintLog();L.scrollTop=0};
   L.replaceChildren(f);L.scrollTop=0;I.name.focus();
 }
-async function backup(){
-  const d=new Date(),n=`bowling_backup_${d.getFullYear()}${D2(d.getMonth()+1)}${D2(d.getDate())}.json`,f=new File([JSON.stringify({app:'bowl',v:1,...DB})],n,{type:'application/json'});
-  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
-  const a=el('a'),u=URL.createObjectURL(f);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-}
+function backup(){const d=new Date();saveFile(new Blob([JSON.stringify({app:'bowl',v:1,...DB})],{type:'application/json'}),`strikon_backup_${d.getFullYear()}${D2(d.getMonth()+1)}${D2(d.getDate())}.json`)}
 $('restore').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;let o=null;try{o=JSON.parse(await f.text())}catch(x){}
   if(!o||o.app!=='bowl'){alert('このファイルは、このアプリのバックアップではないようです。');return}
@@ -608,7 +706,7 @@ $('restore').onchange=async e=>{
   DB=clean({n:Math.max(DB.n,c.n),shots:[...DB.shots,...ns],balls:[...DB.balls,...nb]});if(!saveDB()){DB=old;return}refresh();cur=0;paintLog();alert(`読み込みました（投球 ${ns.length}件、ボール ${nb.length}件を追加）。`);
 };
 if(navigator.storage&&navigator.storage.persist&&DB.shots.length)navigator.storage.persist().catch(()=>{});
-paintSets();
+paintSets();paintInst();
 </script>
 </body>
 </html>
