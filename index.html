@@ -34,12 +34,16 @@ nav button:disabled{opacity:.4}
 .big{width:100%;min-height:68px;border-radius:14px;font-size:25px;font-weight:800;background:var(--go);color:var(--ink)}
 .big.stop{background:var(--rec);color:#fff}
 .sub{width:100%;min-height:52px;border-radius:12px;border:2px solid #8fa1ae;font-weight:700}
+.row{display:flex;gap:10px}.row .sub{flex:1;width:auto;padding:2px 6px;font-size:17px;line-height:1.25}
+#msg .sub{max-width:22em}
+progress{width:min(80%,20em);height:18px;accent-color:var(--go)}
 .sets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg{display:flex;border:2px solid #8fa1ae;border-radius:12px;overflow:hidden}
 .seg button{flex:1;min-height:50px;font-weight:700;padding:0 2px;font-size:17px;white-space:nowrap}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
 /* top view */
 #top{flex-direction:column;overflow:auto;padding:12px 14px 16px;gap:12px}
+#pick{overflow-x:auto}#pick button{flex:1 0 auto;padding:0 14px}#pick button+button{border-left:2px solid var(--ink)}
 #top .seg{border-color:var(--ink);flex:none}
 #top .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .board{flex:1;min-height:380px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9.2em);gap:14px}
@@ -67,11 +71,12 @@ dd small{font-size:17px;font-weight:700}
 <section id="cam" class="view" role="tabpanel" aria-labelledby="tabCam">
   <div id="stage">
     <video id="video" playsinline muted autoplay></video>
+    <video id="clip" playsinline muted preload="auto" hidden></video>
     <canvas id="guide"></canvas>
     <canvas id="loupe" width="264" height="264" hidden></canvas>
     <p id="info" hidden></p>
     <div id="recmark" hidden>0:00</div>
-    <div id="msg"><p id="msgText">レーンを映すために、カメラを使います。</p><button class="big" id="camOn">カメラを始める</button></div>
+    <div id="msg"><p id="msgText">レーンを映すために、カメラを使います。</p><progress id="bar" max="1" value="0" hidden></progress><button class="big" id="camOn">カメラを始める</button><button class="sub" id="pickFile">過去の動画を分析する</button><button class="sub" id="cancel" hidden>中止</button></div>
   </div>
   <div id="panel" hidden>
     <p id="tip" aria-live="polite"></p>
@@ -80,19 +85,20 @@ dd small{font-size:17px;font-weight:700}
       <div class="seg" data-key="hand" role="group" aria-label="投げる手"><button data-v="right">右投げ</button><button data-v="left">左投げ</button></div>
     </div>
     <button class="big" id="main"></button>
-    <button class="sub" id="second"></button>
+    <div class="row"><button class="sub" id="second"></button><button class="sub" id="third"></button><button class="sub" id="other">別の動画</button></div>
+    <input type="file" id="file" accept="video/*" hidden>
   </div>
 </section>
 
 <section id="top" class="view" role="tabpanel" aria-labelledby="tabTop" hidden>
-  <div class="seg" id="pick" role="group" aria-label="投球を選ぶ"><button data-i="0">1本目（青紫）</button><button data-i="1">2本目（黒）</button></div>
+  <div class="seg" id="pick" role="group" aria-label="投球を選ぶ"></div>
   <div class="board">
     <canvas id="lane" role="img" aria-label="レーンを上から見た図とボールの通ったライン"></canvas>
     <dl>
-      <div><dt>球速</dt><dd>約<span id="vS"></span><small> km/h</small></dd></div>
+      <div><dt>球速</dt><dd id="ddS"></dd></div>
       <div><dt>スパット付近</dt><dd><span id="vA"></span><small> 枚目</small></dd></div>
       <div><dt>一番外</dt><dd><span id="vO"></span><small> 枚目</small></dd></div>
-      <div><dt>ピン手前</dt><dd><span id="vE"></span><small> 枚目</small></dd></div>
+      <div><dt>ピン手前</dt><dd id="ddE"></dd></div>
     </dl>
   </div>
   <button class="big" id="replay">もう一度見る</button>
@@ -102,22 +108,26 @@ dd small{font-size:17px;font-weight:700}
 
 <script>
 'use strict';
-const SHOTS=[{"speed":26,"arrow":14,"arrowB":13.05,"out":10,"outB":9.77,"outFt":40.2,"entry":17,"entryB":16.0,"p":[[0.0,11.17,13.41],[0.034,12.03,13.35],[0.068,12.89,13.27],[0.103,13.76,13.19],[0.137,14.62,13.1],[0.171,15.47,12.99],[0.205,16.33,12.88],[0.239,17.19,12.77],[0.273,18.04,12.64],[0.308,18.89,12.51],[0.342,19.74,12.38],[0.376,20.59,12.24],[0.41,21.44,12.1],[0.444,22.28,11.96],[0.479,23.12,11.82],[0.513,23.97,11.67],[0.547,24.81,11.53],[0.581,25.65,11.38],[0.615,26.48,11.24],[0.649,27.32,11.1],[0.684,28.15,10.96],[0.718,28.99,10.83],[0.752,29.82,10.7],[0.786,30.64,10.58],[0.82,31.47,10.46],[0.855,32.3,10.35],[0.889,33.12,10.24],[0.923,33.94,10.15],[0.957,34.77,10.06],[0.991,35.58,9.98],[1.025,36.4,9.92],[1.06,37.22,9.86],[1.094,38.03,9.82],[1.128,38.85,9.79],[1.162,39.66,9.77],[1.196,40.47,9.77],[1.23,41.27,9.78],[1.265,42.08,9.81],[1.299,42.89,9.86],[1.333,43.69,9.92],[1.367,44.49,10.0],[1.401,45.29,10.1],[1.436,46.09,10.22],[1.47,46.88,10.36],[1.504,47.68,10.52],[1.538,48.47,10.71],[1.572,49.27,10.91],[1.606,50.06,11.14],[1.641,50.84,11.4],[1.675,51.63,11.67],[1.709,52.42,11.98],[1.743,53.2,12.31],[1.777,53.98,12.67],[1.812,54.76,13.05],[1.846,55.54,13.47],[1.88,56.32,13.91],[1.914,57.09,14.39],[1.948,57.87,14.89],[1.982,58.64,15.43],[2.017,59.4,16.0]]},{"speed":25,"arrow":16,"arrowB":15.12,"out":8,"outB":7.79,"outFt":43.4,"entry":15,"entryB":14.87,"p":[[0.0,13.47,15.5],[0.034,14.28,15.3],[0.069,15.1,15.1],[0.103,15.91,14.88],[0.138,16.73,14.65],[0.172,17.54,14.42],[0.207,18.35,14.18],[0.241,19.16,13.93],[0.276,19.97,13.67],[0.31,20.78,13.41],[0.345,21.58,13.15],[0.379,22.38,12.89],[0.413,23.19,12.62],[0.448,23.99,12.35],[0.482,24.79,12.08],[0.517,25.59,11.81],[0.551,26.39,11.54],[0.586,27.18,11.27],[0.62,27.98,11.01],[0.655,28.77,10.75],[0.689,29.56,10.49],[0.724,30.35,10.25],[0.758,31.14,10.0],[0.793,31.93,9.77],[0.827,32.72,9.54],[0.861,33.5,9.33],[0.896,34.28,9.12],[0.93,35.07,8.93],[0.965,35.85,8.74],[0.999,36.63,8.57],[1.034,37.41,8.41],[1.068,38.18,8.27],[1.103,38.96,8.15],[1.137,39.73,8.04],[1.172,40.51,7.95],[1.206,41.28,7.88],[1.24,42.05,7.83],[1.275,42.82,7.8],[1.309,43.59,7.79],[1.344,44.35,7.81],[1.378,45.12,7.85],[1.413,45.88,7.92],[1.447,46.64,8.01],[1.482,47.4,8.14],[1.516,48.16,8.29],[1.551,48.92,8.47],[1.585,49.68,8.69],[1.62,50.43,8.94],[1.654,51.19,9.22],[1.688,51.94,9.53],[1.723,52.69,9.89],[1.757,53.44,10.28],[1.792,54.19,10.71],[1.826,54.94,11.17],[1.861,55.68,11.68],[1.895,56.43,12.23],[1.93,57.17,12.83],[1.964,57.92,13.46],[1.999,58.66,14.14],[2.033,59.4,14.87]]}];
+const SAMPLES=[{"speed":26,"arrow":14,"arrowB":13.05,"out":10,"outB":9.77,"outFt":40.2,"entry":17,"entryB":16.0,"p":[[0.0,11.17,13.41],[0.034,12.03,13.35],[0.068,12.89,13.27],[0.103,13.76,13.19],[0.137,14.62,13.1],[0.171,15.47,12.99],[0.205,16.33,12.88],[0.239,17.19,12.77],[0.273,18.04,12.64],[0.308,18.89,12.51],[0.342,19.74,12.38],[0.376,20.59,12.24],[0.41,21.44,12.1],[0.444,22.28,11.96],[0.479,23.12,11.82],[0.513,23.97,11.67],[0.547,24.81,11.53],[0.581,25.65,11.38],[0.615,26.48,11.24],[0.649,27.32,11.1],[0.684,28.15,10.96],[0.718,28.99,10.83],[0.752,29.82,10.7],[0.786,30.64,10.58],[0.82,31.47,10.46],[0.855,32.3,10.35],[0.889,33.12,10.24],[0.923,33.94,10.15],[0.957,34.77,10.06],[0.991,35.58,9.98],[1.025,36.4,9.92],[1.06,37.22,9.86],[1.094,38.03,9.82],[1.128,38.85,9.79],[1.162,39.66,9.77],[1.196,40.47,9.77],[1.23,41.27,9.78],[1.265,42.08,9.81],[1.299,42.89,9.86],[1.333,43.69,9.92],[1.367,44.49,10.0],[1.401,45.29,10.1],[1.436,46.09,10.22],[1.47,46.88,10.36],[1.504,47.68,10.52],[1.538,48.47,10.71],[1.572,49.27,10.91],[1.606,50.06,11.14],[1.641,50.84,11.4],[1.675,51.63,11.67],[1.709,52.42,11.98],[1.743,53.2,12.31],[1.777,53.98,12.67],[1.812,54.76,13.05],[1.846,55.54,13.47],[1.88,56.32,13.91],[1.914,57.09,14.39],[1.948,57.87,14.89],[1.982,58.64,15.43],[2.017,59.4,16.0]]},{"speed":25,"arrow":16,"arrowB":15.12,"out":8,"outB":7.79,"outFt":43.4,"entry":15,"entryB":14.87,"p":[[0.0,13.47,15.5],[0.034,14.28,15.3],[0.069,15.1,15.1],[0.103,15.91,14.88],[0.138,16.73,14.65],[0.172,17.54,14.42],[0.207,18.35,14.18],[0.241,19.16,13.93],[0.276,19.97,13.67],[0.31,20.78,13.41],[0.345,21.58,13.15],[0.379,22.38,12.89],[0.413,23.19,12.62],[0.448,23.99,12.35],[0.482,24.79,12.08],[0.517,25.59,11.81],[0.551,26.39,11.54],[0.586,27.18,11.27],[0.62,27.98,11.01],[0.655,28.77,10.75],[0.689,29.56,10.49],[0.724,30.35,10.25],[0.758,31.14,10.0],[0.793,31.93,9.77],[0.827,32.72,9.54],[0.861,33.5,9.33],[0.896,34.28,9.12],[0.93,35.07,8.93],[0.965,35.85,8.74],[0.999,36.63,8.57],[1.034,37.41,8.41],[1.068,38.18,8.27],[1.103,38.96,8.15],[1.137,39.73,8.04],[1.172,40.51,7.95],[1.206,41.28,7.88],[1.24,42.05,7.83],[1.275,42.82,7.8],[1.309,43.59,7.79],[1.344,44.35,7.81],[1.378,45.12,7.85],[1.413,45.88,7.92],[1.447,46.64,8.01],[1.482,47.4,8.14],[1.516,48.16,8.29],[1.551,48.92,8.47],[1.585,49.68,8.69],[1.62,50.43,8.94],[1.654,51.19,9.22],[1.688,51.94,9.53],[1.723,52.69,9.89],[1.757,53.44,10.28],[1.792,54.19,10.71],[1.826,54.94,11.17],[1.861,55.68,11.68],[1.895,56.43,12.23],[1.93,57.17,12.83],[1.964,57.92,13.46],[1.999,58.66,14.14],[2.033,59.4,14.87]]}];
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
 const DEF={fl:[.22,.68],fr:[.78,.68],bl:[.43,.50],br:[.57,.50]};   // 手前左右・奥左右（映像に対する割合）
+const SHOTS=SAMPLES.map((s,i)=>({...s,label:`見本${i+1}`,sample:true}));let count=0;
 let S={mode:'manual',hand:'right',guide:structuredClone(DEF)};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.guide&&o.guide.fl)S={...S,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- カメラ ---------- */
 const video=$('video'),stage=$('stage'),gc=$('guide'),loupe=$('loupe');
+const clip=$('clip');
+let guide=S.guide,clipUrl='',clipFrom='',job=0;                        // guide＝いま動かしている線
+const shown=()=>clip.hidden?video:clip;
 let stream=null,state='off',rec=null,chunks=[],blob=null,ext='mp4',fileName='',t0=0,timer=0,lock=null,saved=false,secs=0;
 
 async function camOn(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
     return fail('この開き方ではカメラを使えません。https:// で始まるアドレスを、ChromeかSafariで開いてください。LINEの中の画面では動かないことがあります。');
-  $('msgText').textContent='カメラを準備しています…';$('camOn').hidden=true;
+  closeClip();$('msg').hidden=false;$('msgText').textContent='カメラを準備しています…';$('camOn').hidden=$('pickFile').hidden=true;
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:60}}});
   }catch(e){
@@ -130,10 +140,10 @@ async function camOn(){
   try{await video.play()}catch(e){}
   $('msg').hidden=true;$('panel').hidden=false;setState(blob?'done':'adjust');
 }
-function fail(t){$('msg').hidden=false;$('msgText').textContent=t;$('camOn').hidden=false;$('panel').hidden=!blob}
+function fail(t){$('msg').hidden=false;$('msgText').textContent=t;$('camOn').hidden=$('pickFile').hidden=false;$('bar').hidden=$('cancel').hidden=true;$('panel').hidden=!blob}
 function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('info').hidden=true}
 function showInfo(){
-  if(!stream||!video.videoWidth)return;
+  if(!stream||!video.videoWidth||!clip.hidden)return;
   const f=stream.getVideoTracks()[0].getSettings().frameRate;
   $('info').hidden=false;$('info').textContent=`${video.videoWidth}×${video.videoHeight}`+(f?`・${Math.round(f)}コマ/秒`:'');
 }
@@ -142,12 +152,14 @@ video.addEventListener('resize',()=>{showInfo();draw()});
 
 function setState(s){
   state=s;const m=$('main'),b=$('second'),side=S.hand==='right'?'右':'左';
-  $('sets').hidden=!(s==='adjust'||s==='ready');b.hidden=false;m.classList.toggle('stop',s==='rec');
+  const c3=$('third');
+  $('sets').hidden=!(s==='adjust'||s==='ready');b.hidden=c3.hidden=false;$('other').hidden=!(s==='file'&&clipFrom==='file');$('info').hidden=!clip.hidden||!stream;m.classList.toggle('stop',s==='rec');
   $('recmark').hidden=s!=='rec';$('tabTop').disabled=s==='rec';
-  if(s==='adjust'){$('tip').textContent=`スマホはレーンの真ん中より少し${side}に。4つの丸を動かして、線をレーンの角に合わせてください。`;m.textContent='この位置で決定';b.textContent='線を最初の形に戻す'}
-  if(s==='ready'){$('tip').textContent=S.mode==='auto'?'自動はまだ動きません。今はボタンで始めてください。':'投げる前に押してください。';m.textContent='開始';b.textContent='線を合わせ直す'}
-  if(s==='rec'){$('tip').textContent='撮影中です。投げ終わったら押してください。';m.textContent='終了';b.hidden=true}
-  if(s==='done'){$('tip').textContent=saved?'保存を始めました。スマホの「ダウンロード」などで確認できます。':`撮れました（${secs}秒・${(blob.size/1e6).toFixed(1)}MB）。`;m.textContent=saved?'次の投球へ':'動画を保存';b.textContent=saved?'もう一度保存する':'保存しないで撮り直す'}
+  if(s==='adjust'){$('tip').textContent=`スマホはレーンの真ん中より少し${side}に。「自動で合わせる」を押すか、4つの丸を動かして、線をレーンの角に合わせてください。`;m.textContent='この位置で決定';b.textContent='自動で合わせる';c3.textContent='最初の形に戻す'}
+  if(s==='ready'){$('tip').textContent=S.mode==='auto'?'自動はまだ動きません。今はボタンで始めてください。':'投げる前に押してください。';m.textContent='開始';b.textContent='線を合わせ直す';c3.textContent='過去の動画'}
+  if(s==='rec'){$('tip').textContent='撮影中です。投げ終わったら押してください。';m.textContent='終了';b.hidden=c3.hidden=true}
+  if(s==='done'){$('tip').textContent=`撮れました（${secs}秒・${(blob.size/1e6).toFixed(1)}MB）。`+(saved?'保存を始めました。':'');m.textContent='この投球を分析';b.textContent=saved?'もう一度保存':'動画を保存';c3.textContent=saved?'次の投球へ':'保存しないで次へ'}
+  if(s==='file'){$('tip').textContent='線をレーンの角に合わせてください。奥の線は、ピンのすぐ手前です。';m.textContent='この線で分析';b.textContent='自動合わせ';c3.textContent=clipFrom==='rec'?'分析をやめる':'カメラへ'}
   draw();
 }
 $('camOn').onclick=camOn;
@@ -155,13 +167,21 @@ $('main').onclick=()=>{
   if(state==='adjust'){save();setState('ready')}
   else if(state==='ready')startRec();
   else if(state==='rec')stopRec();
-  else if(state==='done')saved?next():saveVideo();
+  else if(state==='done')analyzeRec();
+  else if(state==='file')analyze();
 };
 $('second').onclick=()=>{
-  if(state==='adjust'){S.guide=structuredClone(DEF);save();draw()}
+  if(state==='adjust'||state==='file')autoLane();
   else if(state==='ready')setState('adjust');
-  else if(state==='done')saved?saveVideo():next();
+  else if(state==='done')saveVideo();
 };
+$('third').onclick=()=>{
+  if(state==='adjust'){guide=S.guide=structuredClone(DEF);save();draw()}
+  else if(state==='ready')$('file').click();
+  else if(state==='done')next();
+  else if(state==='file'){const rec=clipFrom==='rec';closeClip();if(rec&&blob)setState('done');else camOn()}
+};
+$('pickFile').onclick=$('other').onclick=()=>$('file').click();
 function next(){blob=null;saved=false;if(stream)setState('ready');else{$('panel').hidden=true;camOn()}}
 
 function startRec(){
@@ -195,25 +215,109 @@ async function saveVideo(){
   }
   saved=true;setState('done');
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)stopRec()});
+
+/* ---------- 動画の分析 ---------- */
+let worker=null;const wait=new Map();
+function getWorker(){
+  if(worker)return worker;worker=new Worker('analyze.js?v=2');
+  worker.onmessage=({data:m})=>{const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
+  worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
+  return worker;
+}
+let askId=0;
+function ask(msg,transfer=[],progress){const id=++askId;return new Promise((ok,no)=>{wait.set(id,{ok,no,progress});getWorker().postMessage({...msg,id},transfer)})}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+const grab=document.createElement('canvas'),gx=grab.getContext('2d',{willReadFrequently:true});
+
+/* 線を自動で合わせる。見つからなければ、線は動かさない */
+let finding=false;
+async function autoLane(){
+  const V=shown(),st=state;if(finding||!V.videoWidth)return;finding=true;$('second').disabled=true;$('tip').textContent='レーンをさがしています…';let g=null;
+  try{for(const k of[1,1.12,.92]){
+      const s=Math.min(1,820*k/Math.max(V.videoWidth,V.videoHeight)),w=Math.round(V.videoWidth*s),h=Math.round(V.videoHeight*s);grab.width=w;grab.height=h;gx.drawImage(V,0,0,w,h);
+      const buf=gx.getImageData(0,0,w,h).data.buffer;g=(await ask({type:'lane',buf,w,h},[buf])).guide;if(g||state!==st||shown()!==V)break;await pause(150)}
+  }catch(e){g=null}
+  finding=false;$('second').disabled=false;if(state!==st||shown()!==V)return;
+  if(g){guide={fl:g.fl,fr:g.fr,bl:g.bl,br:g.br};if(st==='adjust'){S.guide=guide;save()}draw();$('tip').textContent='線を合わせました。ずれていたら、丸を動かして直してください。'}
+  else $('tip').textContent='レーンを見つけられませんでした。4つの丸を動かして合わせてください。';
+}
+
+function closeClip(){if(clip.hidden)return;clip.pause();clip.hidden=true;clip.removeAttribute('src');clip.load();URL.revokeObjectURL(clipUrl);clipUrl='';guide=S.guide;showInfo()}
+/* 動画を開いて、最初のコマを出す */
+async function openClip(b,from){
+  closeClip();clipFrom=from;clipUrl=URL.createObjectURL(b);clip.hidden=false;clip.src=clipUrl;
+  try{
+    await new Promise((ok,no)=>{const t=setTimeout(no,12000);clip.onloadeddata=()=>{clearTimeout(t);ok()};clip.onerror=()=>{clearTimeout(t);no()}});
+    if(!clip.videoWidth)throw 0;
+    await seek(.05);
+  }catch(e){closeClip();return false}
+  guide=structuredClone(from==='rec'?S.guide:DEF);return true;
+}
+function seek(t){return new Promise(r=>{const k=setTimeout(r,1500);clip.onseeked=()=>{clearTimeout(k);r()};clip.currentTime=t})}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  stopCam();state='open';$('panel').hidden=true;$('msg').hidden=false;$('camOn').hidden=$('pickFile').hidden=true;$('msgText').textContent='動画を開いています…';
+  if(!await openClip(f,'file')){state='off';return fail('この動画は、このブラウザでは開けませんでした。別の動画で試してください。')}
+  $('msg').hidden=true;$('panel').hidden=false;setState('file');autoLane();
+};
+async function analyzeRec(){if(!await openClip(blob,'rec')){$('tip').textContent='撮った動画を開けませんでした。';return}analyze()}
+
+const WHY={short:'動画が短すぎます。投げる前からピンに当たるまでを撮ってください。',notfound:'ボールを見つけられませんでした。線がレーンに合っているか、投球の最初からピンまで映っているかを確認してください。',
+  speed:'測定できませんでした。線がずれているかもしれません。',unsure:'測定できませんでした。ボールが長く隠れたか、線がずれているかもしれません。'};
+function cancelJob(t){job++;clip.pause();if(worker){worker.terminate();worker=null;for(const w of wait.values())w.no(new Error('cancel'));wait.clear()}
+  $('msg').hidden=$('bar').hidden=$('cancel').hidden=true;$('panel').hidden=false;setState('file');if(t)$('tip').textContent=t}
+$('cancel').onclick=()=>cancelJob('分析を止めました。');
+
+async function analyze(){
+  const me=++job,LIMIT=20,W=clip.videoWidth,H=clip.videoHeight,P={};for(const k in guide)P[k]=[guide[k][0]*W,guide[k][1]*H];
+  setState('busy');$('msg').hidden=false;$('camOn').hidden=$('pickFile').hidden=true;$('bar').hidden=$('cancel').hidden=false;$('bar').value=0;$('msgText').textContent='動画を読んでいます…';$('panel').hidden=true;
+  // レーンのまわりだけを切り出す
+  const fw=P.br[0]-P.bl[0],x0=Math.max(0,Math.floor(Math.min(P.fl[0],P.bl[0])-fw*.35)),x1=Math.min(W,Math.ceil(Math.max(P.fr[0],P.br[0])+fw*.35)),y0=Math.max(0,Math.floor(Math.min(P.bl[1],P.br[1])-fw*1.7)),y1=Math.min(H,Math.ceil(Math.max(P.fl[1],P.fr[1])+4));
+  const s=Math.min(1,Math.sqrt(170000/((x1-x0)*(y1-y0)))),w=Math.round((x1-x0)*s),h=Math.round((y1-y0)*s),q=p=>[(p[0]-x0)*w/(x1-x0),(p[1]-y0)*h/(y1-y0)];
+  const len=Number.isFinite(clip.duration)?clip.duration:secs,from=clipFrom==='rec'?Math.max(0,len-LIMIT):0,to=Math.min(len,from+LIMIT);
+  let r=null;
+  try{
+    grab.width=w;grab.height=h;getWorker().postMessage({type:'init',w,h,guide:{fl:q(P.fl),fr:q(P.fr),bl:q(P.bl),br:q(P.br)}});
+    let last=-1;const take=t=>{if(t-last<1/32-.002&&last>=0)return;last=t;gx.drawImage(clip,x0,y0,x1-x0,y1-y0,0,0,w,h);const buf=gx.getImageData(0,0,w,h).data.buffer;worker.postMessage({type:'frame',t,buf},[buf]);$('bar').value=.75*(t-from)/(to-from)};
+    await seek(from);
+    if(clip.requestVideoFrameCallback){
+      await new Promise((ok,no)=>{
+        const done=()=>{clip.pause();clip.onended=null;clearInterval(k);ok()};let lt=performance.now();
+        const k=setInterval(()=>{if(me!==job)return done();if(performance.now()-lt>5000){clearInterval(k);no(new Error('stall'))}},300);
+        const f=(_,m)=>{lt=performance.now();if(me!==job)return;try{take(m.mediaTime)}catch(e){clearInterval(k);return no(e)}if(m.mediaTime>=to-.01)return done();clip.requestVideoFrameCallback(f)};
+        clip.requestVideoFrameCallback(f);clip.onended=done;clip.play().catch(no)});
+    }else for(let t=from;t<to&&me===job;t+=1/30){await seek(t);take(t)}
+    if(me!==job)return;
+    $('msgText').textContent='ボールを追いかけています…';
+    r=(await ask({type:'run'},[],p=>{if(me===job)$('bar').value=.75+.25*p})).r;
+  }catch(e){if(me!==job)return;r={ok:false,code:'err'}}
+  if(me!==job)return;
+  $('msg').hidden=$('bar').hidden=$('cancel').hidden=true;$('panel').hidden=false;
+  if(!r.ok){setState('file');$('tip').textContent=(WHY[r.code]||'分析中に問題が起きました。もう一度押してください。')+(len>LIMIT+1?`（長い動画は${clipFrom==='rec'?'最後':'最初'}の${LIMIT}秒だけを調べます）`:'');return}
+  SHOTS.unshift({...r,label:`投球${++count}`});cur=0;const rc=clipFrom==='rec';
+  setState('file');if(rc){closeClip();setState('done')}
+  show(true);
+}
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)stopRec();if(state==='busy')cancelJob('画面が切り替わったので、分析を止めました。')}});
 
 /* ---------- ガイド線 ---------- */
 const OFF={fl:[-14,46],fr:[14,46],bl:[-40,-40],br:[40,-40]};       // 指で隠れないよう、つまみを角からずらす
 function map(){ // 映像の割合 → 画面の位置（object-fit:cover と同じ計算）
-  const w=stage.clientWidth,h=stage.clientHeight,vw=video.videoWidth||w,vh=video.videoHeight||h,k=Math.max(w/vw,h/vh);
+  const w=stage.clientWidth,h=stage.clientHeight,V=shown(),vw=V.videoWidth||w,vh=V.videoHeight||h,k=Math.max(w/vw,h/vh);
   return{w,h,k,vw,vh,ox:(w-vw*k)/2,oy:(h-vh*k)/2};
 }
 const toS=(p,m)=>[p[0]*m.vw*m.k+m.ox,p[1]*m.vh*m.k+m.oy];
 const toV=(q,m)=>[(q[0]-m.ox)/(m.vw*m.k),(q[1]-m.oy)/(m.vh*m.k)];
-function handle(k,m){const q=toS(S.guide[k],m);return[Math.min(m.w-26,Math.max(26,q[0]+OFF[k][0])),Math.min(m.h-26,Math.max(26,q[1]+OFF[k][1]))]}
+function handle(k,m){const q=toS(guide[k],m);return[Math.min(m.w-26,Math.max(26,q[0]+OFF[k][0])),Math.min(m.h-26,Math.max(26,q[1]+OFF[k][1]))]}
 function shape(c,P){c.beginPath();c.moveTo(...P.fl);c.lineTo(...P.bl);c.lineTo(...P.br);c.lineTo(...P.fr);c.closePath()}
 function draw(){
   const m=map(),r=devicePixelRatio||1;if(!m.w||!m.h)return;
   if(gc.width!==Math.round(m.w*r)||gc.height!==Math.round(m.h*r)){gc.width=Math.round(m.w*r);gc.height=Math.round(m.h*r)}
   const c=gc.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,m.w,m.h);
-  if(state==='off'||state==='done')return;
-  const P={};for(const k in S.guide)P[k]=toS(S.guide[k],m);
-  const adj=state==='adjust';
+  if(state==='off'||state==='done'||state==='busy')return;
+  const P={};for(const k in guide)P[k]=toS(guide[k],m);
+  const adj=state==='adjust'||state==='file';
   if(adj){shape(c,P);c.fillStyle='rgba(255,210,63,.14)';c.fill()}
   for(const[col,wd]of[['rgba(0,0,0,.65)',adj?5:4],['#ffd23f',adj?2.5:2]]){
     c.strokeStyle=col;c.lineWidth=wd;c.lineJoin='round';shape(c,P);c.stroke();
@@ -222,7 +326,7 @@ function draw(){
   if(!adj)return;
   c.font='700 16px system-ui,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#0c141b';c.fillStyle='#fff';
   const tx=(t,x,y)=>{c.strokeText(t,x,y);c.fillText(t,x,y)};
-  tx('ファウルライン',(P.fl[0]+P.fr[0])/2,Math.min(m.h-8,(P.fl[1]+P.fr[1])/2+24));tx('ピンの列',(P.bl[0]+P.br[0])/2,Math.max(18,(P.bl[1]+P.br[1])/2-52));
+  tx('ファウルライン',(P.fl[0]+P.fr[0])/2,Math.min(m.h-8,(P.fl[1]+P.fr[1])/2+24));tx('ピンのすぐ手前',(P.bl[0]+P.br[0])/2,Math.max(18,(P.bl[1]+P.br[1])/2-52));
   for(const k in P){
     const h=handle(k,m);c.strokeStyle='#ffd23f';c.lineWidth=2;c.beginPath();c.moveTo(...P[k]);c.lineTo(...h);c.stroke();
     c.fillStyle='#fff';c.beginPath();c.arc(...P[k],4,0,7);c.fill();
@@ -233,36 +337,36 @@ let drag=null;
 function pos(e){const b=stage.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
 function inside(q,P){const A=[P.fl,P.bl,P.br,P.fr];let c=false;for(let i=0,j=3;i<4;j=i++){const a=A[i],b=A[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 gc.addEventListener('pointerdown',e=>{
-  if(state!=='adjust'||drag)return;const m=map(),q=pos(e);let best=null,bd=44;
-  for(const k in S.guide){const h=handle(k,m),d=Math.hypot(h[0]-q[0],h[1]-q[1]);if(d<bd){bd=d;best=k}}
-  if(!best){const P={};for(const k in S.guide)P[k]=toS(S.guide[k],m);if(!inside(q,P))return;best='all'}
-  drag={k:best,q,id:e.pointerId,g:structuredClone(S.guide)};gc.setPointerCapture(e.pointerId);move(e);
+  if((state!=='adjust'&&state!=='file')||drag)return;const m=map(),q=pos(e);let best=null,bd=44;
+  for(const k in guide){const h=handle(k,m),d=Math.hypot(h[0]-q[0],h[1]-q[1]);if(d<bd){bd=d;best=k}}
+  if(!best){const P={};for(const k in guide)P[k]=toS(guide[k],m);if(!inside(q,P))return;best='all'}
+  drag={k:best,q,id:e.pointerId,g:structuredClone(guide)};gc.setPointerCapture(e.pointerId);move(e);
 });
 function move(e){
   if(!drag||e.pointerId!==drag.id)return;const m=map(),q=pos(e),dx=q[0]-drag.q[0],dy=q[1]-drag.q[1];
   const sh=(k,dx,dy)=>{const p=toS(drag.g[k],m);return[p[0]+dx,p[1]+dy]},cl=(v,a,b)=>Math.min(b,Math.max(a,v));
   if(drag.k==='all'){
     const ps=['fl','fr','bl','br'].map(k=>toS(drag.g[k],m)),X=ps.map(p=>p[0]),Y=ps.map(p=>p[1]);
-    const ddx=cl(dx,Math.min(0,-Math.min(...X)),Math.max(0,m.w-Math.max(...X))),ddy=cl(dy,Math.min(0,-Math.min(...Y)),Math.max(0,m.h-Math.max(...Y)));
-    for(const k in S.guide)S.guide[k]=toV(sh(k,ddx,ddy),m);
+    const ddx=cl(dx,Math.min(0,-m.w*.35-Math.min(...X)),Math.max(0,m.w*1.35-Math.max(...X))),ddy=cl(dy,Math.min(0,-Math.min(...Y)),Math.max(0,m.h-Math.max(...Y)));
+    for(const k in guide)guide[k]=toV(sh(k,ddx,ddy),m);
   }else{
-    const p=sh(drag.k,dx,dy),k=drag.k,o=toS(S.guide[k[0]+(k[1]==='l'?'r':'l')],m),v=toS(S.guide[(k[0]==='f'?'b':'f')+k[1]],m);
-    p[0]=k[1]==='l'?cl(p[0],0,o[0]-12):cl(p[0],o[0]+12,m.w);
+    const p=sh(drag.k,dx,dy),k=drag.k,o=toS(guide[k[0]+(k[1]==='l'?'r':'l')],m),v=toS(guide[(k[0]==='f'?'b':'f')+k[1]],m);
+    p[0]=k[1]==='l'?cl(p[0],-m.w*.35,o[0]-12):cl(p[0],o[0]+12,m.w*1.35);
     p[1]=k[0]==='f'?cl(p[1],v[1]+20,m.h):cl(p[1],0,v[1]-20);
-    S.guide[k]=toV(p,m);zoom(q);
+    guide[k]=toV(p,m);zoom(q);
   }
   draw();
 }
 gc.addEventListener('pointermove',move);
-function end(e){if(!drag||e.pointerId!==drag.id)return;drag=null;loupe.hidden=true;save();draw()}
+function end(e){if(!drag||e.pointerId!==drag.id)return;drag=null;loupe.hidden=true;if(state==='adjust')S.guide=guide;save();draw()}
 gc.addEventListener('pointerup',end);gc.addEventListener('pointercancel',end);
 function zoom(q){ // 動かしている角の拡大表示
   loupe.hidden=false;const m=map();loupe.style.left=q[0]>m.w/2?'10px':'auto';loupe.style.right=q[0]>m.w/2?'auto':'10px';
-  const c=loupe.getContext('2d'),n=loupe.width,z=3*(n/132),p=toS(S.guide[drag.k],m),half=n/2/z;
+  const c=loupe.getContext('2d'),n=loupe.width,z=3*(n/132),p=toS(guide[drag.k],m),half=n/2/z;
   c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,n,n);
   c.setTransform(z,0,0,z,n/2-p[0]*z,n/2-p[1]*z);
-  if(video.videoWidth)c.drawImage(video,m.ox,m.oy,m.vw*m.k,m.vh*m.k);
-  const P={};for(const k in S.guide)P[k]=toS(S.guide[k],m);c.strokeStyle='#ffd23f';c.lineWidth=.8;shape(c,P);c.stroke();
+  if(shown().videoWidth)c.drawImage(shown(),m.ox,m.oy,m.vw*m.k,m.vh*m.k);
+  const P={};for(const k in guide)P[k]=toS(guide[k],m);c.strokeStyle='#ffd23f';c.lineWidth=.8;shape(c,P);c.stroke();
 }
 new ResizeObserver(()=>draw()).observe(stage);
 
@@ -274,12 +378,14 @@ $('sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 const lane=$('lane');let cur=0,anim=0;
 const boardNo=b=>S.hand==='right'?Math.floor(b)+1:39-Math.floor(b);   // 右投げ＝右端から、左投げ＝左端から
 function info(){
-  const s=SHOTS[cur];$('vS').textContent=s.speed;$('vA').textContent=boardNo(s.arrowB);
+  const s=SHOTS[cur];const okHit=s.sample||s.impact;$('ddS').innerHTML=okHit?`約${Math.round(s.speed)}<small> km/h</small>`:'<small>測定できません</small>';$('vA').textContent=boardNo(s.arrowB);
   // 「一番外」は投げる手の側の端に最も近い所
   const ob=S.hand==='right'?Math.min(...s.p.map(p=>p[2])):Math.max(...s.p.map(p=>p[2]));
-  $('vO').textContent=boardNo(ob);$('vE').textContent=boardNo(s.entryB);
-  $('topNote').textContent=`前の実験の2投（右投げ）を使った見本です。枚数は${S.hand==='right'?'右投げ用に右端':'左投げ用に左端'}から数えた目安です。横幅は見やすいように広げています。`;
-  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===cur));
+  $('vO').textContent=boardNo(ob);$('ddE').innerHTML=okHit?`${boardNo(s.entryB)}<small> 枚目</small>`:'<small>測定できません</small>';
+  document.querySelector('#top dl').hidden=false;
+  $('topNote').textContent=(s.sample?'前の実験の2投（右投げ）を使った見本です。':s.impact?'線の合わせ方で少し変わる、目安の数字です。ページを閉じると消えます。':'ピンに当たる瞬間が分からず、球速とピン手前は出していません。ラインも目安です。ページを閉じると消えます。')+`枚数は${S.hand==='right'?'右投げ用に右端':'左投げ用に左端'}から数えた目安です。横幅は見やすいように広げています。`;
+  $('pick').replaceChildren(...SHOTS.map((q,i)=>{const b=document.createElement('button');b.dataset.i=i;b.textContent=q.label;b.setAttribute('aria-pressed',i===cur);return b}));
+  const on=$('pick').children[cur];$('pick').scrollLeft=on.offsetLeft-$('pick').offsetLeft-40;
 }
 function drawLane(time){
   const w=lane.clientWidth,h=lane.clientHeight,r=devicePixelRatio||1;if(!w||!h)return;
@@ -314,7 +420,7 @@ new ResizeObserver(()=>{if(!anim)drawLane(endT())}).observe(lane);
 function show(top){
   $('cam').hidden=top;$('top').hidden=!top;$('tabCam').setAttribute('aria-selected',!top);$('tabTop').setAttribute('aria-selected',top);
   if(top){stopCam();info();play()}
-  else{cancelAnimationFrame(anim);anim=0;if(state!=='off'&&!stream)camOn()}
+  else{cancelAnimationFrame(anim);anim=0;if(state!=='off'&&!stream&&clip.hidden)camOn()}
 }
 $('tabCam').onclick=()=>{if($('cam').hidden)show(false)};$('tabTop').onclick=()=>{if($('top').hidden)show(true)};
 paintSets();
