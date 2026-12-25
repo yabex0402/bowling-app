@@ -34,6 +34,7 @@ class Analyzer{
     this.xl=ln(g.fl,g.bl);this.xr=ln(g.fr,g.br);this.farAt=lv(g.bl,g.br);this.nearAt=lv(g.fl,g.fr);
     this.farY=(g.bl[1]+g.br[1])/2;this.nearY=Math.max(g.fl[1],g.fr[1]);this.farW=g.br[0]-g.bl[0];
     this.ref=null;this.gain=1;this.occ=0;this.cal=null;this.still=null;this.moved=-9;this.dirty=false;this.shift=[0,0];this.keep=[];this.queue=[];this.ring=[];this.lastS=-9;this.bgY=null;this.build=null;this.H=[];this.M=[];this.pend=null;this.quiet=-9;this.last=null;this.n=0;this.dt=1;this.tp=null;
+    this.full=null;this.pw=null;this.seed=false;if(c.mem){this.cal=c.mem.cal||null;this.seed=!!this.cal;this.full=c.mem.full||null}   // mem＝同じ位置で撮った、前の投球で分かったこと
   }
   frame(rgba,t){
     const{w,h,cw,ch}=this,F={t,Y:new Uint8Array(w*h),C:new Uint8Array(cw*ch*2)},{Y,C}=F;
@@ -61,7 +62,7 @@ class Analyzer{
     return ev;
   }
   flush(){const ev=[];if(!this.bgY){if(this.ring.length<6)return[{type:'short'}];this.background()}
-    while(this.queue.length)this.step(this.queue.shift(),ev);if(this.pend)this.finish(ev,true);return ev}
+    while(this.queue.length)this.step(this.queue.shift(),ev);if(this.pend)this.finish(ev,true);if(this.pw)this.count(null,ev,true);return ev}
   /* 手ぶれ：ピンより上の壁の模様で、最初のコマからのずれを測る */
   align(F){
     const{w,h}=this,S=20,Y=F.Y;
@@ -123,7 +124,39 @@ class Analyzer{
     // 枚数のずれを、一次式で合わせる。1本だけ外れたものは捨てる
     let U=Q,f=null;for(let i=0;i<3;i++){f=polyfit(U.map(q=>q.m-19.5),U.map(q=>q.b),U.map(()=>1),1);if(!f)return;const e=U.map(q=>Math.abs(poly(f,q.m-19.5)-q.b)),m=Math.max(...e);this.pinErr=m;if(m<.55)break;if(U.length<=5)return;U=U.filter((_,j)=>e[j]<m)}
     if(this.pinErr>.9||Math.abs(f[0]-19.5)>4.5||Math.abs(f[1]-1)>.16)return;
-    const c=this.cal;this.cal=c?[c[0]*.5+f[0]*.5,c[1]*.5+f[1]*.5]:f;
+    const c=this.seed?null:this.cal;this.seed=false;this.cal=c?[c[0]*.5+f[0]*.5,c[1]*.5+f[1]*.5]:f;
+  }
+  /* ---------- 残ったピン ----------
+     当たったあと、片づけの板が下りてきても、立っているピンの頭は板の上に見える。投げる前の頭の模様と比べる。
+     列は左から 7 / 4 / 2・8 / 1・5 / 3・9 / 6 / 10 */
+  heads(Y,ref){
+    const{w,h}=this,out=[];
+    for(let i=0;i<7;i++){const c=ref?ref[i]:null;let x,py,W;
+      if(c)({x,py,W}=c);else{const k=i-3,a=Math.abs(k),q=this.inv(19.5-k*5.64,60+a*.866);py=q[1];W=this.xr(py)-this.xl(py);x=q[0];
+        if(this.cal){let b=19.5-k*5.64;for(let n=0;n<4;n++)b+=19.5-k*5.64-poly(this.cal,b-19.5);x=this.inv(b,60+a*.866)[0]}}
+      const v=[],m=9,n=11,x0=x-W*.066,dx=W*.132/(m-1),y0=py-W*.37,dy=W*.17/(n-1);
+      const at=(sh,sx)=>{const o=new Float32Array(m*n);for(let j=0;j<n;j++)for(let g=0;g<m;g++){const X=clamp(x0+g*dx+sx,0,w-2),Q=clamp(y0+j*dy+sh,0,h-2),a=X|0,b=Q|0,f=X-a,e=Q-b,p=b*w+a;o[j*m+g]=(Y[p]*(1-f)+Y[p+1]*f)*(1-e)+(Y[p+w]*(1-f)+Y[p+w+1]*f)*e}return o};
+      const st=o=>{let s=0,q=0;for(const u of o){s+=u;q+=u*u}return[s/o.length,Math.sqrt(Math.max(0,q/o.length-(s/o.length)**2))]};
+      if(!c){let best=null;for(let sx=-W*.03;sx<=W*.031;sx+=W*.01)for(let sh=-W*.04;sh<=W*.041;sh+=W*.01){const o=at(sh,sx);let I=0,O=0,ni=0,no=0;for(let j=2;j<n;j++)for(let g=0;g<m;g++)if(Math.abs(g-4)<2){I+=o[j*m+g];ni++}else if(g===0||g===8){O+=o[j*m+g];no++}let T=0;for(let g=3;g<6;g++)T+=o[g];const z=I/ni-O/no-.5*Math.max(0,T/3-O/no);if(!best||z>best.z)best={z,sh,sx,o}}
+        const[mu,sd]=st(best.o);out.push({x:x+best.sx,py:py+best.sh,W,p:best.o,mu,sd,z:best.z})}
+      else{let b=null;for(const sh of[-2,-1,0,1,2])for(const sx of[-1,0,1]){const o=at(sh*W*.012,sx*W*.01),[mu,sd]=st(o);let q=0;for(let i=0;i<o.length;i++)q+=(o[i]-mu)*(c.p[i]-c.mu);const cc=q/o.length/((sd*c.sd)||1);if(!b||cc>b.cc)b={cc,k:sd/(c.sd||1),sh}}out.push(b)}
+    }return out;
+  }
+  /* 投げる前に立っていたピンの列を調べ、数え始める */
+  watch(hit){
+    const m=new Uint8Array(this.w*this.h);for(let i=0;i<m.length;i++)m[i]=(this.bgY.lo[i]+this.bgY.hi[i])>>1;
+    let ref=this.heads(m),top=Math.max(...ref.map(c=>c.z)),be=ref.map((c,i)=>c.z>Math.max(14,top*[.22,.3,.4,.45,.4,.3,.22][i]));
+    if(this.full){const f=this.heads(m,this.full).map(c=>c.cc>.72&&c.k>.5&&c.k<2);if(f.filter(Boolean).length<be.filter(Boolean).length)this.full=null;else be=f}   // 10本そろっていた時と比べる。合わなければ、カメラが動いたとみなす
+    if(be.every(Boolean)&&top>30)this.full=ref;else if(this.full)ref=this.full;
+    this.pw={hit,ref,be,ok:top>30||!!this.full,A:[]};
+  }
+  count(F,ev,force){
+    const P=this.pw,d=F?F.t-P.hit:9;if(F&&d>.4&&d<1.95){P.A.push([d,this.heads(F.Y,P.ref).map(c=>[c.cc>.72&&c.k>.5&&c.k<2,c.k>.5&&c.cc<=.72])]);return}
+    if(!force&&d<1.95)return;this.pw=null;
+    const E=P.A.filter(a=>a[0]>=1.03),M=P.A.filter(a=>a[0]<.72),half=(L,i,j)=>L.length>0&&L.filter(a=>a[1][i][j]).length*2>L.length,cols=[];let sure=P.ok&&E.length>=5;
+    const Q=E.length>=3?E:M.slice(-4);if(Q.length<3||!P.ok){ev.push({type:'pins',before:P.be,cols:null,sure:false,hit:P.hit});return}
+    for(let i=0;i<7;i++){const up=P.be[i]&&half(Q,i,0);cols.push(up);if(half(Q,i,1)||(!up&&P.be[i]&&half(M.slice(-3),i,0)))sure=false}
+    ev.push({type:'pins',before:P.be,cols,sure,hit:P.hit});
   }
   /* 奥ほど強く効く補正（手前は線のまま） */
   fix(b,ft){if(!this.cal)return b;const W=f=>{const[x,y]=this.inv(19.5,f);return[y,this.xr(y)-this.xl(y)]},[y,wd]=W(Math.min(ft,62)),[yf,wf]=W(60),[y0]=W(0),k=clamp((y0-y)/(y0-yf)*wf/wd,0,1.05);return b+k*(poly(this.cal,b-19.5)-b)}
@@ -169,6 +202,7 @@ class Analyzer{
     }
     if(this.tp!=null)this.dt=.8*this.dt+.2*clamp((t-this.tp)*30,.3,1.5);this.tp=t;
     H.push({t,K});while(H.length&&H[0].t<t-5)H.shift();
+    if(this.pw)this.count(F,ev,false);
     if(t<this.quiet)return;
     // 転がっている途中の位置を知らせる
     let live=null;for(const c of K)if(c.v>1.2&&c.len>=6&&(!live||c.v>live.v))live=c;
@@ -178,7 +212,7 @@ class Analyzer{
   }
   /* 奥まで来た投球をまとめる。ピンに当たるのを待つ */
   finish(ev,force){
-    const P=[];for(let c=this.pend.c;c;c=c.p)P.unshift(c);const now=this.tp,end=(e)=>{this.pend=null;this.H=[];this.quiet=now+1.2;ev.push(e)};
+    const P=[];for(let c=this.pend.c;c;c=c.p)P.unshift(c);const now=this.tp,end=(e)=>{this.pend=null;this.H=[];this.quiet=now+1.2;ev.push(e);if(e.type==='shot'){if(this.pw)this.count(null,ev,true);this.watch(e.hit);e.mem={cal:this.cal,full:this.full}}};
     let pt=P.map(c=>({t:c.t,ft:c.ft,b:c.b,s:c.s,x:c.x,y:c.y,r:c.r})).filter(p=>p.ft>10.5);
     // 一直線に進む点だけを残す（投げた人の手足などを、はじめに拾った分を捨てる）
     const line=(A)=>{let bst=null;for(let i=0;i<A.length;i+=2)for(let j=i+4;j<A.length;j+=3){const dt=A[j].t-A[i].t;if(dt<.35)continue;const v=(A[j].ft-A[i].ft)/dt;if(v<13||v>42)continue;let n=0;for(const p of A)if(Math.abs(A[i].ft+v*(p.t-A[i].t)-p.ft)<1.4+p.ft*.05)n++;if(!bst||n>bst.n)bst={n,v,t:A[i].t,f:A[i].ft}}return bst};
@@ -332,7 +366,7 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
   self.onmessage=({data:m})=>{
     try{
       if(m.type==='lane')postMessage({type:'lane',id:m.id,guide:detectLane(new Uint8ClampedArray(m.buf),m.w,m.h)});
-      else if(m.type==='init')A=new Analyzer({w:m.w,h:m.h,guide:m.guide,lag:m.lag});
+      else if(m.type==='init')A=new Analyzer({w:m.w,h:m.h,guide:m.guide,lag:m.lag,mem:m.mem});
       else if(m.type==='frame'){const ev=A?A.frame(new Uint8ClampedArray(m.buf),m.t):[];for(const e of ev)delete e.track;postMessage({type:'did',job:m.job,ev,t:m.t,s:A?A.shift:null})}
       else if(m.type==='end'){const ev=A?A.flush():[];A=null;for(const e of ev)delete e.track;postMessage({type:'ended',id:m.id,ev})}
       else if(m.type==='stop')A=null;
