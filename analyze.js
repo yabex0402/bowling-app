@@ -94,7 +94,7 @@ class Analyzer{
     for(let y=0;y<H;y++)for(let x=0;x<R;x++){const p=y*R+x,u=A[x>=c?p-c:p],v=A[p],z=A[x<R-c?p+c:p];a[p]=u<v?(u<z?u:z):(v<z?v:z);b[p]=u>v?(u>z?u:z):(v>z?v:z)}
     for(let y=0;y<H;y++)for(let x=0;x<R;x++){const p=y*R+x,q=y?p-R:p,s=y<H-1?p+R:p;lo[p]=Math.min(a[q],a[p],a[s]);hi[p]=Math.max(b[q],b[p],b[s])}return{lo,hi}}
   start(){return{S:this.ring.slice(),Y:new Uint8Array(this.w*this.h),C:new Uint8Array(this.cw*this.ch*2),y:0}}
-  done(B){this.bgY=this.env(B.Y,this.w,this.h,1);this.bgC=this.env(B.C,this.cw,this.ch,2);if(!this.pend)this.pinRuler()}
+  done(B){if(this.rdy==null)this.rdy=this.tp??B.S.at(-1).t;this.bgY=this.env(B.Y,this.w,this.h,1);this.bgC=this.env(B.C,this.cw,this.ch,2);if(!this.pend)this.pinRuler()}
   background(){const B=this.start();this.slice(B,0,this.h+1&~1);this.done(B)}
   rolling(){ // 撮影中は、少しずつ背景を作り直す
     if(!this.build){this.build=this.start();return}
@@ -214,7 +214,9 @@ class Analyzer{
     const no=()=>{this.gp=null;return false};if(!q||q[1]<8||q[1]>42)return t>G.t+.6?no():false;
     const est=A[0].t+(60-q[0])/q[1];if(t<est+.45)return false;
     const e=median(A.map(p=>Math.abs(poly(q,p.t-A[0].t)-p.ft))),sc=A.reduce((a,p)=>a+p.s,0)/A.length,fill=A.length/Math.max(1,this.GH.filter(z=>z.t>=A[0].t&&z.t<=A.at(-1).t).length);this.gdbg={e,sc,fill,n:A.length,f0:A[0].ft,f1:A.at(-1).ft,v:q[1],ln:!!G.c.ln};
-    if(e>4.2||sc<.42||fill<.55||this.impact(est,0)!=null||this.impact(est,39)!=null)return no();
+    if((!G.c.ln&&A[0].ft<9)||e>4.2||sc<.42||fill<.55||this.impact(est,0)!=null||this.impact(est,39)!=null)return no();
+    // 落ちる前にレーンの上を転がった分が、ボールらしい速さで、溝の中の速さとつながっているか（人の動きや、隣のレーンを拾わない）
+    if(q[1]<11)return no();if(G.c.ln){const Y=[];for(let c=G.c.ln;c;c=c.p)Y.unshift(c);const y=Y.filter(p=>p.t>Y.at(-1).t-.6),g=y.length>3?polyfit(y.map(p=>p.t-y[0].t),y.map(p=>p.ft),y.map(()=>1),1):null,rs=g&&median(y.map(p=>Math.abs(poly(g,p.t-y[0].t)-p.ft)));if(!g||g[1]<13||g[1]>42||rs>1.6||q[1]/g[1]<.5||q[1]/g[1]>1.7||y.at(-1).ft-y[0].ft<3)return no()}
     const Z=[];for(let c=G.c.ln;c;c=c.p)Z.unshift(c);while(Z.length&&Z[0].ft<10.5)Z.shift();const sd=G.c.g?40.6:-1.6,fell=Z.length?(Z.at(-1).ft+A[0].ft)/2:A[0].ft<16?null:A[0].ft,P=[];
     const bL=Z.length>6?p=>{const N=Z.filter(z=>Math.abs(z.t-p.t)<.3),f=polyfit(N.map(z=>z.t-p.t),N.map(z=>z.b),N.map(z=>Math.max(.05,z.s)),1);return f?f[0]:p.b}:p=>p.b;
     const at=(o,b)=>{[o.x,o.y]=this.inv(b,o.ft);return o};for(const z of Z){const b=bL(z);P.push(at({t:z.t,ft:z.ft,b:clamp(this.fix(b,z.ft),0,39)},b))}for(const a of A)P.push(at({t:a.t,ft:clamp(poly(q,a.t-A[0].t),0,PIN_FT),b:sd},G.c.g?43.7:-4.7));
@@ -227,7 +229,7 @@ class Analyzer{
   /* 1コマ進める：候補をつなぎ、奥へ進む一番自然な道すじを育てる */
   step(F,ev){
     this.tone(F);const t=F.t,K=this.candidates(F),H=this.H;
-    this.keep.push(F);while(this.keep.length&&(this.keep[0].t<t-2.9||this.keep.length>190))this.keep.shift();
+    this.keep.push(F);while(this.keep.length&&(this.keep[0].t<t-3.6||this.keep.length>215))this.keep.shift();
     for(const c of K){
       c.t=t;c.v=c.ft<24?c.s-.25:-1e9;c.p=null;c.len=1;c.u=24;
       for(let g=H.length-1,sk=0;g>=0;g--,sk++){const dt=t-H[g].t;if(dt>.34)break;for(const d of H[g].K){if(d.v<-1e8)continue;
@@ -282,15 +284,20 @@ class Analyzer{
     const N=60,out=[];for(let i=0;i<N;i++){const t=ts+(tHit-ts)*i/(N-1);out.push([+(t-ts).toFixed(3),+clamp(ftAt(t),0,PIN_FT).toFixed(2),+clamp(this.fix(bAt(t),ftAt(t)),0,39).toFixed(2)])}
     // 画像の中での通り道（動画に線を重ねる時に使う）
     const px=out.map(o=>{const t=ts+o[0],[x,y]=this.inv(bAt(t),clamp(ftAt(t),0,PIN_FT));return[+t.toFixed(3),+x.toFixed(1),+y.toFixed(1)]});
+    // 着地まで、線を手前へのばす
+    const bk=this.back(used.filter(p=>p.t>=ts-.05),ts);let t0b=ts;if(bk.length){const J=[...bk,...used.filter(p=>p.t>=ts&&p.t<ts+.3)],bs=t=>{const A=J.filter(p=>Math.abs(p.t-t)<.2),q=polyfit(A.map(p=>p.t-t),A.map(p=>p.b),A.map(p=>Math.exp(-(((p.t-t)/.11)**2))),1);return q?q[0]:A[0].b},fs=polyfit(bk.map(p=>p.t-ts),bk.map(p=>p.ft),bk.map(()=>1),bk.length>7?2:1),f1=out[0][1];
+      t0b=bk[0].t;const m=Math.min(16,bk.length),E=[],Q=[];for(let i=0;i<m;i++){const t=t0b+(ts-t0b)*i/m,ft=Math.min(f1-.05,Math.max(0,fs?poly(fs,t-ts):bk[0].ft)),b=bs(t),[x,y]=this.inv(b,ft);if(E.length&&ft<=E.at(-1)[1])continue;E.push([+(t-t0b).toFixed(3),+ft.toFixed(2),+clamp(this.fix(b,ft),0,39).toFixed(2)]);Q.push([+t.toFixed(3),+x.toFixed(1),+y.toFixed(1)])}
+      if(E.length){for(const o of out)o[0]=+(o[0]+ts-t0b).toFixed(3);out.unshift(...E);px.unshift(...Q)}else t0b=ts}
     let t15=ts;while(t15<tHit&&ftAt(t15)<15)t15+=.002;
     const speed=(PIN_FT-Math.max(15,ftAt(t15)))/(tHit-t15)*1.09728;let gap=0;for(let i=1;i<pt.length;i++)gap=Math.max(gap,pt[i].t-pt[i-1].t);
     const vel=t=>q[1]+2*(q[2]||0)*(t-t0),vr=vel(t15)/vel(tHit);
     const res=median(pt.filter(p=>p.ft>13&&p.ft<58).map(p=>Math.abs(ftAt(p.t)-p.ft)));
-    const eg=b=>b<.9||b>38.1,tl=out.filter(o=>o[1]>38);if(speed>9&&speed<40&&pt[0].ft<=24&&res<3&&tl.length>8&&tl.filter(o=>eg(o[2])).length>tl.length*.8){const L=out.at(-1)[2]<19.5,k=out.findIndex((o,i)=>out.slice(i).every(z=>eg(z[2])));if(k>=0){for(let i=k;i<N;i++)out[i][2]=L?-1.6:40.6;return{type:'shot',ok:true,gutter:L?1:2,fell:out[k][1],speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,arrowOk:used[0].ft<17.5&&out[k][1]>16,entryB:L?0:39,p:out,impact:false,start:ts,hit:tHit,px}}}
+    const eg=b=>b<.9||b>38.1,tl=out.filter(o=>o[1]>38);if(speed>9&&speed<40&&pt[0].ft<=24&&res<3&&tl.length>8&&tl.filter(o=>eg(o[2])).length>tl.length*.8){const L=out.at(-1)[2]<19.5,k=out.findIndex((o,i)=>out.slice(i).every(z=>eg(z[2])));if(k>=0){for(let i=k;i<N;i++)out[i][2]=L?-1.6:40.6;return{type:'shot',ok:true,gutter:L?1:2,fell:out[k][1],speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,arrowOk:used[0].ft<17.5&&out[k][1]>16,entryB:L?0:39,p:out,impact:false,start:t0b,hit:tHit,px}}}
     // ピンの手前で落ちた分：ピンは動かず、最後はレーンの端より外にいる
-    const bE=out.at(-1)[2];if(hit==null&&speed>10&&speed<36&&pt[0].ft<=24&&res<3&&eg(bE)){const L=bE<19.5,k=out.findIndex(o=>o[1]>20&&(L?o[2]<1:o[2]>38));if(k>0){for(let i=k;i<N;i++)out[i][2]=L?-1.6:40.6;return{type:'shot',ok:true,gutter:L?1:2,fell:out[k][1],speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,arrowOk:used[0].ft<17.5,entryB:L?0:39,p:out,impact:false,start:ts,hit:tHit,px}}}
+    const bE=out.at(-1)[2];if(hit==null&&speed>10&&speed<36&&pt[0].ft<=24&&res<3&&eg(bE)){const L=bE<19.5,k=out.findIndex(o=>o[1]>20&&(L?o[2]<1:o[2]>38));if(k>0){for(let i=k;i<N;i++)out[i][2]=L?-1.6:40.6;return{type:'shot',ok:true,gutter:L?1:2,fell:out[k][1],speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,arrowOk:used[0].ft<17.5,entryB:L?0:39,p:out,impact:false,start:t0b,hit:tHit,px}}}
+    if(this.rdy!=null&&pt[0].ft>16.5&&ts-this.rdy<3)return fail('unsure');   // 開始してすぐで、背景の準備が足りない時
     if(!(speed>12&&speed<48)||pt[0].ft>24||res>3||(hit==null&&(pt[0].ft>17||pt.at(-1).ft<50||res>1.5)))return fail('unsure');   // あやしい時は数字を出さない
-    return{type:'shot',ok:true,speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,vr,first:pt[0].ft,arrowOk:used[0].ft<17.5,entryB:out.at(-1)[2],p:out,gap,res,impact:hit!=null&&endOk,start:ts,hit:tHit,track:used,px,fine:used===fine};
+    return{type:'shot',ok:true,speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,vr,first:pt[0].ft,arrowOk:used[0].ft<17.5,entryB:out.at(-1)[2],land:bk.length>2||this.air?+out[0][1].toFixed(1):null,p:out,gap,res,impact:hit!=null&&endOk,start:t0b,hit:tHit,track:used,px,fine:used===fine};
   }
   /* 道すじが決まったあと、1コマずつ正確な横位置を測り直す */
   refine(ftAt,bAt,ts,te){
@@ -314,11 +321,30 @@ class Analyzer{
     }
     return pr;
   }
+  /* 投げた瞬間まで、1コマずつさかのぼって追う。ボールが浮いている間（レーンに着く前）と、体に隠れた所で止める */
+  back(A,ts){
+    const{w,h}=this,Y1=this.bgY,C1=this.bgC,cw=this.cw,ch=this.ch,Fs=this.keep.filter(F=>F.t<ts-.004&&F.t>ts-1.1&&F.L).reverse(),P=(this.air=false,A).slice(0,14).map(p=>({t:p.t,ft:p.ft,b:p.b})),out=[];let miss=0,far=0;if(P.length<6)return out;
+    for(const F of Fs){
+      const N=[...out.slice(-9),...P].sort((a,b)=>a.t-b.t).slice(0,15),q=polyfit(N.map(p=>p.t-F.t),N.map(p=>p.ft),N.map(()=>1),1),z=polyfit(N.map(p=>p.t-F.t),N.map(p=>p.b),N.map(()=>1),1);if(!q||!z)break;const f0=q[0],b0=clamp(z[0],-1,40);if(f0<-.6)break;
+      const[x0,y0]=this.inv(b0,Math.max(-.3,f0)),r=.1024*(this.xr(y0)-this.xl(y0)),R=Math.ceil(r*2.1)+2,n=2*R+1,X0=Math.round(x0)-R,Yc=y0-r,Y0=Math.round(Yc)-R,st=Math.max(1,Math.round(r/9)),D=new Float32Array(n*n);
+      for(let j=0;j<n;j+=st)for(let i=0;i<n;i+=st){const y=Y0+j,x=X0+i;if(y<0||y>=h||x<0||x>=w){D[j*n+i]=-1;continue}const p=y*w+x,v=F.Y[p],c=(Math.min(ch-1,y>>1)*cw+Math.min(cw-1,x>>1))*2,lo=F.L[Y1.lo[p]],hi=F.L[Y1.hi[p]],g=F.G[Y1.hi[p]];let d=1.5*(v>hi?v-hi:v<lo?lo-v:0);for(let k=0;k<2;k++){const u=F.C[c+k],a0=(C1.lo[c+k]-128)*g+128,a1=(C1.hi[c+k]-128)*g+128;d+=1.5*(u>a1?u-a1:u<a0?a0-u:0)}D[j*n+i]=d>36?1:d/36}
+      const sc=(dx,dy)=>{let a=0,na=0,o=0,no=0;const cx=x0+dx-X0,cy=Yc+dy-Y0,m=Math.ceil(r*1.42);for(let j=0;j<n;j+=st){if(Math.abs(j-cy)>m)continue;for(let i=0;i<n;i+=st){if(Math.abs(i-cx)>m)continue;const v=D[j*n+i];if(v<0)continue;const e=Math.hypot(i-cx,j-cy)/r;if(e<=.94){a+=v;na++}else if(e>=1.12&&e<=1.4&&j<cy+r*.35){o+=v;no++}}}return na<20||no<12?-1:a/na-.75*o/no};
+      let b=[-9,0,0];const e=r/6;for(let dy=-r*.6;dy<=r*.6;dy+=e)for(let dx=-r*.7;dx<=r*.7;dx+=e){const v=sc(dx,dy)-.1*Math.hypot(dx,dy)/r;if(v>b[0])b=[v,dx,dy]}
+      const X=x0+b[1],Y=y0+b[2],[bb,ft]=this.map(X,Y),dF=ft-f0;if(b[0]>.35&&dF>5)far++;
+      if(b[0]<.42||dF>5){if(++miss>2||far>1){this.air=far>0;break}continue}
+      if(out.length>1&&dF>Math.max(1.1,(q[1]||25)*.045)){if(++miss>1){this.air=true;break}continue}   // 予想より奥に見える＝浮いている
+      if(ft<-1.2)break;miss=0;out.push({t:F.t,ft:Math.max(0,ft),b:bb,x:X,y:Y});
+    }
+    out.reverse();while(out.length>2&&out[1].ft<out[0].ft)out.shift();return out.length>=3?out:[];
+  }
   /* ピンが動き出したコマ（ボールと反対側のピンで見る） */
   impact(est,b){
-    const k=b<19.5?1:2,M=this.M,pre=M.filter(m=>m[0]>est-1.3&&m[0]<est-.35).map(m=>m[k]);if(pre.length<5)return null;
+    const k=b<19.5?1:2,M0=this.M.filter(m=>m[1]+m[2]>.4),M=M0.length>this.M.length*.5?M0:this.M,pre=M.filter(m=>m[0]>est-1.3&&m[0]<est-.35).map(m=>m[k]);if(pre.length<5)return null;
     const base=median(pre),sd=1.5*median(pre.map(v=>Math.abs(v-base))),th=base+Math.max(2.5,6*sd,.3*base);
     for(let i=0;i<M.length-2;i++)if(M[i][0]>est-.3&&M[i][0]<est+.9&&M[i][k]>th&&M[i+1][k]>th&&M[i+2][k]>th)return M[i][0];
+    // 見つからない時は、当たる直前だけの静けさとくらべて、はっきり大きい動きをさがす
+    const q=M.filter(m=>m[0]>est-.75&&m[0]<est-.12);if(q.length<6)return null;
+    for(const j of[k,3-k]){const v=q.map(m=>m[j]),b0=median(v),s0=1.5*median(v.map(x=>Math.abs(x-b0))),t0=b0+Math.max(8,5*s0,.8*b0);for(let i=0;i<M.length-2;i++)if(M[i][0]>est-.15&&M[i][0]<est+.5&&M[i][j]>t0&&M[i+1][j]>t0*.8&&M[i+2][j]>t0*.6)return M[i][0]}
     return null;
   }
 }
