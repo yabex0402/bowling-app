@@ -3,7 +3,7 @@
    記録を小さなかたまり（投球は1時間ごと、ゲームは30日ごと、ボールは1個ずつ…）に分け、変わった所だけを送る。
    前に合わせた時の印（base）とくらべて、「こっちで変えた」「むこうで変えた」「消した」を見分ける */
 const FBC={apiKey:'AIzaSyCSNnf-cjdtzYX4HrZNRyPtRtlHo6bYFlU',authDomain:'strikon-fbc8d.firebaseapp.com',projectId:'strikon-fbc8d',storageBucket:'strikon-fbc8d.firebasestorage.app',messagingSenderId:'575434412213',appId:'1:575434412213:web:2a8627a84d2ba40b0deefc'};                                                          // Firebaseとつなぐ設定
-const FBV='https://www.gstatic.com/firebasejs/13.5.1/',SYK='bowl-sync-1',SKEYS=['name','mode','hand','ball','theme','home','snd','vib','say','aud','bgm','pip','ori','count','ask','oth','tgt','tw','ms','oil','pap','sim'];
+const FBV='https://www.gstatic.com/firebasejs/13.5.1/',SYK='bowl-sync-1',PKEYS=['name','ic','bn','tt','bz'],SKEYS=[...PKEYS,'mode','hand','ball','theme','home','snd','vib','say','aud','bgm','pip','ori','count','ask','oth','tgt','tw','ms','oil','pap','sim'];
 const Cloud=(()=>{
   const C={on:!!FBC,ready:false,user:null,busy:false,last:0,err:'',prog:'',paint:null};let F=null,A=null,fs=null,au=null,db=null,again=false,timer=0,loading=null;
   const MAX=2500,show=()=>{if(C.paint)C.paint();homeAcc()},lsGet=()=>{try{return JSON.parse(localStorage.getItem(SYK))}catch(e){return null}},lsSet=v=>{try{localStorage.setItem(SYK,JSON.stringify(v))}catch(e){}};
@@ -40,8 +40,8 @@ const Cloud=(()=>{
   /* このスマホの記録が、だれの物か。別の人の記録とは混ぜない */
   async function owner(uid){
     const m=lsGet();if(m&&m.uid===uid){const q=await kvGet('meta-'+uid).catch(()=>null);if(q&&q.mid===m.mid)return q}
-    if(m&&m.uid!==uid){const old=await kvGet('meta-'+m.uid).catch(()=>null);await kvPut('stash-'+m.uid,{db:DB,mid:m.mid,has:!!old&&old.mid===m.mid});const st=await kvGet('stash-'+uid).catch(()=>null),q=await kvGet('meta-'+uid).catch(()=>null),o=DB;
-      DB=clean(st&&st.db||{mg:2});if(!saveDB(1)){DB=o;saveDB(1);throw new Error('full')}shotNow=null;refresh();await kvDel('stash-'+uid).catch(()=>{});if(st&&st.has&&q&&q.mid===st.mid){lsSet({uid,mid:st.mid});return q}}
+    if(m&&m.uid!==uid){const old=await kvGet('meta-'+m.uid).catch(()=>null);const cp=()=>Object.fromEntries(SKEYS.filter(k=>S[k]!=null).map(k=>[k,S[k]]));await kvPut('stash-'+m.uid,{db:DB,set:cp(),mid:m.mid,has:!!old&&old.mid===m.mid});const st=await kvGet('stash-'+uid).catch(()=>null),q=await kvGet('meta-'+uid).catch(()=>null),o=DB;
+      DB=clean(st&&st.db||{mg:2});if(!saveDB(1)){DB=o;saveDB(1);throw new Error('full')}for(const k of st&&st.set?SKEYS:PKEYS)delete S[k];if(st&&st.set)Object.assign(S,st.set);S.mode=S.mode||'manual';S.hand=S.hand||'right';S.ball=S.ball||'';save(1);theme();shotNow=null;refresh();await kvDel('stash-'+uid).catch(()=>{});if(st&&st.has&&q&&q.mid===st.mid){lsSet({uid,mid:st.mid});return q}}
     const mid=Math.random().toString(36).slice(2);lsSet({uid,mid});const q={mid,pull:0,base:{},rev:{}};await kvPut('meta-'+uid,q);return q}
   async function sync(){
     if(!C.on||!C.ready||!C.user)return;if(C.busy){again=true;return}if(!free()){touch();return}if(!navigator.onLine){C.err='圏外です。つながったら、自動で保存します。';show();return}
