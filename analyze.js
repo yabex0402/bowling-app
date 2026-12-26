@@ -297,7 +297,7 @@ class Analyzer{
     const bE=out.at(-1)[2];if(hit==null&&speed>10&&speed<36&&pt[0].ft<=24&&res<3&&eg(bE)){const L=bE<19.5,k=out.findIndex(o=>o[1]>20&&(L?o[2]<1:o[2]>38));if(k>0){for(let i=k;i<N;i++)out[i][2]=L?-1.6:40.6;return{type:'shot',ok:true,gutter:L?1:2,fell:out[k][1],speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,arrowOk:used[0].ft<17.5,entryB:L?0:39,p:out,impact:false,start:t0b,hit:tHit,px}}}
     if(this.rdy!=null&&pt[0].ft>16.5&&ts-this.rdy<3)return fail('unsure');   // 開始してすぐで、背景の準備が足りない時
     if(!(speed>12&&speed<48)||pt[0].ft>24||res>3||(hit==null&&(pt[0].ft>17||pt.at(-1).ft<50||res>1.5)))return fail('unsure');   // あやしい時は数字を出さない
-    return{type:'shot',ok:true,speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,vr,first:pt[0].ft,arrowOk:used[0].ft<17.5,entryB:out.at(-1)[2],land:bk.length>2||this.air?+out[0][1].toFixed(1):null,p:out,gap,res,impact:hit!=null&&endOk,start:t0b,hit:tHit,track:used,px,fine:used===fine};
+    return{type:'shot',ok:true,speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,vr,first:pt[0].ft,arrowOk:used[0].ft<17.5,entryB:out.at(-1)[2],land:this.landing(out[0][2],out[0][1],bk.length),p:out,gap,res,impact:hit!=null&&endOk,start:t0b,hit:tHit,track:used,px,fine:used===fine};
   }
   /* 道すじが決まったあと、1コマずつ正確な横位置を測り直す */
   refine(ftAt,bAt,ts,te){
@@ -322,6 +322,8 @@ class Analyzer{
     return pr;
   }
   /* 投げた瞬間まで、1コマずつさかのぼって追う。ボールが浮いている間（レーンに着く前）と、体に隠れた所で止める */
+  /* 着地点：フェアウェイに触れる前（浮いている時）まで見えていた時だけ。画面の端や人の体で見えなくなっただけの時は、測らない */
+  landing(b,ft,n){if(ft<=1)return+ft.toFixed(2);if(n<3||ft>10||!this.air)return null;const y=this.inv(b,Math.max(0,ft-1.2))[1];return y>this.h*.985?null:+ft.toFixed(2)}
   back(A,ts){
     const{w,h}=this,Y1=this.bgY,C1=this.bgC,cw=this.cw,ch=this.ch,Fs=this.keep.filter(F=>F.t<ts-.004&&F.t>ts-1.1&&F.L).reverse(),P=(this.air=false,A).slice(0,14).map(p=>({t:p.t,ft:p.ft,b:p.b})),out=[];let miss=0,far=0;if(P.length<6)return out;
     for(const F of Fs){

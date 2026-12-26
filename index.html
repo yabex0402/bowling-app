@@ -122,7 +122,7 @@ header{background:var(--bg);min-height:54px}[data-light='1'] header{background:#
 .duo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px}.duo.one{grid-template-columns:minmax(0,1fr)}.lbox{position:relative;min-height:0;min-width:0}.lbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.nolane{position:absolute;inset:40% 6px auto;margin:0;text-align:center;font-weight:700}.vbox{position:relative;min-height:0;overflow:hidden;border:1px solid var(--edge);border-radius:var(--rad);background:#05050c}.vbox canvas,#resClip{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}.vbox p{color:#fff;text-align:center}
 #cam:not(.full) #stage{border:1px solid var(--edge);border-radius:var(--rad);touch-action:auto}#resWait{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#05050cb0;color:#fff;font-weight:700}
 .full .duo{grid-template-columns:minmax(0,1fr);gap:0}.full .lbox,.full #n0,.full .eval,.full #prev{display:none}.full #flow{overflow:hidden}#stage{height:auto}#msg{color:#f3f5ff}#msg .sub{background:#10122acc;color:#fff}
-.nums{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:var(--panel);border:1px solid var(--edge);border-radius:var(--rad);padding:6px 2px;margin:0}.nums div{border:0;box-shadow:none;padding:0 2px;text-align:center}.nums div+div{border-left:1px solid color-mix(in srgb,var(--edge) 50%,transparent)}.nums dd{margin:0}.nums dt{font-size:13px;white-space:nowrap;overflow:hidden}.nums dd{font-size:25px;line-height:1.1;white-space:nowrap}.nums dd small{display:block;font-size:13px;line-height:1.25}.nums .tap{cursor:pointer}.nums .tap small{color:var(--cyan)}
+.nums{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 0;background:var(--panel);border:1px solid var(--edge);border-radius:var(--rad);padding:6px 2px;margin:0}.nums div{border:0;box-shadow:none;padding:0 2px;text-align:center}.nums div:nth-child(n+5){border-top:1px solid color-mix(in srgb,var(--edge) 40%,transparent)!important;padding-top:4px}.nums div:nth-child(4n+1){border-left:0!important}.nums div+div{border-left:1px solid color-mix(in srgb,var(--edge) 50%,transparent)}.nums dd{margin:0}.nums dt{font-size:13px;white-space:nowrap;overflow:hidden}.nums dd{font-size:25px;line-height:1.1;white-space:nowrap}.nums dd small{display:block;font-size:13px;line-height:1.25}.nums .tap{cursor:pointer}.nums .tap small{color:var(--cyan)}
 .eval{flex:none;display:flex;flex-direction:column;gap:6px}.judge{padding:5px 14px}.judge b{font-size:clamp(20px,6vw,27px)}.judge b small{display:inline;margin-left:8px;font-size:13px;white-space:nowrap}.judge .rv{font-weight:700}.judge span{font-size:15px}#resP{min-height:44px}
 .acts{flex:none}.acts .sub{min-height:46px;font-size:16px}.when{margin:0;font-size:15px;color:var(--mute);font-weight:600;flex:none}
 #panel{padding:8px 12px 10px;gap:8px;background:var(--bg)}#tip{font-size:16px;line-height:1.35}#chip{min-height:40px;border-radius:20px;border:1.5px solid var(--edge);padding:2px 14px;font-weight:700;font-size:15px;overflow-wrap:anywhere}#cam[data-s=ready] #tip,#cam[data-s=done] #tip{color:var(--mute);font-size:15px}
@@ -132,7 +132,7 @@ header{background:var(--bg);min-height:54px}[data-light='1'] header{background:#
 .wp{display:flex!important;align-items:center;gap:12px}.bim{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}.bph{display:flex;align-items:center;gap:14px;min-height:64px;border:2px dashed var(--edge);border-radius:var(--rad);padding:8px 14px;font-weight:700}.bph img{width:84px;height:84px;border-radius:50%;object-fit:cover}.oth{width:60px;height:118px;flex:none}.wp div b,.wp div span{display:block;white-space:normal}.item>button[aria-pressed=true]{box-shadow:inset 4px 0 0 var(--cyan)}.ocv{display:block;align-self:center;width:auto;height:auto;max-width:100%;max-height:max(260px,calc(100dvh - 300px));margin:0 auto;touch-action:none;border-radius:var(--rad);border:1px solid var(--edge)}.opv{width:150px;height:290px;align-self:center}
 #sheet ul{margin:8px 0 14px;padding-left:1.2em}#sheet li{margin:6px 0}#sheet svg{width:100%;max-width:340px;display:block;margin:0 auto}
 #panel .row .sub{font-size:clamp(14px,4vw,17px);padding:0 4px}#panel .row:has(>:nth-child(3):not([hidden])) .sub{font-size:14.5px}
-#prev .tcard,#topList .tcard{min-height:470px}.judge b{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.judge b small{margin:0!important}@media (max-width:380px){.nums dt{font-size:12px}}
+#prev .tcard,#topList .tcard{height:auto;min-height:0}#prev .duo,#topList .duo{flex:none;height:min(400px,52dvh)}.judge b{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.judge b small{margin:0!important}@media (max-width:380px){.nums dt{font-size:12px}}
 #pv{position:fixed;inset:0;z-index:6;background:var(--bg);display:flex;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}#pv canvas{flex:1;min-height:0;width:100%;object-fit:contain}#pv .row,#pv .seg{flex:none}#pv p{margin:0;font-weight:700;font-size:16px}#pv .seg button{font-size:16px}
 #work,#work p{color:#fff}#work .sub{background:#10122a;color:#fff}
 button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightness(1.2)}.psh{animation:psh .3s ease-out}@keyframes psh{0%{transform:none;box-shadow:0 0 0 0 var(--blue)}35%{transform:translateY(2px) scale(.955);filter:brightness(1.35);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 55%,transparent),0 0 22px var(--blue)}100%{transform:none;filter:none;box-shadow:0 0 0 12px transparent}}@media (prefers-reduced-motion:reduce){.psh{animation:none}}
@@ -149,6 +149,9 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightn
 .lw b{font-size:24px;display:block}.lw p{margin:4px 0 0}.lg{display:flex;gap:16px;justify-content:center;margin:0;font-size:15px}.lg span:before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;vertical-align:-2px;background:#46beff88}.lg .b:before{background:#ff5c28}.lg .c:before{background:#3c96ff}
 .dsum{display:flex;flex-direction:column;gap:6px}.dsum p{margin:0;line-height:1.5}.dst{font-size:20px}.bars{display:flex;flex-direction:column;gap:5px;margin-top:4px}.bars div{display:grid;grid-template-columns:9em 1fr 1.6em;gap:8px;align-items:center;font-size:15px}.bars i{height:12px;border-radius:0 4px 4px 0;background:var(--blue);min-width:4px}.bars em{font-style:normal;font-weight:700;text-align:right}
 #menu button{min-height:48px}
+#sim{flex-direction:column;padding:8px 14px 0}.judge{background:var(--panel)!important;color:var(--ink);border:2px solid var(--edge);padding:8px 10px 10px;box-shadow:none}.judge b.jt{display:block;text-align:center;color:#fff;border:2px solid #ffffffb0;border-radius:10px;padding:5px 8px;font-size:clamp(20px,6vw,26px);line-height:1.25}.judge p{margin:0}.judge .jh{margin-top:7px;font-size:14px;font-weight:700;color:var(--mute)}.judge .jp{font-size:16px;font-weight:700;line-height:1.45}.judge .jk{margin-top:7px;font-size:15px;font-weight:700;color:var(--up)}.ja{margin:2px 0 0;padding-left:1.5em;font-size:16px;line-height:1.5}.ja li{padding-left:2px}.ja li::marker{font-weight:800;color:var(--cyan)}.judge i{display:block;margin-top:4px;color:var(--cyan);text-align:right}
+#c0 .duo{min-height:270px}#cam:not(.full) #c0{height:auto;min-height:100%}
+.simd{flex:none;height:min(420px,52dvh);grid-template-columns:minmax(0,1.2fr) minmax(0,3fr)}#simRes{display:flex;flex-direction:column;gap:8px}#simRes:empty{display:none}.sl{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:16px}.sl>span{display:flex;justify-content:space-between;gap:10px}.sl b{color:var(--cyan);font-variant-numeric:tabular-nums}.sl input{width:100%;height:34px;accent-color:var(--blue);padding:0;border:0;background:none;min-height:0}.sl small{color:var(--mute);font-weight:400;font-size:14px}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b1f33;color:#fff;border:1px solid #8b97c8;border-radius:24px;padding:10px 20px;font-weight:700;z-index:12;white-space:nowrap}
 @media (max-height:690px){.judge b{font-size:20px}.nums dd{font-size:21px}.judge span.rv{display:none}}
 @media (max-width:350px){.nums dd{font-size:20px}.nums dt{font-size:12px}}
@@ -158,7 +161,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightn
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="pinc"><path d="M15 2c4.6 0 7.4 3.6 7.4 8.4 0 4.6-2.6 7.4-2.6 11.600 0 7 8 13.600 8 27 0 10-3.400 18-5.600 25H7.800c-2.200-7-5.600-15-5.600-25 0-13.400 8-20 8-27 0-4.200-2.600-7-2.600-11.600C7.600 5.600 10.400 2 15 2z"/></clipPath></svg>
 <div id="app">
 <header><img src="logo.png" alt="STRIKON"><span id="ver"></span><button id="menuBtn" aria-label="メニューを開く"><i></i><i></i><i></i></button></header>
-<div id="menu" hidden><nav aria-label="メニュー"><button data-g="cam">測る（カメラ）</button><button data-g="score">スコア</button><button data-g="shots">記録</button><button data-g="stat">成績</button><button data-g="badge">バッジ</button><button data-g="day">きょうのまとめ</button><button data-g="lane">オイル状況</button><button data-g="ms">ミッション</button><button data-g="tgt">目標ライン</button><button data-g="cmp">2投をくらべる</button><button data-g="balls">マイボール</button><button data-g="oil">オイル</button><button data-g="set">設定</button><button class="cls">閉じる</button></nav></div>
+<div id="menu" hidden><nav aria-label="メニュー"><button data-g="cam">測る（カメラ）</button><button data-g="score">スコア</button><button data-g="shots">記録</button><button data-g="stat">成績</button><button data-g="badge">バッジ</button><button data-g="day">きょうのまとめ</button><button data-g="lane">オイル状況</button><button data-g="ms">ミッション</button><button data-g="sim">シミュレーター</button><button data-g="tgt">目標ライン</button><button data-g="cmp">2投をくらべる</button><button data-g="balls">マイボール</button><button data-g="oil">オイル</button><button data-g="set">設定</button><button class="cls">閉じる</button></nav></div>
 
 <section id="cam" class="view full">
  <div id="flow"><div id="c0" class="tcard"><div class="duo"><div class="lbox"><canvas id="liveLane" role="img" aria-label="上から見たライン"></canvas></div>
@@ -193,15 +196,18 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightn
 <section id="ms" class="view" hidden><div class="list" id="msList"></div></section>
 <section id="tgt" class="view" hidden><div class="list" id="tgtList"></div></section>
 <section id="lane" class="view" hidden><div class="list" id="laneList"></div></section>
+<section id="sim" class="view" hidden><div class="list" id="simList"></div></section>
 <section id="tape" class="view" hidden><div class="list" id="tapeList"></div></section>
 <section id="set" class="view" hidden><div class="list" id="setList"></div><input type="file" id="restore" accept="application/json,.json" hidden></section>
 </div>
 
 <div id="work" hidden><p id="workText"></p><canvas id="workCv"></canvas><progress id="workBar" max="1" value="0"></progress><button class="sub" id="workNo">中止</button></div>
 <script src="mp4fix.js?v=1"></script>
+<script src="sim.js?v=138"></script>
+<script src="sim3d.js?v=138"></script>
 <script>
 'use strict';
-const VERSION='1.3.7';
+const VERSION='1.3.8';
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
 const DEF={fl:[.22,.68],fr:[.78,.68],bl:[.43,.50],br:[.57,.50]};   // 手前左右・奥左右（映像に対する割合）
@@ -213,7 +219,7 @@ const BF=[['name','名前'],['cover','カバーストック'],['core','コア'],
 function clean(o){ // 読み込んだものは、形が正しいものだけを使う
   const d={n:0,shots:[],balls:[],games:[],mg:2};if(!o||typeof o!=='object')return d;
   for(const s of Array.isArray(o.shots)?o.shots:[])if(s&&num(s.t,1e12,1e14)&&num(s.speed,5,70)&&num(s.arrowB,-2,42)&&num(s.entryB,-2,42)&&Array.isArray(s.p)&&(s.p.length>4||!s.p.length&&num(s.ob,-2,42))&&s.p.length<200&&s.p.every(q=>Array.isArray(q)&&num(q[0],0,20)&&num(q[1],0,70)&&num(q[2],-2,42)))
-    d.shots.push({id:txt(s.id,40)||String(s.t),n:num(s.n,1,1e6)?s.n:0,t:s.t,speed:s.speed,arrowB:s.arrowB,arrowOk:s.arrowOk!==false,entryB:s.entryB,impact:!!s.impact,ruler:s.ruler!==false,p:s.p.map(q=>q.slice(0,3)),v:s.v?1:0,o:s.o?1:0,rpm:num(s.rpm,0,700)?Math.round(s.rpm):null,gt:s.gt===1||s.gt===2?s.gt:0,gf:num(s.gf,0,62)?s.gf:null,ld:num(s.ld,0,30)?s.ld:null,tk:Array.isArray(s.tk)&&s.tk.length===3&&s.tk.every(v=>num(v,1,39))?s.tk:null,oil:txt(s.oil,40),ob:num(s.ob,-2,42)?s.ob:null,an:num(s.an,0,90)?s.an:null,pd:num(s.pd,0,10)?s.pd:null,pq:!!s.pq,hand:s.hand==='left'?'left':'right',ball:txt(s.ball,40),bn:txt(s.bn)});
+    d.shots.push({id:txt(s.id,40)||String(s.t),n:num(s.n,1,1e6)?s.n:0,t:s.t,speed:s.speed,arrowB:s.arrowB,arrowOk:s.arrowOk!==false,entryB:s.entryB,impact:!!s.impact,ruler:s.ruler!==false,p:s.p.map(q=>q.slice(0,3)),v:s.v?1:0,o:s.o?1:0,rpm:num(s.rpm,0,700)?Math.round(s.rpm):null,gt:s.gt===1||s.gt===2?s.gt:0,bk:Array.isArray(s.bk)&&s.bk.length===2&&s.bk.every(v=>num(v,1,39))?s.bk:null,gf:num(s.gf,0,62)?s.gf:null,ld:num(s.ld,0,30)?s.ld:null,tk:Array.isArray(s.tk)&&s.tk.length===3&&s.tk.every(v=>num(v,1,39))?s.tk:null,oil:txt(s.oil,40),ob:num(s.ob,-2,42)?s.ob:null,an:num(s.an,0,90)?s.an:null,pd:num(s.pd,0,10)?s.pd:null,pq:!!s.pq,hand:s.hand==='left'?'left':'right',ball:txt(s.ball,40),bn:txt(s.bn)});
   for(const b of Array.isArray(o.balls)?o.balls:[])if(b&&txt(b.id,40)&&txt(b.name)){const x={id:txt(b.id,40)};for(const[k]of BF)x[k]=txt(b[k]);if(typeof b.img==='string'&&b.img.length<80000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.img))x.img=b.img;d.balls.push(x)}
   d.oils=(Array.isArray(o.oils)?o.oils:[]).filter(q=>q&&txt(q.id,40)&&typeof q.g==='string'&&/^[0-9a-f]{2340}$/.test(q.g)).slice(0,40).map(q=>({id:txt(q.id,40),name:txt(q.name,40)||'オイル',g:q.g}));
   for(const g of Array.isArray(o.games)?o.games.slice(0,1000):[])if(g&&num(g.t,1e12,1e14)&&Array.isArray(g.f)&&g.f.length===10&&g.f.every(F=>Array.isArray(F)&&F.length<4&&F.every(b=>b&&num(b.l,0,1023)&&b.l%1===0)))
@@ -291,7 +297,7 @@ function showInfo(){
 video.addEventListener('loadedmetadata',()=>{showInfo();draw()});
 video.addEventListener('resize',()=>{showInfo();draw()});
 
-function paintChip(){const b=DB.balls.find(x=>x.id===S.ball),o=oilOf(curOil());$('chip').textContent=[state==='file'?'':S.mode==='auto'?'自動':'毎回押す',S.hand==='left'?'左投げ':'右投げ',b&&b.name,o?o.name:'オイルなし',state!=='file'&&tgtOn()&&`目標${tgtOn().a}→${tgtOn().b}`].filter(Boolean).join('・')+'　設定 ›'}
+function paintChip(){const b=DB.balls.find(x=>x.id===S.ball),o=oilOf(curOil());$('chip').textContent=[state==='file'?'':S.mode==='auto'?'自動':'毎回押す',S.hand==='left'?'左投げ':'右投げ',b&&b.name,o?o.name:'オイルなし',state!=='file'&&msT()&&`目標${msT().a}→${msT().b}`].filter(Boolean).join('・')+'　設定 ›'}
 $('chip').onclick=()=>go('set');
 function setState(s){
   if(!clip.hidden&&clipFrom==='file'&&(s==='adjust'||s==='ready'||s==='rec'))s='file';   // 動画を開いている間は、カメラ用の画面にしない
@@ -382,7 +388,7 @@ function gotShot(e){
   if(g){g.hold=true;setTimeout(finish,TAIL)}
   if(S.mode!=='auto'){endWatch();setState('done');return}
   autoN++;tick();clipOn=true;paintRes();syncRes();$('tip').textContent=`${autoN}投目を記録しました。続けて投げてください。`;trail=[];
-  clearTimeout(autoT);autoT=setTimeout(()=>{clipOn=false;syncRes()},12000);
+  clearTimeout(autoT);autoT=setTimeout(()=>{LB=bestNow();clipOn=false;syncRes()},12000);
 }
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 async function saveFile(b,name){ // iPhoneは共有画面から保存、ほかはダウンロード
@@ -395,7 +401,7 @@ async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;se
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=137');
+  if(worker)return worker;worker=new Worker('analyze.js?v=138');
   worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
@@ -483,21 +489,22 @@ function openFeed(V,g,max,lag,on,live=false){
   F.send=t=>{if(t<=F.last)return;F.last=t;if(F.first==null)F.first=t;x.drawImage(V,x0,y0,x1-x0,y1-y0,0,0,w,h);const buf=x.getImageData(0,0,w,h).data.buffer;F.pending++;worker.postMessage({type:'frame',job:F.job,t,buf},[buf])};
   return F;
 }
+let BK=null;
 function addShot(r,v=0){
   const b=DB.balls.find(x=>x.id===S.ball),R=(v,d)=>+v.toFixed(d),t=Date.now();
-  DB.shots.unshift({id:`${t}-${Math.random().toString(36).slice(2,7)}`,n:++DB.n,t,speed:R(r.speed,2),arrowB:R(r.arrowB,2),arrowOk:r.arrowOk!==false,entryB:R(r.entryB,2),impact:!!r.impact,ruler:!!r.ruler,v,p:r.p.filter((_,i)=>i%2===0||i===r.p.length-1),hand:S.hand,ball:b?b.id:'',bn:b?b.name:'',rpm:r.gutter?0:null,gt:r.gutter||0,gf:r.fell??null,ld:r.land??null,pd:r.gutter?0:null,tk:!v&&tgtOn()?[tgtOn().a,tgtOn().b,tw()]:null,oil:oilOf(v?vOil:S.oil)?v?vOil:S.oil:''});trimLane();
+  DB.shots.unshift({id:`${t}-${Math.random().toString(36).slice(2,7)}`,n:++DB.n,t,speed:R(r.speed,2),arrowB:R(r.arrowB,2),arrowOk:r.arrowOk!==false,entryB:R(r.entryB,2),impact:!!r.impact,ruler:!!r.ruler,v,p:r.p.filter((_,i)=>i%2===0||i===r.p.length-1),hand:S.hand,ball:b?b.id:'',bn:b?b.name:'',rpm:r.gutter?0:null,gt:r.gutter||0,gf:r.fell??null,ld:r.land??null,pd:r.gutter?0:null,tk:!v&&msT()?[msT().a,msT().b,S.ms.w]:null,bk:!v&&!r.gutter&&(BK=bestNow())?[boardNo(BK.arrowB,BK.hand),boardNo(outer(BK),BK.hand)]:null,oil:oilOf(v?vOil:S.oil)?v?vOil:S.oil:''});trimLane();
   if(r.mem&&r.key)LM={key:r.key,mem:r.mem};
   if(DB.shots.length>2500)DB.shots.length=2500;saveDB();refresh();
   if(r.ov){OV.set(DB.shots[0].id,r.ov);trimOV()}return SHOTS[0]}
 
 /* 撮りながら分析 */
-let clipOn=false,trail=[],trailAt=0,F0=null,LM=null;                      // LM＝同じ位置で撮る次の投球へ引き継ぐもの
+let LB=null,clipOn=false,trail=[],trailAt=0,F0=null,LM=null;                      // LM＝同じ位置で撮る次の投球へ引き継ぐもの
 function startLive(){
-  trail=[];let ready=false;clipOn=false;
+  trail=[];let ready=false;clipOn=false;LB=bestNow();
   try{feed=openFeed(video,S.guide,125000,0,e=>{
     if(e.type==='pins')return gotPins(e);if(state!=='rec')return;
     if(e.type==='ready'&&!ready){ready=true;$('tip').textContent='投げてください。結果は自動で出ます。'}
-    if(e.type==='ball'){trailAt=performance.now();const l=trail.at(-1);if(l&&(e.t-l.t>.6||e.ft<l.ft-6))trail=[];const k=trail.at(-1);trail.push({t:e.t,ft:k?Math.max(k.ft,k.ft+(e.ft-k.ft)*.5):e.ft,b:k?k.b+(e.b-k.b)*.4:e.b});if(!clipOn)drawLane(1e9,$('liveLane'),trail.map(p=>[0,p.ft,p.b]),false,S.hand,null,null,oilOf(S.oil))}
+    if(e.type==='ball'){trailAt=performance.now();const l=trail.at(-1);if(l&&(e.t-l.t>.6||e.ft<l.ft-6))trail=[];const k=trail.at(-1);trail.push({t:e.t,ft:k?Math.max(k.ft,k.ft+(e.ft-k.ft)*.5):e.ft,b:k?k.b+(e.b-k.b)*.4:e.b});if(!clipOn)drawLane(1e9,$('liveLane'),trail.map(p=>[0,p.ft,p.b]),false,S.hand,LB,null,oilOf(S.oil))}
     if(e.type==='shot'){e.ov=F0.over(e);e.key=F0.key;gotShot(e)}
     if(e.type==='miss'&&e.code==='unsure')$('tip').textContent='今の投球は測れませんでした。続けて投げてください。';
   },true)}catch(e){feed=null;$('tip').textContent='撮影中です。投げ終わったら終了を押してください。';return}
@@ -512,13 +519,13 @@ async function analyze(){
   const len=Number.isFinite(clip.duration)?clip.duration:secs,got=[],src=clipBlob;let code='notfound',bad=false,me=0,feedOf=null;
   const on=e=>{if(e.type==='shot'){e.ov=feedOf.over(e);e.ov.src=src;got.push(e);if(e.key==null)e.key='';$('msgText').textContent=`動画を分析しています…（${got.length}投見つかりました）`}else if(e.type==='pins'){if(got.length)got.at(-1).pins=e}else if(e.type==='miss'&&e.code!=='notfound')code=e.code;else if(e.type==='short')code='short'};
   try{
-    const F=feed=feedOf=openFeed(clip,guide,170000,1.6,on);me=F.job;await seek(0);
+    const F=feed=feedOf=openFeed(clip,guide,125000,1.6,on);me=F.job;await seek(0);
     await new Promise((ok,no)=>{
       let lt=performance.now(),held=false,over=false;const done=()=>{if(over)return;over=true;clip.pause();clip.onended=null;clearInterval(k);ok()},stop=e=>{if(over)return;over=true;clearInterval(k);no(e)};F.fail=()=>stop(new Error('worker'));
       const k=setInterval(()=>{if(me!==job)return done();if(performance.now()-lt>6000)stop(new Error('stall'))},300);
       const go=()=>clip.play().catch(stop);
       F.wake=()=>{lt=performance.now();if(held&&F.pending<4){held=false;if(!clip.ended)go()}};
-      const take=t=>{lt=performance.now();F.send(t);$('bar').value=Math.min(.98,t/len);if(F.pending>9&&!held){held=true;clip.pause()}};   // 計算が追いつくまで、再生を待たせる
+      const take=t=>{lt=performance.now();if(t-F.last<.0293)return;F.send(t);$('bar').value=Math.min(.98,t/len);if(F.pending>9&&!held){held=true;clip.pause()}};   // 計算が追いつくまで、再生を待たせる
       if(clip.requestVideoFrameCallback){const f=(_,m)=>{if(over||me!==job)return;try{take(m.mediaTime)}catch(e){return stop(e)}clip.requestVideoFrameCallback(f)};clip.requestVideoFrameCallback(f);clip.onended=done;go()}
       else(async()=>{for(let t=0;t<len&&!over&&me===job;t+=1/40){await seek(t);take(t);while(F.pending>6)await pause(20)}done()})().catch(stop);
     });
@@ -551,7 +558,7 @@ function draw(){
   if(state==='off'||state==='done'||state==='busy')return;
   const P={};for(const k in guide)P[k]=toS(guide[k],m);
   const adj=state==='adjust'||state==='file';
-  if((state==='ready'||state==='rec')&&clip.hidden&&tgtOn()){const f=solve8([[39,0],[0,0],[39,58],[0,58]],[P.fl,P.fr,P.bl,P.br]);if(f)band(c,tgtPath(tgtOn()).filter(q=>q[0]<=58.5),(b,y)=>f(b,y),tw(),2)}
+  const bl=(state==='ready'||state==='rec')&&clip.hidden?msT()?tgtPath(msT()):(b=>b&&b.p.map(q=>[q[1],q[2]]))(state==='rec'?LB:bestNow()):null;if(bl){const f=solve8([[39,0],[0,0],[39,58],[0,58]],[P.fl,P.fr,P.bl,P.br]);if(f)band(c,bl.filter(q=>q[0]<=58.5),(b,y)=>f(b,y),msT()?S.ms.w:.7,2)}
   if(adj){shape(c,P);c.fillStyle='rgba(79,227,255,.14)';c.fill()}
   for(const[col,wd]of[['rgba(0,0,0,.65)',adj?5:4],['#4fe3ff',adj?2.5:2]]){
     c.strokeStyle=col;c.lineWidth=wd;c.lineJoin='round';shape(c,P);c.stroke();
@@ -641,7 +648,7 @@ function judge(s){
   if(s.gt){const L=s.gt===2,a=L?'左':'右',b=L?'右':'左';return{k:'out',t:`ガター（${a}）`,n:0,tip:`${s.gf?`レーンの${s.gf<22?'手前':s.gf<42?'真ん中':'奥'}あたりで落ちました（目安）。`:''}次は、ねらいを${b}へ2〜3枚。`}}
   if(!known(s))return null;
   const n=boardNo(s.entryB,s.hand),L=s.hand==='left',a=L?'左':'右',b=L?'右':'左';           // a＝利き手側
-  const[k,t]=n<=13?['out',`1番ピンに当たらず（${a}）`]:n===14?['light','かなり薄め']:n===15?['light','薄め']:n===16?['pocket','ポケット（薄め寄り）']:n<=18?['pocket','ポケットど真ん中']:n===19?['high','厚め']:n===20?['high','正面']:n===21?['ura','裏寄りの正面']:n<=23?['ura','裏ポケット']:n<=26?['ura','裏']:['out',`1番ピンに当たらず（${b}）`];
+  const[k,t]=n<=13?['out',`1番ピンに当たらず（${a}）`]:n===14?['light','かなり薄め']:n===15?['light','薄め']:n===16?['pocket','ポケット（薄め寄り）']:n<=18?['pocket','アジャスト']:n===19?['high','厚め']:n===20?['high','正面']:n===21?['ura','裏寄りの正面']:n<=23?['ura','裏ポケット']:n<=26?['ura','裏']:['out',`1番ピンに当たらず（${b}）`];
   // 次の一言：外れた側へ、外れた枚数の半分だけ立つ位置を動かす（ねらいは同じまま）
   const m=Math.min(4,Math.max(1,Math.round(Math.abs(n-17.5)/2)));
   return{k,t,n,tip:n>=16&&n<=18?'次も同じ立つ位置で投げましょう。':`次は、立つ位置を${n<17?a:b}へ${m}枚。ねらいは同じで。`};
@@ -654,8 +661,9 @@ function angle(s){
 }
 const angText=s=>{const a=angle(s);return a==null?'':`入射角 約${Math.round(a)}度`};
 function paintJudge(box,s){
-  const j=judge(s),b=el('b','',j?j.t:'判定なし');box.className='judge'+(j?` j-${j.k}`:'');if(j&&angText(s))b.append(el('small','',angText(s)+'（目安）'));
-  const rv=revs(s);box.replaceChildren(b,el('span','w1',why(s).one),...(tgtText(s)?[el('span','rv',tgtText(s))]:rv?[el('span','rv',`ピンまで約${rv}回転`)]:[]),el('i','','くわしく ›'));box.setAttribute('role','button');box.tabIndex=0;box.onclick=()=>{if(state!=='rec'||ST.v!=='cam')whySheet(byId(s.id)||s)};
+  const j=judge(s),w=why(s),t=el('b','jt',j?j.t:'判定なし'),x=tgtText(s)||bkText(s),A=[t];t.style.background=JC[j?j.k:'out'];box.className='judge';if(x)A.push(el('p','jk',x));
+  A.push(el('p','jh','原因'),el('p','jp',w.one));if(w.adv&&w.adv.length){const o=el('ol','ja');for(const a of w.adv)o.append(el('li','',a));A.push(el('p','jh','アドバイス'),o)}A.push(el('i','','くわしく ›'));
+  box.replaceChildren(...A);box.setAttribute('role','button');box.tabIndex=0;box.onclick=()=>{if(state!=='rec'||ST.v!=='cam')whySheet(byId(s.id)||s)};
 }
 /* 安定度：平均と、ふだんのばらつき（標準偏差） */
 function steady(){
@@ -668,7 +676,8 @@ function steady(){
 }
 function numbers(s){
   const hit=s.sample||s.impact;
-  return{S:hit?`約${Math.round(s.speed)}<small> km/h</small>`:NG,R:s.rpm?`${s.rpm}<small> rpm</small>`:NG,A:s.arrowOk===false?NG:mai(boardNo(s.arrowB,s.hand)),O:s.gt?'G<small> 溝</small>':mai(boardNo(outer(s),s.hand)),E:hit?mai(boardNo(s.entryB,s.hand))+(s.ruler===false?'<small>（目安）</small>':''):NG};
+  const an=angle(s),lm=num(s.ld,0,30)?s.ld*.3048:null;
+  return{S:hit?`${s.speed.toFixed(2)}<small> km/h</small>`:NG,R:s.rpm?`${s.rpm}<small> rpm</small>`:NG,T:s.rpm&&hit&&s.speed?`${(s.rpm/60*18.29/(s.speed/3.6)).toFixed(1)}<small> 回転</small>`:NG,A:s.arrowOk===false?NG:mai(boardNo(s.arrowB,s.hand)),O:s.gt?'G<small> 溝</small>':mai(boardNo(outer(s),s.hand)),E:hit?mai(boardNo(s.entryB,s.hand))+(s.ruler===false?'<small>（目安）</small>':''):NG,G:an==null?NG:`${an.toFixed(1)}<small> 度</small>`,L:lm==null||s.id==='sim'?NG:`${lm.toFixed(2)}<small> m ${loftWord(lm)}</small>`};
 }
 function drawLane(time,cv,p,mini=false,hand='right',prev=null,shot=null,oil=shot?oilOf(shot.oil):null,p2=null){
   const w=cv.w0||cv.clientWidth,h=cv.h0||cv.clientHeight,r=cv.r0||devicePixelRatio||1;if(!w||!h)return;
@@ -683,7 +692,7 @@ function drawLane(time,cv,p,mini=false,hand='right',prev=null,shot=null,oil=shot
   c.fillStyle=TL.ar;[4.5,9.5,14.5,19.5,24.5,29.5,34.5].forEach((b,i)=>{const y=Y(15.8-Math.abs(i-3)*1.1),x=X(b);c.beginPath();c.moveTo(x,y-9);c.lineTo(x+4,y+4);c.lineTo(x-4,y+4);c.fill()});
   const pin=[[19.5,60],[14,60.87],[25,60.87],[8.2,61.73],[19.5,61.73],[30.8,61.73],[2.6,62.6],[13.9,62.6],[25.1,62.6],[36.4,62.6]];
   for(const[b,f]of pin){c.beginPath();c.arc(X(b),Y(f)-(f-60)*(mini?1.6:4),mini?2.6:5.5,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#ff4d78';c.lineWidth=mini?1:2;c.stroke()}
-  const gT=mini?null:cv.tg||(cv.id==='liveLane'?tgtOn():null);if(gT)band(c,tgtPath(gT),(b,f)=>[X(b),Y(f)],tw(),2.5);
+  const gT=mini?null:cv.tg||(cv.id==='liveLane'?msT():null);if(gT)band(c,tgtPath(gT),(b,f)=>[X(b),Y(f)],S.ms&&!cv.tg?S.ms.w:tw(),2.5);
   c.lineCap=c.lineJoin='round';
   if(prev){c.strokeStyle=/^#ff/.test(TL.l0)&&TL.l0!=='#ff2e4d'?'rgba(255,255,255,.7)':'rgba(7,7,15,.6)';c.lineWidth=5;c.beginPath();prev.p.forEach((q,i)=>i?c.lineTo(X(q[2]),Y(q[1])):c.moveTo(X(q[2]),Y(q[1])));c.stroke();c.strokeStyle=TL.pv;c.lineWidth=2.5;c.setLineDash([7,6]);c.stroke();c.setLineDash([])}
   const pts=[];
@@ -713,8 +722,8 @@ async function picture(s){
   try{await logo.decode()}catch(e){}if(logo.naturalWidth)x.drawImage(logo,40,34,440,440*logo.naturalHeight/logo.naturalWidth);
   x.fillStyle='#c3ced6';x.font='600 32px system-ui,sans-serif';x.textAlign='right';x.fillText(s.sample?'見本':when(s.t),W-44,100,480);
   const l=document.createElement('canvas');l.w0=250;l.h0=540;l.r0=2;l.r1=1.1;lanePic(99,l,s);x.fillStyle=TC.panel;x.fillRect(40,206,524,1104);x.strokeStyle=TL.edge;x.lineWidth=3;x.strokeRect(40,206,524,1104);x.drawImage(l,52,218);
-  const n=numbers(s);x.textAlign='left';let y=270;for(const[t,k]of[['球速','S'],['RPM','R'],['▲ スパット','A'],['● 一番外','O'],['ピン手前','E']]){x.fillStyle='#aab4cc';x.font='600 34px system-ui,sans-serif';x.fillText(t,610,y);x.fillStyle='#fff';x.font=`800 ${k==='S'?76:62}px system-ui,sans-serif`;x.fillText(plain(n[k]).replace('測定できません','－'),610,y+76,430);y+=150}
-  const j=judge(s);y=1016;if(j){x.fillStyle=JC[j.k];x.beginPath();x.roundRect?x.roundRect(596,y,444,136,18):x.rect(596,y,444,136);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='800 52px system-ui,sans-serif';x.fillText(j.t,818,y+86,412);x.textAlign='left';x.fillStyle='#c3ced6';x.font='600 34px system-ui,sans-serif';x.fillText(angText(s)&&angText(s)+'（目安）',610,y+194,430)}
+  const n=numbers(s);x.textAlign='left';let y=238;for(const[t,k]of NUMS){x.fillStyle='#aab4cc';x.font='600 28px system-ui,sans-serif';x.fillText(t,610,y);x.fillStyle='#fff';x.font='800 48px system-ui,sans-serif';x.fillText(plain(n[k]).replace('測定できません','－'),610,y+50,430);y+=95}
+  const j=judge(s);y=1016;if(j){x.fillStyle=JC[j.k];x.beginPath();x.roundRect?x.roundRect(596,y,444,136,18):x.rect(596,y,444,136);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='800 52px system-ui,sans-serif';x.fillText(j.t,818,y+86,412);x.textAlign='left';x.fillStyle='#c3ced6';x.font='600 34px system-ui,sans-serif';}
   if(s.bn){x.fillStyle='#c3ced6';x.font='600 34px system-ui,sans-serif';x.fillText(s.bn,610,1290,430)}
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
@@ -733,7 +742,7 @@ const PIPS=[['no','なし'],['tl','左上'],['tr','右上'],['bl','左下'],['br
 const pipCv=document.createElement('canvas');
 function pip(x,o,s,T,W,H,u){
   const k=pipOf();if(k==='no')return;let w=W*.21,h=w*2.9;if(h>H*.5){h=H*.5;w=h/2.9}
-  const m=16*u,X=k[1]==='l'?m:W-m-w,Y=k[0]==='t'?m:H-184*u-m-h,t=Math.min(T-o.start,s.p.at(-1)[0]+.01),key=[s.id,S.theme,Math.max(-1,t).toFixed(3),Math.round(w)].join();
+  const m=16*u,X=k[1]==='l'?m:W-m-w,Y=k[0]==='t'?m:H-252*u-m-h,t=Math.min(T-o.start,s.p.at(-1)[0]+.01),key=[s.id,S.theme,Math.max(-1,t).toFixed(3),Math.round(w)].join();
   if(pipCv.key!==key){pipCv.key=key;pipCv.w0=112;pipCv.h0=325;pipCv.r0=w/112;drawLane(t,pipCv,s.p,false,s.hand,null,s)}
   x.save();x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,14*u):x.rect(X,Y,w,h);x.fillStyle=TC.panel;x.fill();x.save();x.clip();x.drawImage(pipCv,X,Y,w,h);x.restore();x.strokeStyle=TL.edge;x.lineWidth=2.5*u;x.stroke();x.restore();
 }
@@ -742,7 +751,7 @@ function ovPaint(x,v,o,s,t,W,H,n,J){
   x.drawImage(v,0,0,W,H);ovPath(x,o,t,W,H);const T=t+o.base,u=Math.min(W,H)/720;
       if(logo.naturalWidth){const w=230*u;x.drawImage(logo,pipOf()==='tl'?W-w-16*u:16*u,16*u,w,w*logo.naturalHeight/logo.naturalWidth)}
       pip(x,o,s,T,W,H,u);
-      if(T>o.hit+.15){const h=118*u,y=H-h;x.globalAlpha=.93;x.fillStyle=TC.panel;x.fillRect(0,y,W,h);x.globalAlpha=1;x.fillStyle=TC.blue;x.fillRect(0,y,W,3*u);if(J){const g=66*u;x.fillStyle=JC[J.k];x.fillRect(0,y-g,W,g);x.fillStyle='#fff';x.textAlign='center';x.font=`800 ${36*u}px system-ui,sans-serif`;x.fillText(J.t+(angText(s)?`　${angText(s)}`:''),W/2,y-g/2+13*u,W-20)}const A=[['球速',n.S],['RPM',n.R],['▲スパット',n.A],['●一番外',n.O],['ピン手前',n.E]];A.forEach(([t,z],i)=>{const X=(i+.5)*W/5;x.textAlign='center';x.fillStyle=TC.mute;x.font=`600 ${20*u}px system-ui,sans-serif`;x.fillText(t,X,y+36*u,W/5-8);x.fillStyle=TC.ink;x.font=`800 ${32*u}px system-ui,sans-serif`;x.fillText(plain(z).replace('測定できません','－').replace('（目安）','').replace('約','').replace(' rpm',''),X,y+84*u,W/5-10)})}
+      if(T>o.hit+.15){const h=186*u,y=H-h;x.globalAlpha=.93;x.fillStyle=TC.panel;x.fillRect(0,y,W,h);x.globalAlpha=1;x.fillStyle=TC.blue;x.fillRect(0,y,W,3*u);if(J){const g=66*u;x.fillStyle=JC[J.k];x.fillRect(0,y-g,W,g);x.fillStyle='#fff';x.textAlign='center';x.font=`800 ${36*u}px system-ui,sans-serif`;x.fillText(J.t,W/2,y-g/2+13*u,W-20)}NUMS.forEach(([t,k],i)=>{const X=(i%4+.5)*W/4,Y=y+(i>3?88*u:0),z=plain(n[k]).replace('測定できません','－').replace('（目安）','').replace(' rpm','').replace(/ m .*/,'m');x.textAlign='center';x.fillStyle=TC.mute;x.font=`600 ${19*u}px system-ui,sans-serif`;x.fillText(t,X,Y+30*u,W/4-8);x.fillStyle=TC.ink;x.font=`800 ${31*u}px system-ui,sans-serif`;x.fillText(z,X,Y+68*u,W/4-10)})}
 }
 const ovSpan=(o,v)=>{const len=Number.isFinite(v.duration)?v.duration:1e9;return[Math.max(0,o.start-o.base-2.5),Math.min(len,o.hit-o.base+3)]};
 function ovVideo(src){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.style.cssText='position:fixed;width:2px;height:2px;opacity:.01;left:0;top:0;pointer-events:none';document.body.append(v);const u=URL.createObjectURL(src);v.src=u;v.end=()=>{v.pause();v.remove();v.removeAttribute('src');URL.revokeObjectURL(u)};
@@ -807,17 +816,18 @@ const byId=id=>DB.shots.find(s=>s.id===id),prevId=id=>prevOf(SHOTS.findIndex(q=>
 const hasVid=s=>{const o=s&&s.id&&OV.get(s.id);return!!(o&&o.src)};
 const revs=s=>s.rpm&&s.impact&&s.speed?Math.round(s.rpm/60*18.29/(s.speed/3.6)):0;   // ファウルラインからピンまでに回る数
 function upd(id,o){for(const s of[byId(id),SHOTS.find(x=>x.id===id),shotNow])if(s&&s.id===id)Object.assign(s,o)}
+const NUMS=[['球速','S'],['RPM','R'],['ピンまで','T'],['着地','L'],['▲スパット','A'],['●一番外','O'],['ピン手前','E'],['入射角','G']];
 function fillNums(dl,s){
-  const n=s?numbers(s):{};dl.replaceChildren(...[['球速','S'],['RPM','R'],['▲スパット','A'],['●一番外','O'],['ピン手前','E']].map(([t,k])=>{
+  const n=s?numbers(s):{};dl.replaceChildren(...NUMS.map(([t,k])=>{
     const d=el('div'),v=el('dd');v.innerHTML=!s||n[k]===NG?'－':n[k].replace('約','').replace('（目安）','目安');d.append(el('dt','',t),v);
-    if(k==='R'&&s&&!s.rpm){const o=OV.get(s.id);if(o&&o.src&&s.rpm==null&&!o.rd)v.innerHTML='<small>計測中</small>';else{v.append(el('small','','理由 ›'));d.className='tap';d.setAttribute('role','button');d.tabIndex=0;d.onclick=rpmHelp}}return d}));
+    if(k==='R'&&s&&!s.rpm&&s.id!=='sim'){const o=OV.get(s.id);if(o&&o.src&&s.rpm==null&&!o.rd)v.innerHTML='<small>計測中</small>';else{v.append(el('small','','理由 ›'));d.className='tap';d.setAttribute('role','button');d.tabIndex=0;d.onclick=rpmHelp}}return d}));
 }
 const CARDS=new Set();
 const IO=new IntersectionObserver(L=>{for(const e of L)for(const c of CARDS)if(c.el===e.target){c.vis=e.isIntersecting;c.vis?c.play():c.stop()}},{threshold:.45});
 const RO=new ResizeObserver(L=>{for(const e of L)for(const c of CARDS)if(c.lc===e.target&&!c.P)c.draw()});
 function dropCards(box){for(const c of[...CARDS])if(!box||box.contains(c.el)){c.stop();IO.unobserve(c.el);RO.unobserve(c.lc);CARDS.delete(c)}if(box)box.replaceChildren()}
 const playCards=on=>{for(const c of CARDS)on&&c.vis?c.play():c.stop()};
-function lanePic(T,cv,q){if(q.p.length)return drawLane(T,cv,q.p,false,q.hand,prevId(q.id),q);drawLane(T,cv,[],false,q.hand,null,null,oilOf(q.oil))}
+function lanePic(T,cv,q){if(q.p.length)return drawLane(T,cv,q.p,false,q.hand,bestFor(q),q);drawLane(T,cv,[],false,q.hand,null,null,oilOf(q.oil))}
 function card(s,box){
   const e=el('div','tcard'),duo=el('div','duo'),lb=el('div','lbox'),lc=el('canvas'),vb=el('div','vbox'),vc=el('canvas'),nd=el('dl','nums'),j=el('div'),row=el('div','row acts');
   const C={id:s.id,el:e,lc,P:null,vis:false,draw(){const q=byId(s.id);if(q)lanePic(99,lc,q)},
@@ -827,7 +837,7 @@ function card(s,box){
   lb.append(lc);duo.append(lb);lc.setAttribute('role','img');lc.setAttribute('aria-label','上から見たライン');
   if(hasVid(s)){vb.append(vc);vc.setAttribute('role','img');vc.setAttribute('aria-label','線つき動画。押すと大きく見られます');vc.onclick=()=>openPv(byId(s.id));duo.append(vb)}else duo.classList.add('one');
   const a=el('button','sub','画像で保存'),b=el('button','sub','送る'),c=el('button','sub','くらべる');
-  a.onclick=async()=>{const q=byId(s.id),z=await picture(q);if(z)saveFile(z,`strikon_${stamp(q)}.png`)};b.onclick=()=>sendPic(byId(s.id));b.hidden=!canSend;c.onclick=()=>go('cmp',{a:s.id});row.append(a,b,c);
+  a.onclick=async()=>{const q=byId(s.id),z=await picture(q);if(z)saveFile(z,`strikon_${stamp(q)}.png`)};b.onclick=()=>sendPic(byId(s.id));b.hidden=!canSend;c.onclick=()=>go('cmp',{a:s.id});c.hidden=!!s.v;row.append(a,b,c);
   const o=oilOf(s.oil);e.append(el('p','when',`${when(s.t)}${s.v?'・過去の動画':''}${s.bn?`・${s.bn}`:''}${o?`・${o.name}`:''}`),duo,nd,j,row);if(!s.p.length)lb.append(el('p','nolane','上空図は保存していません'));
   box.append(e);CARDS.add(C);C.fill();IO.observe(e);RO.observe(lc);return C;
 }
@@ -836,7 +846,7 @@ function refill(id){for(const c of CARDS)if(c.id===id)c.fill();if(shotNow&&shotN
 function fillCur(){
   const q=shotNow;fillNums($('n0'),q);if(q)paintJudge($('resJ'),q);else{const b=$('resJ');b.onclick=null;b.removeAttribute('role');b.className='judge';b.replaceChildren(el('b','',state==='rec'?'投球を待っています':'投げると、ここに評価が出ます'))}paintP();
 }
-function paintRes(){fillCur();requestAnimationFrame(()=>{if(RV)return;if(shotNow)lanePic(99,$('liveLane'),shotNow);else drawLane(99,$('liveLane'),[],false,S.hand,null,null,oilOf(S.oil))});paintPrev()}
+function paintRes(){fillCur();requestAnimationFrame(()=>{if(RV)return;if(shotNow)lanePic(99,$('liveLane'),shotNow);else drawLane(99,$('liveLane'),[],false,S.hand,bestNow(),null,oilOf(S.oil))});paintPrev()}
 let prevKey='';
 function paintPrev(){
   const L=DB.shots.filter(s=>!s.v&&(!shotNow||s.id!==shotNow.id)).slice(0,shotNow?2:3),k=L.map(s=>s.id+hasVid(s)).join();if(k===prevKey&&$('prev').children.length)return;prevKey=k;
@@ -845,7 +855,7 @@ function paintPrev(){
 /* 分析した投球、または記録から選んだ投球 */
 function paintTop(){
   const B=$('topList');dropCards(B);const L=(ST.ids||[]).map(byId).filter(Boolean).slice(0,3);if(!L.length){B.append(el('p','note','この投球は消されています。'));return}
-  for(const s of L)card(s,B);B.append(el('p','note',`線の合わせ方で少し変わる、目安の数字です。枚数は${L[0].hand==='left'?'左':'右'}端から数えています。判定は、1枚ほどのずれで隣と入れ替わることがあります。点線は、1つ前の投球です。`));
+  for(const s of L)card(s,B);B.append(el('p','note',`線の合わせ方で少し変わる、目安の数字です。枚数は${L[0].hand==='left'?'左':'右'}端から数えています。判定は、1枚ほどのずれで隣と入れ替わることがあります。点線は、そのゲームで一番よかった球です。`));
   if(L[0].v&&ST.f){const a=el('button','big','別の動画を分析');a.onclick=()=>$('file').click();B.append(a)}
 }
 /* 上空図を残さない設定の時：新しい3投より前は、線を消して数字だけ残す */
@@ -875,7 +885,7 @@ function rpmHelp(){
 /* ---------- 2投をくらべる ---------- */
 let cmpA=0;
 function paintCmp(){
-  const L=$('cmpList'),A=DB.shots.filter(s=>s.p.length);cancelAnimationFrame(cmpA);if(A.length<2){L.replaceChildren(el('p','note','上空図のある投球が2つになると、くらべられます。'));return}
+  const L=$('cmpList'),A=DB.shots.filter(s=>s.p.length&&!s.v);cancelAnimationFrame(cmpA);if(A.length<2){L.replaceChildren(el('p','note','カメラで測った投球が2つになると、くらべられます。過去の動画は入りません。'));return}
   const a=byId(ST.a)||A[0];let b=byId(ST.b);if(!b||b===a)b=A.find((s,i)=>s!==a&&A.indexOf(a)<i)||A.find(s=>s!==a);
   const pick=(v,k,c)=>{const l=el('label',`ck ${c}`,k==='a'?'A':'B'),s=el('select');for(const q of A.slice(0,200)){const o=el('option','',`${when(q.t)}　${q.impact?Math.round(q.speed)+'km/h':'－'}　${boardNo(q.arrowB,q.hand)}→${boardNo(outer(q),q.hand)}→${q.impact?boardNo(q.entryB,q.hand):'－'}${q.v?'（動画）':''}`);o.value=q.id;s.append(o)}s.value=v.id;s.onchange=()=>{ST={...ST,a:a.id,b:b.id,[k]:s.value};history.replaceState({...ST,d:DEP},'');paintCmp()};l.append(s);return l};
   const cv=el('canvas','cmpc'),T=el('table','rows'),hd=el('tr'),go2=el('button','sub','もう一度流す'),W=s=>s.rpm?`${s.rpm}`:'－',B=(v,s)=>`${boardNo(v,s.hand)}枚目`,ag=s=>{const x=angle(s);return x==null?'－':`${Math.round(x)}度`};
@@ -926,7 +936,7 @@ function oilEdit(bmp){
 
 /* ---------- 目標ライン ----------
    n＝投げる手の側から数えた枚数。スパット（15フィート）と一番外の2か所で合っているかを見る */
-const tgt=()=>{const g=S.tgt;return g&&num(g.a,1,39)&&num(g.b,1,39)?g:null},tgtOn=()=>{const g=tgt();return g&&g.on!==0&&(g.h||S.hand)===S.hand?g:null},TW=[['3','やさしい'],['2','ふつう'],['1','むずかしい']],tw=()=>+(S.tw||2);
+const tgt=()=>{const g=S.tgt;return g&&num(g.a,1,39)&&num(g.b,1,39)?g:null},tgtOn=()=>{const g=tgt();return g&&(g.h||S.hand)===S.hand?g:null},TW=[['3','やさしい'],['2','ふつう'],['1','むずかしい']],tw=()=>+(S.tw||2);
 const n2b=(n,h)=>h==='left'?39.5-n:n-.5;
 function tgtPath(g,h=g.h||S.hand){ // [フィート, 枚数の位置]
   if(Array.isArray(g.p)&&g.p.length>5)return g.p;
@@ -988,7 +998,7 @@ function paintMission(){
 let tgM='';
 function paintTgt(){
   const L=$('tgtList'),y=L.scrollTop,h=S.hand,g=tgt(),d=g||{a:h==='left'?12:12,b:7},A=[el('h2','','目標ライン')],md=tgM||(g&&g.p?'shot':'num'),set=o=>{S.tgt={on:1,h,a:d.a,b:d.b,...o};save();paintTgt()};
-  if(g)A.push(segOf([['1','表示する'],['0','表示しない']],g.on===0?'0':'1',v=>{S.tgt.on=+v;save();paintTgt()},'目標ラインの表示'));
+  A.push(el('p','note','目標ラインは、ミッションの間だけカメラに出ます。ふだんは、そのゲームで一番よかった球の線が出ます。'));
   if(g&&g.h&&g.h!==h)A.push(el('p','note',`この目標は${g.h==='left'?'左':'右'}投げ用です。いまの投げる手では使いません。決め直してください。`));
   const c=el('canvas','tgc');c.tg=g?{...g,h:g.h||h}:{...d,h};c.setAttribute('role','img');c.setAttribute('aria-label','目標ラインの図');A.push(c,el('p','papt',`スパット ${d.a}枚目 → 一番外 ${d.b}枚目`));
   A.push(segOf([['num','枚数で決める'],['shot','お手本から選ぶ']],md,v=>{tgM=v;paintTgt()},'決め方'));
@@ -1003,16 +1013,17 @@ const wLen=f=>`${(f*.3048).toFixed(1)}m`;
 function feat(s){ // くらべるための数字
   if(s.gt)return{a:s.arrowOk===false?null:boardNo(s.arrowB,s.hand),gt:1};
   const h=s.hand,n=b=>h==='left'?39-b:b,P=s.p.filter(q=>q[1]>=11);let o=null,bf=null;if(P.length>5){let m=1e9;for(const q of P)if(n(q[2])<m){m=n(q[2]);bf=q[1]}o=m;const near=P.filter(q=>n(q[2])<m+.35);bf=near.reduce((a,q)=>a+q[1],0)/near.length}else o=n(outer(s));
-  const k=known(s);return{a:s.arrowOk===false?null:n(s.arrowB),o,bf,sp:s.impact?s.speed:null,rp:s.rpm||null,e:k?n(s.entryB):null,hk:k&&o!=null?n(s.entryB)-o:null,an:angle(s)}}
+  const k=known(s);return{a:s.arrowOk===false?null:n(s.arrowB),o,bf,sp:s.impact?s.speed:null,rp:s.rpm||null,e:k?n(s.entryB):null,ld:num(s.ld,0,30)?s.ld:null,hk:k&&o!=null?n(s.entryB)-o:null,an:angle(s)}}
 const mid=L=>{const v=L.filter(x=>x!=null).sort((a,b)=>a-b),n=v.length;return n?n%2?v[n>>1]:(v[n/2-1]+v[n/2])/2:null};
 /* くらべる相手：同じ手の、それまでの良い球（ポケット）10投の真ん中の値。スパットと一番外は、目標があればそちら */
 function refOf(s){
-  const i=DB.shots.findIndex(x=>x.id===s.id),L=DB.shots.slice(i<0?0:i+1).filter(x=>x.hand===s.hand&&!x.gt&&PK(x)&&!!x.v===!!s.v).slice(0,10).map(feat),r={n:L.length};for(const k of['a','o','bf','sp','rp','hk','an'])r[k]=L.length>=3?mid(L.map(f=>f[k])):null;
-  const t=s.tk||(!s.v&&day(s.t)===today()&&tgtOn()?[tgtOn().a,tgtOn().b]:null);if(t){r.a=t[0]-.5;r.o=t[1]-.5;r.t=1}return r}
+  const i=DB.shots.findIndex(x=>x.id===s.id),L=DB.shots.slice(i<0?0:i+1).filter(x=>x.hand===s.hand&&!x.gt&&PK(x)&&!!x.v===!!s.v).slice(0,10).map(feat),r={n:L.length};for(const k of['a','o','bf','sp','rp','hk','an','ld'])r[k]=L.length>=3?mid(L.map(f=>f[k])):null;
+  const t=s.tk||s.bk;if(t){r.a=t[0]-.5;r.o=t[1]-.5;r.t=s.tk?'目標':'このゲームの一番の球'}return r}
 const R1=v=>Math.round(v*10)/10;
 /* 戻り値 {key, one:一言, more:[理由…], next:次にどうするか, good} */
 function why(s){
-  const f=feat(s),r=refOf(s),L=s.hand==='left',out=L?'左':'右',inn=L?'右':'左',C=[],D=k=>f[k]==null||r[k]==null?null:f[k]-r[k],dA=D('a'),dO=D('o'),dS=D('sp'),dR=D('rp'),dB=D('bf'),dH=D('hk'),base=r.t?'目標':'いつもの良い球',add=(key,w,one,more,next)=>C.push({key,w,one,more,next});
+  const f=feat(s),r=refOf(s),L=s.hand==='left',out=L?'左':'右',inn=L?'右':'左',C=[],D=k=>f[k]==null||r[k]==null?null:f[k]-r[k],dA=D('a'),dO=D('o'),dS=D('sp'),dR=D('rp'),dB=D('bf'),dH=D('hk'),base=r.t||'いつもの良い球',add=(key,w,one,more,next)=>C.push({key,w,one,more,next});
+  const dry=()=>{if(s.v||day(s.t)!==today())return false;const T=laneTrend(laneShots());return T.z!=null&&T.z<=-.8};
   const nn=f.e==null?null:Math.floor(f.e)+1,light=nn!=null&&nn<16,heavy=nn!=null&&nn>18,aim=n=>Math.min(4,Math.max(1,Math.round(n)));
   if(s.gt){const outer1=(s.gt===2)===L;if(dA!=null&&(outer1?dA<=-1:dA>=1))add(outer1?'out':'in',3,outer1?`外ミスです。スパットで${aim(-dA)}枚外でした`:`内ミスです。スパットで${aim(dA)}枚内でした`,`${base}とくらべて、スパットで${R1(Math.abs(dA))}枚ずれていました。`,'手をまっすぐ、ねらったスパットへ伸ばして投げてみましょう。');
     else add('gut',1,outer1?'外へ出る向きが強すぎました':'反対側のガターへ流れました','スパットを通った後の向きが、外へ開きすぎた可能性があります。',`ねらいを${outer1?inn:out}へ2〜3枚。`)}
@@ -1024,7 +1035,8 @@ function why(s){
     if(dR!=null&&dR<=-30)add('rev',.8-dR/60,`回転が少なめでした（${Math.round(dR)}rpm）`,`いつもより回転が${Math.round(-dR)}rpm少なく、曲がりが弱くなったと考えられます。`,'手首を最後まで保って、指でひっかけるように抜きましょう。');
     if(dB!=null&&dB>=2)add('carry',.9+dB*.25,'曲がりが遅めです。オイルが伸びているかもしれません',`曲がり始めが、いつもより約${wLen(dB)}奥でした。球速やねらいの違いを引いても遅い時は、オイルが奥へ伸びた可能性があります。`,`立つ位置とねらいを${out}へ1〜2枚。または、球速を少し落としてみましょう。`);
     else if(dH!=null&&dH<=-1.5)add('carry',.8-dH*.3,'戻りが弱めです。オイルが伸びているかもしれません',`一番外からピンまでの戻りが、いつもより${R1(-dH)}枚少なめでした。`,`立つ位置とねらいを${out}へ1〜2枚。または、球速を少し落としてみましょう。`)}
-  else if(heavy){
+  if(light&&!s.gt&&f.ld!=null&&f.ld*.3048>1.8&&(D('ld')==null?false:D('ld')>=2.5)&&!dry())add('loft',.9,`着地が遠めでした（${(f.ld*.3048).toFixed(1)}m）`,`いつもより約${wLen(D('ld'))}先に落ちました。その分すべる距離が長く、曲がりが遅れたと考えられます。`,'');
+  if(s.gt||nn==null||light){}else if(heavy){
     if(dA!=null&&dA>=1.5)add('in',1.2+dA*.5,`内ミスです。スパットで${aim(dA)}枚内でした`,`スパットを、${base}より${R1(dA)}枚内で通りました。その分、ピンの正面から裏へ入りました。`,'立つ位置は変えずに、もう一度スパットをよく見て投げましょう。');
     if(dA!=null&&dA<=-1.5)add('out',.9-dA*.35,`外ミスから、強く戻りました（${aim(-dA)}枚外）`,`スパットを、${base}より${R1(-dA)}枚外で通りました。外側はオイルが少ないので、強く戻りすぎたと考えられます。`,'もう一度スパットをよく見て投げましょう。続くなら、内へ1〜2枚動きます。');
     if(dS!=null&&dS<=-.8)add('slow',.8-dS*.6,`球が遅めでした（${R1(dS)}km/h）`,`いつもの良い球より${R1(-dS)}km/h遅く、その分よけいに曲がったと考えられます。`,'助走のリズムを、いつもの速さに戻しましょう。');
@@ -1036,12 +1048,14 @@ function why(s){
     else add('good',1,s.pd!=null?'いい所に入りました。残ったのは紙一重です':'いい所に入りました','ポケットに入っています。大きく変える必要はありません。','次も同じ立つ位置、同じねらいで。')}
   C.sort((x,y)=>y.w-x.w);const j=judge(s);
   if(!C.length)C.push({key:'dir',one:(j&&j.k==='out'?'ねらいから大きく外れました':`${light?'薄め':'厚め'}に入りました`)+(r.n<3&&!r.t?'':'。大きなずれは見つかりません'),more:r.n<3&&!r.t?'くらべる球がまだ足りません。ポケットに入る球が3投たまるか、目標ラインを決めると、理由を出せます。':'スパット、球速、回転、曲がり始めは、いつもの良い球とほぼ同じでした。投げ出す向きが少し違った可能性があります。',next:j?j.tip:''});
-  return{key:C[0].key,one:C[0].one,more:C.slice(0,3).map(c=>c.more),next:C[0].next,good:C[0].key==='good',f,r}}
+  const mv=nn==null?2:aim(Math.abs(nn-17.5)/2),adv=[...new Set([...advise(C[0].key,s.gt?(s.gt===2)===L:light,L,mv).slice(0,C[1]&&C[0].key!=='good'?2:3),...(C[1]?advise(C[1].key,light,L,mv).slice(0,1):[])])].slice(0,3),more=C.slice(0,3).map(c=>c.more);
+  if(f.ld!=null&&f.ld*.3048>1.8&&dry())more.push('オイルが削れ気味なので、少し先へ落とすロフトは、手前の削れた所を飛ばせて有効です。');
+  return{key:C[0].key,one:C[0].one,more,adv,next:adv[0]?adv[0]+'。':'',good:C[0].key==='good',f,r}}
 /* くわしい理由の画面 */
 function whySheet(s){
   if(OVL.length||$('sheet'))return;const w=why(s),j=judge(s),o=el('div'),d=el('div');o.id='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-label','投球の分析');
-  d.append(el('h2','',j?j.t:'判定なし'),el('p','wone',w.one));for(const m of w.more)d.append(el('p','wm',m));if(w.next)d.append(el('p','lab','次にどうする？'),el('p','wn',w.next));
-  const T=el('table','rows'),row=(t,a,b,u,dg=0)=>{if(a==null)return;const r=el('tr');r.append(el('th','',t),el('td','',`${dg?a.toFixed(dg):Math.floor(a)+1}${u}`),el('td','',b==null?'－':`${dg?b.toFixed(dg):Math.floor(b)+1}${u}`));T.append(r)},hd=el('tr');hd.append(el('th'),el('td','','今回'),el('td','',w.r&&w.r.t?'目標・いつも':'いつもの良い球'));T.append(hd);
+  d.append(el('h2','',j?j.t:'判定なし'),el('p','wone',w.one));for(const m of w.more)d.append(el('p','wm',m));if(w.adv&&w.adv.length){const o=el('ol','ja');for(const a of w.adv)o.append(el('li','',a));d.append(el('p','lab','アドバイス（上から順に試してください）'),o)}
+  const T=el('table','rows'),row=(t,a,b,u,dg=0)=>{if(a==null)return;const r=el('tr');r.append(el('th','',t),el('td','',`${dg?a.toFixed(dg):Math.floor(a)+1}${u}`),el('td','',b==null?'－':`${dg?b.toFixed(dg):Math.floor(b)+1}${u}`));T.append(r)},hd=el('tr');hd.append(el('th'),el('td','','今回'),el('td','',w.r&&w.r.t==='目標'?'目標・いつも':'いつもの良い球'));T.append(hd);
   if(w.f&&!w.f.gt){const f=w.f,r=w.r;row('スパット',f.a,r.a,'枚目');row('一番外',f.o,r.o,'枚目');row('曲がり始め',f.bf==null?null:f.bf*.3048,r.bf==null?null:r.bf*.3048,'m',1);row('球速',f.sp,r.sp,'km/h',1);if(f.rp)row('回転',f.rp-1,r.rp==null?null:r.rp-1,'rpm');row('入射角',f.an,r.an,'度',1)}
   if(num(s.ld,0,30)){const r=el('tr');r.append(el('th','','着地した所'),el('td','',s.ld<.6?'ファウルライン':wLen(s.ld)),el('td','',''));T.append(r)}
   if(T.children.length>1)d.append(T);d.append(el('p','note','オイルは映像に映らないので、ボールの動きからの推定です。'));
@@ -1100,6 +1114,72 @@ function say(t,w=0){if(!sayOn()||!t)return;setTimeout(()=>{try{speechSynthesis.c
 function sayShot(s){
   const w=why(s),j=judge(s),A=[];if(s.gt)A.push('ガター');else if(s.pd===10&&!s.pq){const h=findBall(s.id);A.push(h&&!fresh(h.g.f[h.i],h.n)?'スペア':'ストライク')}else if(s.pd!=null&&!s.pq)A.push(`${s.pd}本`);
   if(!w.good&&w.key!=='?')A.push(w.one.replace(/（.*?）/g,'').replace(/。$/,''));else if(j&&s.pd!==10)A.push(j.t.replace(/（.*?）/g,''));if(s.impact)A.push(`${Math.round(s.speed)}キロ`);say(A.join('。'),s.pd===10?1500:500)}
+
+/* ---------- このゲームで一番よかった球 ----------
+   ストライクのうち、アジャスト（17〜18枚目）に一番近い球。まだ無い時は、ポケットに入った球 */
+function bestIn(ids,h,ex){
+  const n=s=>h==='left'?39-s.entryB:s.entryB,L=DB.shots.filter(s=>ids.has(s.id)&&s.id!==ex&&!s.v&&!s.gt&&s.hand===h&&s.p.length>5&&s.arrowOk!==false&&PK(s)),X=L.filter(s=>s.pd===10&&!s.pq);return(X.length?X:L).sort((a,b)=>Math.abs(n(a)-17)-Math.abs(n(b)-17)||b.t-a.t)[0]||null}
+const firstIds=g=>new Set(g.f.flatMap(F=>F.filter((b,n)=>b.id&&fresh(F,n)).map(b=>b.id)));
+function bestNow(ex){if(S.count==='off')return bestIn(new Set(DB.shots.filter(s=>!s.v&&day(s.t)===today()).map(s=>s.id)),S.hand,ex);const g=DB.games[0];return!g||over(g)||Date.now()-g.u>6*36e5?null:bestIn(firstIds(g),S.hand,ex)}
+function bestFor(q){if(!q||q.v)return null;const g=DB.games.find(g=>g.f.some(F=>F.some(b=>b.id===q.id)));return g?bestIn(firstIds(g),q.hand,q.id):S.count==='off'?bestIn(new Set(DB.shots.filter(s=>!s.v&&day(s.t)===day(q.t)).map(s=>s.id)),q.hand,q.id):null}
+/* 目標ラインは、目標を使うミッションの間だけ出す */
+const msT=()=>{const m=msDef(),R=S.ms,g=tgt();return m&&m.g&&!R.done&&R.g?{...R.g,h:S.hand,p:g&&g.a===R.g.a&&g.b===R.g.b?g.p:null}:null};
+function bkText(s){if(!s.bk||s.gt)return'';const a=s.arrowOk===false?null:boardNo(s.arrowB,s.hand)-s.bk[0],b=boardNo(outer(s),s.hand)-s.bk[1];return`${a!=null&&Math.abs(a)<=1&&Math.abs(b)<=1?'一番の球と同じコース':'一番の球とくらべて'}：スパット ${a==null?'－':sg(a)}・一番外 ${sg(b)}`}
+const loftWord=m=>m<.6?'低め':m<1.8?'ふつう':'ロフト気味';
+
+/* ---------- アドバイス（試す順） ---------- */
+function advise(key,light,L,mv){
+  const out=L?'左':'右',inn=L?'右':'左';return({
+    in:['ねらったスパットを、離すまでよく見る',`手を${out}へまっすぐ振り出す`,`続くなら、立つ位置を${out}へ1〜2枚`],
+    out:['ねらったスパットを、離すまでよく見る',`体が${out}へ開かないように、手をまっすぐ出す`,`続くなら、立つ位置を${inn}へ1〜2枚`],
+    fast:['助走の1歩目を、ゆっくり始める','ボールを構える高さを、少し下げる',`速いまま投げるなら、立つ位置を${out}へ1〜2枚`],
+    slow:['助走を、いつものリズムに戻す','ボールを構える高さを、少し上げる',`遅いまま投げるなら、立つ位置とねらいを${inn}へ2枚ずつ`],
+    rev:['手首を曲げずに保って離す','親指を先に抜いて、指で持ち上げる','回転が戻らない時は、球速を少し落とす'],
+    rev2:[`立つ位置とねらいを${inn}へ2枚ずつ`,'球速を少し上げる','手首の力を少し抜く'],
+    carry:[`立つ位置を${out}へ${mv}枚（ねらいは同じ）`,'球速を少し落とす','曲がりの強いボールに替える'],
+    burn:[`立つ位置とねらいを${inn}へ2枚ずつ`,'球速を少し上げる','ロフトで少し先へ落とし、手前の削れた所を飛ばす'],
+    loft:['低い姿勢で、レーンに置くように離す','ひざをしっかり曲げる',`このまま投げるなら、立つ位置を${out}へ1〜2枚`],
+    flat:[`立つ位置を${inn}へ2枚、ねらいを${inn}へ1枚`,'球速を少し落とす','回転をしっかりかける'],
+    gut:[`ねらいを${light?inn:out}へ2〜3枚`,'手をまっすぐ、スパットへ伸ばす','球速を落として、まずレーンに残す'],
+    good:['次も同じ立つ位置、同じねらいで'],dir:[`立つ位置を${light?out:inn}へ${mv}枚（ねらいは同じ）`,light?'球速を少し落とす':'球速を少し上げる','スパットを通る向きを、いつもとそろえる']})[key]||[]}
+
+/* ---------- 投球シミュレーター ---------- */
+const SIMD={speed:25,rpm:350,lay:19,spat:13,rot:45,k:1,oil:'house',lv:'mid',view:'aud'};let SM=null,simA=0,simMore=false;
+const sim=()=>({...SIMD,...(S.sim||{})}),simSet=o=>{S.sim={...sim(),...o};save()};
+function simBall(m){const b=BALLS[m.lv]||BALLS.mid;return m.lv==='own'&&m.own?{rg:Math.min(2.85,Math.max(2.4,m.own.rg||2.53)),drg:Math.min(.08,Math.max(0,m.own.drg||0)),mb:Math.min(.05,Math.max(0,m.own.mb||0)),cov:Math.min(1,Math.max(0,m.own.cov??.5))}:b}
+function simOil(m){if(m.oil==='now'){const q=laneMap();return Float32Array.from(q.W,(v,i)=>Math.min(1,Math.max(0,parseInt(q.g[i],16)/15+v)))}const o=oilOf(m.oil);return o?oilHex(o.g):oilType(m.oil)}
+function simRun(){const m=sim(),L=S.hand==='left',b=n=>L?39.5-n:n-.5,p={speed:m.speed,rpm:m.rpm,lay:b(m.lay),spat:b(m.spat),rot:m.rot,k:m.k,hand:S.hand,ball:simBall(m),oil:simOil(m)},r=throwBall(p),q=pins(r),pd=r.gut?0:q.n,e=Math.min(39,Math.max(0,r.entry));
+  return SM={m,p,r,q,s:{id:'sim',t:Date.now(),v:1,hand:S.hand,speed:r.avg||m.speed,rpm:m.rpm,arrowB:b(m.spat),arrowOk:!r.gut||r.fell>16,entryB:r.gut?r.gut===1?0:39:e,impact:!r.gut,ruler:true,p:r.p,gt:r.gut||0,gf:r.fell??null,ld:0,pd,pq:false,tk:null,bk:null,oil:'',bn:''}}}
+function simTheme(){const h=TL,x=TC.light||/^#[d-f]/.test(TL.t);return{lane:x?TL.m:'#a9713a',side:x?TL.b:'#6b4524',app:'#8a5a2e',oil:TL.oil.join(','),arrow:'#2a1a10',line:TL.l1+'cc',ball:[TC.blue,TC.b2],mask:/^#[d-f]/i.test(TC.panel)?'#1f2a44':TC.panel,edge:TL.edge}}
+function simFrame(t){ // t＝投げてからの秒
+  const o=SM,cv=$('simCv');if(!o||!cv)return;const r=o.r,k=t<=r.t?r.p.findIndex(z=>z[0]>=t):-1;let B,P=PIN.map(p=>[p[0],p[1],0,0,0]),path=r.p;
+  if(k>=0){const a=r.p[Math.max(0,k-1)],b=r.p[k],u=(t-a[0])/((b[0]-a[0])||1),x=a[2]+(b[2]-a[2])*u,y=a[1]+(b[1]-a[1])*u;B=[x*BD,y*FT,r.gut&&(x<-.4||x>39.4)?-.05:0];path=[...r.p.slice(0,k),[t,y,x]]}
+  else if(r.gut){const y=59.4*FT+(t-r.t)*r.vy;B=[(r.gut===1?-1.6:40.6)*BD-0,y,y>DECK+1?-.05-(y-DECK-1):-.05]}
+  else{const F=o.q.F,i=Math.min(F.length-1,Math.floor((t-r.t)*60));if(F[i]){B=F[i].b;P=F[i].p}}
+  const rot=o.p.rot*Math.PI/180,sd=S.hand==='left'?1:-1;scene3(cv,{view:o.m.view,oil:o.p.oil,lay:o.p.lay*BD,theme:simTheme(),path,ball:B||[0,99,-9],phase:o.p.rpm/60*6.283*t,axis:[-Math.cos(rot),sd*Math.sin(rot),0],pins:P,prog:Math.min(1,(B?B[1]:DECK)/DECK)});
+  const lc=$('simLane');if(lc)drawLane(t,lc,r.p,false,S.hand,null,o.s,{id:'sim'+o.m.oil+o.key,g:o.hex})}
+function simPlay(){
+  cancelAnimationFrame(simA);const o=simRun();o.key=Date.now();o.hex=Array.from(o.p.oil,v=>Math.round(Math.min(1,v)*15).toString(16)).join('');oilCv.clear();se('start');$('simRes').replaceChildren(el('p','note','転がっています…'));let s=0,h=false;const end=o.r.t+(o.r.gut?.9:2.3);
+  const f=n=>{if(!$('simCv')||ST.v!=='sim'||SM!==o)return;s=s||n;const t=(n-s)/1000;simFrame(Math.min(end,t));if(!h&&t>=o.r.t){h=true;se(o.r.gut?'gut':o.s.pd===10?'strike':'result');simResult()}if(t<end)simA=requestAnimationFrame(f)};simA=requestAnimationFrame(f)}
+function simResult(){const o=SM,b=$('simRes');if(!o||!b)return;const s=o.s,j=judge(s),nd=el('dl','nums'),left=[1,2,3,4,5,6,7,8,9,10].filter(n=>!o.q.down.includes(n)),t=el('b','jt',`${j?j.t:''}　${s.gt?'0本':s.pd===10?'ストライク！':`${s.pd}本`}`);t.style.background=JC[j?j.k:'out'];fillNums(nd,s);
+  const x=el('div','judge');x.append(t);if(!s.gt&&left.length)x.append(el('p','jp',`残り：${left.join('・')}番ピン`));const bt=[];if(o.r.rollAt)bt.push(`約${wLen(o.r.rollAt)}の所で、すべりが終わって転がりに変わりました`);const f=feat(s);if(f.bf)bt.push(`曲がり始めは約${wLen(f.bf)}の所です`);if(bt.length)x.append(el('p','jp',bt.join('。')+'。'));b.replaceChildren(x,nd)}
+function simFrom(id){const s=byId(id);if(!s)return;const h=s.hand,n=b=>h==='left'?39.5-b:b+.5,P=s.p.filter(q=>q[1]<=20),a=P[0],b=P.at(-1),sl=(b[2]-a[2])/((b[1]-a[1])||1),lay=a[1]<3?a[2]:s.arrowB-sl*15;S.hand=h;const m=sim(),o={speed:s.impact?s.speed:m.speed,rpm:s.rpm||m.rpm,lay:Math.min(39,Math.max(1,Math.round(n(lay)*2)/2)),spat:Math.min(39,Math.max(1,Math.round(n(s.arrowB)*2)/2))};simSet(o);
+  const M=sim(),bb=q=>h==='left'?39.5-q:q-.5,F=fitShot({speed:M.speed*1.045,rpm:M.rpm,lay:bb(M.lay),spat:bb(M.spat),hand:h,ball:simBall(M),oil:simOil(M)},s.p);simSet({rot:Math.round(F.rot),k:+F.k.toFixed(2),speed:+M.speed.toFixed(1),from:id});toast(F.e<2?'この投球に近い動きになりました':'この投球とは、少しちがう動きになります');paintSim();simPlay()}
+function paintSim(){
+  const L=$('simList'),y=L.scrollTop,m=sim(),A=[el('h2','','投球シミュレーター')],bt=(c,t,f)=>{const b=el('button',c,t);b.onclick=f;return b};
+  const duo=el('div','duo simd'),lb=el('div','lbox'),lc=el('canvas'),vb=el('div','vbox'),cv=el('canvas');lc.id='simLane';cv.id='simCv';lb.append(lc);vb.append(cv);duo.append(lb,vb);A.push(segOf([['aud','観客席'],['beh','投げる人の後ろ'],['pin','ピンの横']],m.view,v=>{simSet({view:v});paintSim();if(SM){SM.m.view=v}simIdle()},'3Dの見る場所'),duo);
+  const res=el('div');res.id='simRes';A.push(bt('big','投げる',simPlay),res);
+  const sl=(k,t,a,b,st,f,note)=>{const l=el('label','sl'),h=el('span'),v=el('b','',f(m[k])),i=el('input');i.type='range';i.min=a;i.max=b;i.step=st;i.value=m[k];h.append(el('span','',t),v);i.oninput=()=>{v.textContent=f(+i.value);simSet({[k]:+i.value,from:''});if(k==='rot')simSet({k:1})};i.onchange=()=>simIdle();l.append(h,i);if(note)l.append(el('small','',note));A.push(l)};
+  A.push(el('h2','','投げ方'));const R=DB.shots.filter(s=>s.p.length>5&&!s.gt&&s.arrowOk!==false).slice(0,40);if(R.length){const l=el('label','lab','自分の記録から入れる'),s=el('select');s.append(el('option','','選んでください'));s.firstChild.value='';for(const q of R){const o=el('option','',`${when(q.t)}　${q.impact?Math.round(q.speed)+'km/h':'－'}${q.rpm?`・${q.rpm}rpm`:''}`);o.value=q.id;s.append(o)}s.value=R.some(q=>q.id===m.from)?m.from:'';s.onchange=()=>simFrom(s.value);l.append(s);A.push(l)}
+  A.push(segOf([['right','右投げ'],['left','左投げ']],S.hand,v=>{S.hand=v;save();paintSim();simIdle()},'投げる手'));
+  sl('speed','球速',14,38,.5,v=>`${v}km/h`);sl('rpm','RPM',60,600,10,v=>`${v}rpm`);sl('lay','立つ位置（ボールを置く枚数）',1,39,.5,v=>`${v}枚目`);sl('spat','ねらうスパット',1,39,.5,v=>`${v}枚目`);sl('rot','回転の向き',0,88,1,v=>v<15?`${v}度（ほぼまっすぐ）`:v<40?`${v}度（少し横）`:v<65?`${v}度（ななめ）`:`${v}度（強く横）`,'0度＝まっすぐ前、90度＝真横の回転');
+  A.push(el('h2','','オイル'));const o=el('select');for(const[v,t]of[...OILS.map(o=>[o[0],`${o[1]}（${o[2]}フィート）`]),['now','いまのオイル状況（推定）'],...(DB.oils||[]).map(o=>[o.id,o.name])]){const x=el('option','',t);x.value=v;o.append(x)}o.value=m.oil;if(o.selectedIndex<0)o.value='house';o.setAttribute('aria-label','オイル');o.onchange=()=>{simSet({oil:o.value});simIdle()};A.push(o);
+  A.push(el('h2','','ボール'),segOf([['weak','曲がり弱め'],['mid','ふつう'],['strong','曲がり強め']],m.lv==='own'?'':m.lv,v=>{simSet({lv:v});paintSim();simIdle()},'ボールの曲がりやすさ'),bt('sub',simMore?'詳細を閉じる':m.lv==='own'?'詳細（数字で設定中）':'詳細（RG・ΔRGなど）',()=>{simMore=!simMore;paintSim();simIdle()}));
+  if(simMore){const w=m.lv==='own'?m.own||{}:simBall(m),two=el('div','two'),own=o=>{simSet({lv:'own',own:{...simBall(sim()),...o}});simIdle()};const D=DB.balls.filter(b=>parseFloat(b.rg));if(D.length){const l=el('label','lab','マイボールの数字を使う'),s=el('select');s.append(el('option','','選んでください'));for(const b of D){const x=el('option','',b.name);x.value=b.id;s.append(x)}s.onchange=()=>{const b=D.find(b=>b.id===s.value);if(!b)return;const c=`${b.cover} ${b.finish}`;own({rg:parseFloat(b.rg),drg:parseFloat(b.drg)||0,mb:parseFloat(b.mb)||0,cov:/つや消|アブラ|サンド|sand|abralon|[^\d](500|1000|2000)(?!\d)/i.test(c)?.85:/ポリ|つや出|polish|プラ|plastic/i.test(c)?.2:.5});paintSim()};l.append(s);A.push(l)}
+    for(const[k,t,a,b,st]of[['rg','RG',2.4,2.85,.001],['drg','ΔRG',0,.08,.001],['mb','MB',0,.05,.001]]){const l=el('label','lab',t),i=el('input');i.type='number';i.inputMode='decimal';i.min=a;i.max=b;i.step=st;i.value=w[k];i.onchange=()=>{const v=parseFloat(i.value);if(!isFinite(v)){i.value=w[k];return}const z=Math.min(b,Math.max(a,v));i.value=z;own({[k]:z})};l.append(i);two.append(l)}const l=el('label','lab','表面の仕上げ'),s=el('select');for(const[v,t]of[[.1,'つや出し（奥で曲がる）'],[.35,'半つや'],[.6,'ふつう'],[.95,'つや消し（早く曲がる）']]){const x=el('option','',t);x.value=v;s.append(x)}s.value=[.1,.35,.6,.95].reduce((p,q)=>Math.abs(q-(w.cov??.5))<Math.abs(p-(w.cov??.5))?q:p);s.onchange=()=>own({cov:+s.value});l.append(s);two.append(l);A.push(two,el('p','note','RGが小さいほど早く回り始め、ΔRGが大きいほどよく曲がります。MBが大きいほど、曲がり方が急になります。'))}
+  A.push(el('p','note','過去の投球の動きに合わせて作った、計算上の目安です。同じ投げ方でも、本物のレーンとは曲がり方や倒れ方がちがいます。'));L.replaceChildren(...A);L.scrollTop=y;cancelAnimationFrame(simA);simA=requestAnimationFrame(simIdle)}
+/* 投げる前の絵 */
+function simIdle(){if(ST.v!=='sim'||!$('simCv'))return;cancelAnimationFrame(simA);const o=simRun();o.key=Date.now();o.hex=Array.from(o.p.oil,v=>Math.round(Math.min(1,v)*15).toString(16)).join('');oilCv.clear();if($('simRes'))$('simRes').replaceChildren();simFrame(0)}
 
 /* ---------- 音と振動 ----------
    音はすべて、ここで計算して作る（音のファイルは使わない） */
@@ -1243,7 +1323,7 @@ function paintSet(){
 
 /* ---------- 画面の移動と、戻るボタン ----------
    画面を開くたびに履歴を1つ足す。戻ると、1つ前の画面（重ねた画面があれば、それを閉じる） */
-let ST={v:'cam'},DEP=-1,byeT=0;const OVL=[],BOX={cam:'flow',top:'topList',score:'scoreList',log:'list',oil:'oilList',cmp:'cmpList',set:'setList',tape:'tapeList',ms:'msList',tgt:'tgtList',lane:'laneList'};
+let ST={v:'cam'},DEP=-1,byeT=0;const OVL=[],BOX={cam:'flow',top:'topList',score:'scoreList',log:'list',oil:'oilList',cmp:'cmpList',set:'setList',tape:'tapeList',ms:'msList',tgt:'tgtList',lane:'laneList',sim:'simList'};
 history.replaceState({v:'cam',d:-1},'');
 addEventListener('pointerdown',()=>{if(DEP<0){DEP=0;history.pushState({...ST,d:0},'')}},true);
 function ovl(close){DEP++;history.pushState({...ST,d:DEP,ov:1},'');OVL.push(close)}
@@ -1265,7 +1345,7 @@ function render(y){
   const v=ST.v;for(const k in BOX)$(k).hidden=k!==v;if(v!=='cam'){stopCam();dropCards($('prev'));prevKey=''}if(v!=='top')dropCards($('topList'));cancelAnimationFrame(cmpA);
   document.querySelectorAll('#menu [data-g]').forEach(b=>b.setAttribute('aria-current',b.dataset.g===(v==='log'?ST.lv||'shots':v)));
   if(v==='top')paintTop();if(v==='log'){logV=ST.lv||'shots';dayK=ST.k||'';per=ST.per||'all';statTo=ST.to||'';paintLog()}if(v==='score'){gv=ST.g||(DB.games[0]?DB.games[0].id:'');gs=null;paintScore()}
-  if(v==='oil'&&!ST.n)paintOil();if(v==='oil'&&ST.n&&!$('oilList').querySelector('form'))paintOil();if(v==='cmp')paintCmp();if(v==='set')paintSet();if(v==='tape')paintTape();if(v==='ms')paintMission();if(v==='tgt')paintTgt();if(v==='lane')paintLane();
+  if(v==='oil'&&!ST.n)paintOil();if(v==='oil'&&ST.n&&!$('oilList').querySelector('form'))paintOil();if(v==='cmp')paintCmp();if(v==='set')paintSet();if(v==='tape')paintTape();if(v==='ms')paintMission();if(v==='tgt')paintTgt();if(v==='lane')paintLane();cancelAnimationFrame(simA);if(v==='sim')paintSim();else SM=null;
   if(v==='cam'){if(state==='ready'||state==='done')setState(state);if(state!=='off'&&state!=='open'&&state!=='busy'&&!stream&&clip.hidden)camOn()}else syncRes();
   $(BOX[v]).scrollTop=y;
 }
@@ -1496,7 +1576,7 @@ const BADGES=[
   ['x1','ストライク','X','初ストライク',a=>[a.T.xs,1]],['x2','ストライク','X2','2連続 ストライク',a=>[a.T.run,2]],['x3','ストライク','X3','3連続 ストライク',a=>[a.T.run,3]],['x5','ストライク','X5','5連続 ストライク',a=>[a.T.run,5]],['x100','ストライク','100','ストライク100回',a=>[a.T.xs,100]],
   ['s1','スペア','/','初スペア',a=>[a.C.length,1]],['s10','スペア','10','スペア10回',a=>[a.C.length,10]],['s50','スペア','50','スペア50回',a=>[a.C.length,50]],['sp10','スペア','10番','10番ピンを1本でカバー',a=>[a.C.filter(c=>c.B===bit(10)).length,1]],['spl','スペア','離','スプリットをカバー',a=>[a.C.filter(c=>c.s).length,1]],
   ['g100','スコア','100','100点',a=>[a.hi,100]],['g150','スコア','150','150点',a=>[a.hi,150]],['g200','スコア','200','200点',a=>[a.hi,200]],['g250','スコア','250','250点',a=>[a.hi,250]],['gn','スコア','0ミス','ノーミスで1ゲーム',a=>[a.D.filter(d=>d.clean).length,1]],
-  ['p1','ポケット','初','初ポケット',a=>[a.pk,1]],['p3','ポケット','3連','3投連続ポケット',a=>[a.pr,3]],['pc','ポケット','真中','ど真ん中10回',a=>[a.pc,10]],['p50','ポケット','50','ポケット50回',a=>[a.pk,50]],['pd','ポケット','60%','1日20投以上で、ポケット率60%',a=>[a.pd,1]],
+  ['p1','ポケット','初','初ポケット',a=>[a.pk,1]],['p3','ポケット','3連','3投連続ポケット',a=>[a.pr,3]],['pc','ポケット','AJ','アジャスト10回',a=>[a.pc,10]],['p50','ポケット','50','ポケット50回',a=>[a.pk,50]],['pd','ポケット','60%','1日20投以上で、ポケット率60%',a=>[a.pd,1]],
   ['v20','球速','20','球速20km/h',a=>[a.sp,20]],['v25','球速','25','球速25km/h',a=>[a.sp,25]],['v30','球速','30','球速30km/h',a=>[a.sp,30]],['v35','球速','35','球速35km/h',a=>[a.sp,35]],['vs','球速','±1','1日10投以上で、球速のばらつき±1km/h以内',a=>[a.vs,1]],
   ['d1','続けた日','1日','はじめての記録',a=>[a.days,1]],['d5','続けた日','5日','記録した日が5日',a=>[a.days,5]],['d10','続けた日','10日','記録した日が10日',a=>[a.days,10]],['d30','続けた日','30日','記録した日が30日',a=>[a.days,30]],['d100','続けた日','100日','記録した日が100日',a=>[a.days,100]]];
 function badgeData(){
