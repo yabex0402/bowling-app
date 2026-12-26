@@ -3,7 +3,7 @@
    記録を小さなかたまり（投球は1時間ごと、ゲームは30日ごと、ボールは1個ずつ…）に分け、変わった所だけを送る。
    前に合わせた時の印（base）とくらべて、「こっちで変えた」「むこうで変えた」「消した」を見分ける */
 const FBC={apiKey:'AIzaSyCSNnf-cjdtzYX4HrZNRyPtRtlHo6bYFlU',authDomain:'strikon-fbc8d.firebaseapp.com',projectId:'strikon-fbc8d',storageBucket:'strikon-fbc8d.firebasestorage.app',messagingSenderId:'575434412213',appId:'1:575434412213:web:2a8627a84d2ba40b0deefc'};                                                          // Firebaseとつなぐ設定
-const FBV='https://www.gstatic.com/firebasejs/13.5.1/',SYK='bowl-sync-1',PKEYS=['name','ic','bn','tt','bz'],SKEYS=[...PKEYS,'mode','hand','ball','theme','home','snd','vib','say','aud','bgm','pip','ori','count','ask','oth','tgt','tw','ms','oil','pap','sim'];
+const FBV='https://www.gstatic.com/firebasejs/13.5.1/',SYK='bowl-sync-1',PKEYS=['name','ic','bn','tt','bz','gr'],SKEYS=[...PKEYS,'mode','hand','ball','theme','home','snd','vib','say','aud','bgm','pip','ori','count','ask','oth','tgt','tw','ms','oil','pap','sim'];
 const Cloud=(()=>{
   const C={on:!!FBC,ready:false,user:null,busy:false,last:0,err:'',prog:'',paint:null};let F=null,A=null,fs=null,au=null,db=null,again=false,timer=0,loading=null;
   const MAX=2500,show=()=>{if(C.paint)C.paint();homeAcc()},lsGet=()=>{try{return JSON.parse(localStorage.getItem(SYK))}catch(e){return null}},lsSet=v=>{try{localStorage.setItem(SYK,JSON.stringify(v))}catch(e){}};
