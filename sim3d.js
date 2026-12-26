@@ -43,6 +43,8 @@ function scene3(cv,o){
   poly3(c,C,[[-6,Y1+.3,-.2],[6,Y1+.3,-.2],[6,Y1+.3,3.2],[-6,Y1+.3,3.2]],'#0a0b18');
   for(const s of[-1,1]){const a=s*(LW2+GW*2+.26),b=a+s*LW2*2;poly3(c,C,q(Math.min(a,b),Math.max(a,b),0,DECK+.9,-.002),T.side);poly3(c,C,q(s*(LW2+GW),s*(LW2+GW+.26),0,DECK+.9,.02),'#23263a')}
   poly3(c,C,q(-6,6,-9,0),T.app);
+  // 奥の穴に落ちるボールは、レーンより先に描く（レーンの奥のふちに隠れる）
+  const pit=o.ball[1]>DECK+.9;if(pit&&o.ball[2]>-.6)ball3(c,C,[X(o.ball[0]),o.ball[1],o.ball[2]],o.phase,o.axis,T.ball);
   // 溝とレーン
   for(const s of[-1,1])poly3(c,C,q(Math.min(s*LW2,s*(LW2+GW)),Math.max(s*LW2,s*(LW2+GW)),0,DECK+.95,-.05),'#15172a');
   poly3(c,C,q(-LW2,LW2,0,DECK+.95),T.lane);for(let i=0;i<39;i+=2)poly3(c,C,q(LW2-(i+1)*.02703,LW2-i*.02703,0,DECK+.95),'rgba(0,0,0,.055)');
@@ -52,7 +54,7 @@ function scene3(cv,o){
   // ピンの左右の壁
   for(const s of[-1,1])if(!(o.view==='pin'&&s>0)&&!(Q&&s===-Q.side))poly3(c,C,[[s*(LW2+GW),DECK-.35,-.06],[s*(LW2+GW),Y1+.3,-.06],[s*(LW2+GW),Y1+.3,.75],[s*(LW2+GW),DECK-.35,.75]],'#1a1c2e');
   const P=o.pins.map(p=>[X(p[0]),p[1],p[2],p[3],-p[4]]),B=[X(o.ball[0]),o.ball[1],o.ball[2]];for(const p of P)if(p[2]<.05&&p[3]<.3)pin3(c,C,p,true);if(B[1]<DECK+.9)ball3(c,C,B,0,o.axis,T.ball,true);
-  const L=P.filter(p=>p[1]<Y1+.25).map(p=>({d:toC(C,[p[0],p[1],p[2]])[2],f:()=>pin3(c,C,p)}));if(B[2]>-.5)L.push({d:toC(C,B)[2],f:()=>ball3(c,C,B,o.phase,o.axis,T.ball)});L.sort((a,b)=>b.d-a.d).forEach(z=>z.f());
+  const L=P.filter(p=>p[1]<Y1+.25).map(p=>({d:toC(C,[p[0],p[1],p[2]])[2],f:()=>pin3(c,C,p)}));if(!pit&&B[2]>-.5)L.push({d:toC(C,B)[2],f:()=>ball3(c,C,B,o.phase,o.axis,T.ball)});L.sort((a,b)=>b.d-a.d).forEach(z=>z.f());
   if(o.view!=='pin'&&!Q){const m=[[-LW2-GW-.13,DECK-.45,.62],[LW2+GW+.13,DECK-.45,.62],[LW2+GW+.13,DECK-.45,1.15],[-LW2-GW-.13,DECK-.45,1.15]];poly3(c,C,[[-6,DECK-.44,.62],[6,DECK-.44,.62],[6,DECK-.44,1.15],[-6,DECK-.44,1.15]],'#14162b');poly3(c,C,m,T.mask,T.edge,1.5);const a=scr(C,toC(C,[0,DECK-.45,.8])),z=C.f/toC(C,[0,DECK-.45,.8])[2];c.fillStyle='#fff';c.textAlign='center';c.font=`italic 900 ${(.26*z).toFixed(1)}px system-ui,sans-serif`;c.fillText('STRIKON',a[0],a[1])}
   if(Q&&Q.flash>0){c.fillStyle=`rgba(255,255,255,${(Q.flash*.85).toFixed(3)})`;c.fillRect(0,0,w,h)}
   if(Q&&Q.k>.5&&!Q.gut){const b=h*.075*Math.min(1,(Q.k-.5)*3)*(Q.bar??1);c.fillStyle='#000';c.fillRect(0,0,w,b);c.fillRect(0,h-b,w,b)}

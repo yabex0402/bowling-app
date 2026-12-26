@@ -224,7 +224,7 @@ class Analyzer{
     const no=()=>{this.gp=null;return false};if(!q||q[1]<8||q[1]>42)return t>G.t+.6?no():false;
     const est=A[0].t+(60-q[0])/q[1];if(t<est+.45)return false;
     const e=median(A.map(p=>Math.abs(poly(q,p.t-A[0].t)-p.ft))),sc=A.reduce((a,p)=>a+p.s,0)/A.length,fill=A.length/Math.max(1,this.GH.filter(z=>z.t>=A[0].t&&z.t<=A.at(-1).t).length);this.gdbg={e,sc,fill,n:A.length,f0:A[0].ft,f1:A.at(-1).ft,v:q[1],ln:!!G.c.ln};
-    if((!G.c.ln&&A[0].ft<9)||e>4.2||sc<.42||fill<.55||this.impact(est,0)!=null||this.impact(est,39)!=null)return no();
+    if((this.rdy!=null&&A[0].t-this.rdy<(this.lag?.4:2.5)&&(!this.lag||!G.c.ln))||(!G.c.ln&&A[0].ft<9)||e>4.2||sc<.42||fill<.55||this.impact(est,0)!=null||this.impact(est,39)!=null)return no();
     // 落ちる前にレーンの上を転がった分が、ボールらしい速さで、溝の中の速さとつながっているか（人の動きや、隣のレーンを拾わない）
     if(q[1]<11)return no();if(G.c.ln){const Y=[];for(let c=G.c.ln;c;c=c.p)Y.unshift(c);const y=Y.filter(p=>p.t>Y.at(-1).t-.6),g=y.length>3?polyfit(y.map(p=>p.t-y[0].t),y.map(p=>p.ft),y.map(()=>1),1):null,rs=g&&median(y.map(p=>Math.abs(poly(g,p.t-y[0].t)-p.ft)));if(!g||g[1]<13||g[1]>42||rs>1.6||q[1]/g[1]<.5||q[1]/g[1]>1.7||y.at(-1).ft-y[0].ft<3)return no()}
     const Z=[];for(let c=G.c.ln;c;c=c.p)Z.unshift(c);while(Z.length&&Z[0].ft<10.5)Z.shift();const sd=G.c.g?40.6:-1.6,fell=Z.length?(Z.at(-1).ft+A[0].ft)/2:A[0].ft<16?null:A[0].ft,P=[];
@@ -348,14 +348,28 @@ class Analyzer{
       const sc=(X,Y)=>{let a=0,na=0,o=0,no=0;for(let j=-7;j<=7;j++)for(let k=-7;k<=7;k++){const e=(j*j+k*k)/25;if(e>2)continue;const v=D(X+k*r/5,Y+j*r/5);if(v<0)continue;if(e<=.88){a+=v;na++}else if(e>1.25&&j<1.5){o+=v;no++}}return na<45||no<14?-1:a/na-.75*o/no};
       // 前のコマの高さと速さから、次の場所を予想して、そのまわりだけをさがす
       let m=[-9];const ph=hh+vh,a=Math.max(-.5,ph-1.3),b=ph+(R.length<4?1.6:1.3);for(let q=a;q<=b;q+=.15)for(let dx=hx-.6;dx<=hx+.61;dx+=.15){const v=sc(x0+dx*r,y0-r-q*r)-.03*Math.abs(dx-hx)-.02*Math.abs(q-ph);if(v>m[0])m=[v,dx,q]}
-      if(m[0]<.4){if(++miss>2)break;hh+=vh;continue}miss=0;vh=clamp(.5*vh+.5*(m[2]-hh),-.9,.9);hx=m[1];hh=m[2];R.push([F.t,m[2]*.1085,m[0]])}
+      if(m[0]<.4){if(++miss>2)break;hh+=vh;continue}miss=0;vh=clamp(.5*vh+.5*(m[2]-hh),-.9,.9);hx=m[1];hh=m[2];R.push([F.t,m[2]*.1085,m[0],F,x0+hx*r,y0-r-hh*r,r])}
     this.fly=R;if(R.length<5)return null;const T=R.map(q=>q[0]),t0=T.at(-1),t1=T[0],lo=median(R.filter(q=>q[1]<.075).map(q=>q[1]));
     // 高さ＝u・s − ½g・s²（s＝着地までの残り時間）
     let best=null;for(let tl=t1-.02;tl>=t0+.03;tl-=.004)for(let u=.6;u<4;u+=.15){let e=0,n=0,k=0;for(const q of R){const z=tl-q[0];if(z>.3)continue;const y=z>0?Math.max(0,u*z-4.905*z*z):0;n++;e+=Math.min(.12,Math.abs(q[1]-lo-y));if(z>0&&y>.05)k++}if(k<2)continue;e/=n;if(!best||e<best.e)best={e,tl,u,k}}
     const flat=R.filter(q=>q[1]-lo<.05).length/R.length,mx=Math.max(...R.map(q=>q[1]-lo));this.flyFit=best&&{...best,mx,flat};
-    if(best&&mx>.08&&best.e<.035)return+Math.max(0,G(best.tl)).toFixed(2);
+    if(best&&mx>.08&&best.e<.035){ // 着地した直後（0.15秒間）の接地点を直接測り、着地の瞬間へ少しだけ戻す
+      const D=[];this.cir=[];   // 着いた後は小さくはねるので、使うのは着く直前と着いた瞬間だけ。直前のコマは、その時の高さの分を下げる
+      for(const q of R){const z=best.tl-q[0];if(z>.07||z<-.012)continue;const c=this.circle(q[3],q[4],q[5],q[6]);if(!c)continue;const y=z>0?Math.max(0,best.u*z-4.905*z*z):0,f=this.map(c[0],c[1]+c[2]*(1+y/.1085))[1]+V*z;this.cir.push([q[0],...c,f]);D.push([Math.abs(z),f])}
+      if(D.length<2)for(const q of R){const z=q[0]-best.tl;if(z<=.012||z>.036)continue;const c=this.circle(q[3],q[4],q[5],q[6]);if(c)D.push([z,this.map(c[0],c[1]+c[2])[1]-V*z-z*30])}
+      D.sort((a,b)=>a[0]-b[0]);const g=G(best.tl),d=D.length?median(D.slice(0,4).map(q=>q[1])):null;this.flyFit.g=g;this.flyFit.d=d;return+Math.max(0,d!=null&&Math.abs(d-g)<4?d:g).toFixed(2)}
     // 浮いた所が無い：ファウルラインの近くまで、床の上を転がって見えていれば、その手前で着いている
     return flat>.85&&G(t0)<1?0:null}
+  /* ボールの輪郭：まわり全部で「内と外の差」が一番そろう円。背景との差と、明るさそのものの差の、はっきりした方を使う */
+  circle(F,x0,y0,r){
+    const{w,h,cw,ch}=this,Y1=this.bgY,C1=this.bgC,n=Math.ceil(r*2)+2,N=2*n+1,X0=Math.round(x0)-n,Z0=Math.round(y0)-n,A=new Float32Array(N*N),B=new Float32Array(N*N);
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=clamp(X0+i,0,w-1),Y=clamp(Z0+j,0,h-1),p=Y*w+X,v=F.Y[p],c=(Math.min(ch-1,Y>>1)*cw+Math.min(cw-1,X>>1))*2,lo=F.L[Y1.lo[p]],hi=F.L[Y1.hi[p]],g=F.G[Y1.hi[p]];let d=1.5*(v>hi?v-hi:v<lo?lo-v:0);for(let q=0;q<2;q++){const u=F.C[c+q],a0=(C1.lo[c+q]-128)*g+128,a1=(C1.hi[c+q]-128)*g+128;d+=1.5*(u>a1?u-a1:u<a0?a0-u:0)}A[j*N+i]=v;B[j*N+i]=d>36?1:d/36}
+    const at=(M,x,y)=>{x=clamp(x-X0,0,N-1.01);y=clamp(y-Z0,0,N-1.01);const a=x|0,b=y|0,f=x-a,e=y-b,p=b*N+a;return(M[p]*(1-f)+M[p+1]*f)*(1-e)+(M[p+N]*(1-f)+M[p+N+1]*f)*e},K=24,S=[];for(let k=0;k<K;k++)S.push([Math.cos(k*Math.PI*2/K),Math.sin(k*Math.PI*2/K)]);
+    const sc=(x,y,R)=>{const e=Math.max(1,R*.09);let s=0;for(const[c,z]of S){const a=R-e,b=R+e,a2=R-2*e,b2=R+2*e,y1=(at(A,x+c*a,y+z*a)+at(A,x+c*a2,y+z*a2)-at(A,x+c*b,y+z*b)-at(A,x+c*b2,y+z*b2))/2,d=(at(B,x+c*a,y+z*a)+at(B,x+c*a2,y+z*a2)-at(B,x+c*b,y+z*b)-at(B,x+c*b2,y+z*b2))/2;s+=Math.min(1,Math.max(Math.abs(y1)/24,d))}return s/K};
+    let b=[-9];for(let R=.9;R<=1.121;R+=.04)for(let dy=-.36;dy<=.361;dy+=.09)for(let dx=-.27;dx<=.271;dx+=.09){const v=sc(x0+dx*r,y0+dy*r,R*r)-.25*Math.abs(R-1)-.04*Math.hypot(dx,dy);if(v>b[0])b=[v,dx,dy,R]}
+    let[v,dx,dy,R]=b;for(const st of[.045,.022])for(let k=0;k<4;k++){let mv=false;for(const[a,c,e]of[[st,0,0],[-st,0,0],[0,st,0],[0,-st,0],[0,0,st/2],[0,0,-st/2]]){const q=sc(x0+(dx+a)*r,y0+(dy+c)*r,(R+e)*r)-.25*Math.abs(R+e-1)-.04*Math.hypot(dx+a,dy+c);if(q>v+1e-6){v=q;dx+=a;dy+=c;R+=e;mv=true}}if(!mv)break}
+    return v>.38?[x0+dx*r,y0+dy*r,R*r,v]:null;
+  }
   back(A,ts){
     const{w,h}=this,Y1=this.bgY,C1=this.bgC,cw=this.cw,ch=this.ch,Fs=this.keep.filter(F=>F.t<ts-.004&&F.t>ts-1.1&&F.L).reverse(),P=(this.air=false,A).slice(0,14).map(p=>({t:p.t,ft:p.ft,b:p.b})),out=[];let miss=0,far=0;if(P.length<6)return out;
     for(const F of Fs){

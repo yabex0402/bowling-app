@@ -19,7 +19,7 @@ function simSound(c,out,o){
   if(!file('sim_roll',t0+.03,(V.r0+V.r1)*1.1,cut-.03))R(.03,cut,V.r0,V.r1,190);
   if(o.gut){const t=t0+o.fell,g=.9;if(!file('sim_gut',t,g)){osc(t,.3,150,46,.75*g);clk(t,.5,.45);noise(t,.2,'bandpass',380,.8,[[.004,.6*g],[.2,.0001]]);osc(t+.13,.2,120,50,.4*g)}R(o.fell+.12,o.end,.42,.16,130);if(V.cr)crowd(t+.35,'sigh',V.cr);return stop}
   const h=t0+o.T,s=o.hold||0,k=s?o.slow:1,v=V.hit*(.55+.045*o.down);
-  if(!file('sim_hit',h,v)){
+  if(o.down&&F.sim_hit){file('sim_hit',h,v*1.2,0,s?.42:1);if(s){osc(h,.9,92,26,v*1.1);osc(h+s,.5,70,34,v*.7)}}else{
   osc(h,s?.9:.42,s?92:128,s?26:40,v*1.15);noise(h,s?.7:.3,'lowpass',s?520:1500,.6,[[.004,v*.95],[s?.7:.3,.0001]],L,s?120:300);if(o.down)noise(h,.09,'bandpass',2300,.5,[[.002,v*.9],[.09,.0001]]);
   const n=o.down?6+Math.round(o.down*2.4):0;
   for(let i=0;i<n;i++){const u=Math.random()**1.7*.85;if(s){const a=u<s/k?u*k:s+(u-s/k);clk(h+.03+a,v*.42*(1-u*.6),a<s?.42:1)}else clk(h+.01+u,v*.46*(1-u*.65))}}
