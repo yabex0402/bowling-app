@@ -23,6 +23,14 @@ function polyfit(t,v,w,deg){
 }
 const poly=(q,t)=>q.reduceRight((s,c)=>s*t+c,0);
 
+/* ---------- 重い計算の部品（calc.c を変換したもの）。使えない端末では、下の普通の計算を使う ---------- */
+const CALC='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CyANIR0gFiEeAkAgCEUNAAJAIBFFDQAgDUF/cyAHaiEeIBYhHQwBCwJAIAhBtAFGDQAgFyEdIA0hHgwBCyANQX9zIAZqIR0gGCEeCyADIB5BAXUgBGwgHUEBdSAFbGoiH2otAAAhICACIB9qLQAAISECQAJAIA8gFEMAAAA/kpQiFItDAAAAT11FDQAgFKghHwwBC0GAgICAeCEfCyAAIB4gAWxqIB1qLQAAISIgHyEeIBYhHQJAIAhFDQACQAJAIBENACASDQEgH0F/cyAGaiEeIBghHQwCCyAfQX9zIAdqIR0gFiEeDAELIBchHiAfIR0LIAMgHUEBdSAEbCAeQQF1IAVsaiIjai0AACEkICEgAiAjai0AAGohISAiIAAgHSABbGogHmotAABqIR0CQAJAIAgNACANIR4gGSENDAELAkACQCARDQAgEg0BIA1Bf3MgBmohHiAbIQ0MAgsgDUF/cyAHaiENIBkhHgwBCyAaIR4LICAgJGohICADIA1BAXUgBGwgHkEBdSAFbGoiImotAAAhIyAhIAIgImotAABqISEgHSAAIA0gAWxqIB5qLQAAaiEeAkACQCAIDQAgHyENIBkhHwwBCwJAAkAgEQ0AIBINASAfQX9zIAZqIQ0gGyEfDAILIB9Bf3MgB2ohHyAZIQ0MAQsgGiENCyAgICNqIR0gAyAfQQF1IARsIA1BAXUgBWxqIiBqLQAAISIgAiAgai0AACEgIAAgHyABbGogDWotAAAhDSAMQf8BOgADAkACQEMAAH9DICEgIGqyQwAAgD6UQwAAAMOSIBCUIiVDTYTtP5QgHiANarJDAACAPpQiFCAUQwAAgMGSQw8LlT+UIAkbIhSSIhUgFUMAAH9DYBsiJkMAAIBPXSAmQwAAAABgcUUNACAmqSENDAELQQAhDQsgDEEAIA0gFUMAAAAAXRs6AAICQAJAQwAAf0MgHSAiarJDAACAPpRDAAAAw5IgEJQiJ0MMk8k/lCAUkiIVIBVDAAB/Q2AbIiZDAACAT10gJkMAAAAAYHFFDQAgJqkhDQwBC0EAIQ0LIAxBACANIBVDAAAAAF0bOgAAAkACQEMAAH9DICdDzqrvvpQgJUOSyz++lCAUkpIiFCAUQwAAf0NgGyIVQwAAgE9dIBVDAAAAAGBxRQ0AIBWpIQ0MAQtBACENCyAMQQAgDSAUQwAAAABdGzoAASAMQQRqIQwgCiAcQQFqIhxHDQALIBNBAWoiEyALRw0ACwsLAEoEbmFtZQAKCWNhbGMud2FzbQEjBgAEYmFzZQEEY29udgIDbWVkAwRkaWZmBARzY2FuBQN5dXYHEgEAD19fc3RhY2tfcG9pbnRlcgA4CXByb2R1Y2VycwEMcHJvY2Vzc2VkLWJ5AQxVYnVudHUgY2xhbmcRMTguMS4zICgxdWJ1bnR1MSkAQg90YXJnZXRfZmVhdHVyZXMEKwtidWxrLW1lbW9yeSsPbXV0YWJsZS1nbG9iYWxzKwhzaWduLWV4dCsHc2ltZDEyOA==';
+let FAST=null;try{const t=typeof Buffer!=='undefined'?Buffer.from(CALC,'base64'):Uint8Array.from(atob(CALC),c=>c.charCodeAt(0));FAST=new WebAssembly.Module(t)}catch(e){}
+class Fast{ // 1つの大きさの絵に使う置き場所を、まとめて取る
+  constructor(w,h){const X=new WebAssembly.Instance(FAST,{}).exports,n=w*h,c=(w>>1)*(h>>1)*2;this.x=X;let o=X.base()+15&~15;const al=(b,T,k)=>{o=o+15&~15;const a=o;o+=b;return[a,T,k]},t=(w+1)*(h+1),Q={rgba:al(n*4,Uint8Array,n*4),Y:al(n+16,Uint8Array,n),C:al(c+16,Uint8Array,c),yl:al(n,Uint8Array,n),yh:al(n,Uint8Array,n),cl:al(c,Uint8Array,c),ch:al(c,Uint8Array,c),T:al(256,Uint8Array,256),G:al(1024,Float32Array,256),I:al(t*8,Float64Array,t),L:al(t*8,Float64Array,t),P:al(80,Float64Array,10),O:al(4096*32,Float64Array,4096*4),out:al(n+32,Uint8Array,n+32)},S=o+15&~15;
+    this.max=32*(n+16);const need=S+this.max+64,M=X.memory;if(need>M.buffer.byteLength)M.grow(Math.ceil((need-M.buffer.byteLength)/65536));this.p={};this.S=S;for(const k in Q){const[a,T,m]=Q[k];this.p[k]=a;this[k]=new T(M.buffer,a,m)}this.st=new Uint8Array(M.buffer,S,this.max)}
+}
+
 /* ---------- 投球の分析 ----------
    1コマずつ受け取り、その場で計算する。frame() と flush() は、起きたことの一覧を返す。
    ready＝背景の準備ができた / ball＝転がっている位置 / shot＝1投の結果 / miss＝見えたが測れなかった */
@@ -34,15 +42,17 @@ class Analyzer{
     this.xl=ln(g.fl,g.bl);this.xr=ln(g.fr,g.br);this.farAt=lv(g.bl,g.br);this.nearAt=lv(g.fl,g.fr);
     this.farY=(g.bl[1]+g.br[1])/2;this.nearY=Math.max(g.fl[1],g.fr[1]);this.farW=g.br[0]-g.bl[0];
     this.ref=null;this.gain=1;this.occ=0;this.cal=null;this.still=null;this.moved=-9;this.dirty=false;this.shift=[0,0];this.keep=[];this.queue=[];this.ring=[];this.lastS=-9;this.bgY=null;this.build=null;this.H=[];this.M=[];this.pend=null;this.quiet=-9;this.last=null;this.n=0;this.dt=1;this.tp=null;
+    this.fx=null;if(FAST&&!c.slow)try{this.fx=new Fast(c.w,c.h)}catch(e){}
     this.full=null;this.pw=null;this.seed=false;if(c.mem){this.cal=c.mem.cal||null;this.seed=!!this.cal;this.full=c.mem.full||null}   // mem＝同じ位置で撮った、前の投球で分かったこと
   }
   frame(rgba,t){
     const{w,h,cw,ch}=this,F={t,Y:new Uint8Array(w*h),C:new Uint8Array(cw*ch*2)},{Y,C}=F;
+    const X=this.fx;if(X){X.rgba.set(rgba.length===w*h*4?rgba:rgba.subarray(0,w*h*4));X.x.conv(X.p.rgba,w,h,X.p.Y,X.p.C);Y.set(X.Y);C.set(X.C)}else{
     for(let i=0,j=0;i<w*h;i++,j+=4)Y[i]=(rgba[j]*77+rgba[j+1]*150+rgba[j+2]*29)>>8;
     for(let y=0,k=0;y<ch;y++)for(let x=0;x<cw;x++,k+=2){
       const a=(y*2*w+x*2)*4,b=a+w*4,r=rgba[a]+rgba[a+4]+rgba[b]+rgba[b+4],g=rgba[a+1]+rgba[a+5]+rgba[b+1]+rgba[b+5],l=rgba[a+2]+rgba[a+6]+rgba[b+2]+rgba[b+6],yy=(r*77+g*150+l*29)>>8;
       C[k]=clamp(128+(l-yy)*.141,0,255);C[k+1]=clamp(128+(r-yy)*.178,0,255);
-    }
+    }}
     this.align(F);this.n++;
     // ピンのあたりの動き（左半分・右半分）
     const P=this.prev,Z=F.Y,mv=[0,0];if(P){const x0=Math.max(0,Math.round(this.guide.bl[0])),x2=Math.min(w,Math.round(this.guide.br[0])),xm=(x0+x2)>>1;let n=[0,0];
@@ -87,14 +97,14 @@ class Analyzer{
   /* ボールのいない背景（コマの中央値）。まわり1画素の幅を持たせ、ちらつきを無視する */
   slice(B,y0,y1){ // y0〜y1行ぶんの中央値（Cは半分の細かさ）
     const{w,cw,ch}=this,S=B.S,n=S.length,v=new Uint8Array(n);
-    const med=(key,o,a,b)=>{for(let p=a;p<b;p++){for(let k=0;k<n;k++){const z=S[k][key][p];let j=k;while(j&&v[j-1]>z){v[j]=v[j-1];j--}v[j]=z}o[p]=v[n>>1]}};
+    const X=this.fx,med=(key,o,a,b)=>{b=Math.min(b,o.length);const m=b-a;if(X&&m>0&&n<=32&&n*m<=X.max){for(let k=0;k<n;k++)X.st.set(S[k][key].subarray(a,b),k*m);X.x.med(X.S,n,m,X.p.out);o.set(X.out.subarray(0,m),a);return}for(let p=a;p<b;p++){for(let k=0;k<n;k++){const z=S[k][key][p];let j=k;while(j&&v[j-1]>z){v[j]=v[j-1];j--}v[j]=z}o[p]=v[n>>1]}};
     med('Y',B.Y,y0*w,y1*w);med('C',B.C,Math.min(ch,y0>>1)*cw*2,Math.min(ch,y1>>1)*cw*2);
   }
   env(A,W,H,c){const lo=new Uint8Array(A.length),hi=new Uint8Array(A.length),a=new Uint8Array(A.length),b=new Uint8Array(A.length),R=W*c;
     for(let y=0;y<H;y++)for(let x=0;x<R;x++){const p=y*R+x,u=A[x>=c?p-c:p],v=A[p],z=A[x<R-c?p+c:p];a[p]=u<v?(u<z?u:z):(v<z?v:z);b[p]=u>v?(u>z?u:z):(v>z?v:z)}
     for(let y=0;y<H;y++)for(let x=0;x<R;x++){const p=y*R+x,q=y?p-R:p,s=y<H-1?p+R:p;lo[p]=Math.min(a[q],a[p],a[s]);hi[p]=Math.max(b[q],b[p],b[s])}return{lo,hi}}
   start(){return{S:this.ring.slice(),Y:new Uint8Array(this.w*this.h),C:new Uint8Array(this.cw*this.ch*2),y:0}}
-  done(B){if(this.rdy==null)this.rdy=this.tp??B.S.at(-1).t;this.bgY=this.env(B.Y,this.w,this.h,1);this.bgC=this.env(B.C,this.cw,this.ch,2);if(!this.pend)this.pinRuler()}
+  done(B){if(this.rdy==null)this.rdy=this.tp??B.S.at(-1).t;this.bgY=this.env(B.Y,this.w,this.h,1);this.bgC=this.env(B.C,this.cw,this.ch,2);const X=this.fx;if(X){X.yl.set(this.bgY.lo);X.yh.set(this.bgY.hi);X.cl.set(this.bgC.lo);X.ch.set(this.bgC.hi)}if(!this.pend)this.pinRuler()}
   background(){const B=this.start();this.slice(B,0,this.h+1&~1);this.done(B)}
   rolling(){ // 撮影中は、少しずつ背景を作り直す
     if(!this.build){this.build=this.start();return}
@@ -164,6 +174,7 @@ class Analyzer{
   /* 1コマの中で、ボールらしい丸を最大10個さがす */
   candidates(F){
     const{w,h,cw,ch}=this,W1=w+1,{Y,C,L:T,G}=F,yl=this.bgY.lo,yh=this.bgY.hi,cl=this.bgC.lo,chh=this.bgC.hi;
+    const out=[],X=this.fx;if(X){X.Y.set(Y);X.C.set(C);X.T.set(T);X.G.set(G);const p=X.p,g=this.guide;X.x.diff(w,h,p.Y,p.C,p.yl,p.yh,p.cl,p.ch,p.T,p.G,p.I,p.L);this.I=X.I;X.P.set([...g.fl,...g.fr,...g.bl,...g.br,this.farW,this.nearY]);const n=X.x.scan(w,h,p.I,p.L,p.P,p.O,4096);for(let i=0;i<n;i++)out.push({x:X.O[i*4],y:X.O[i*4+1],r:X.O[i*4+2],s:X.O[i*4+3]})}else{
     const I=this.I||(this.I=new Float64Array(W1*(h+1))),L=this.L||(this.L=new Float64Array(W1*(h+1)));
     for(let y=0;y<h;y++){let a=0,b=0;const cy=Math.min(ch-1,y>>1)*cw;for(let x=0;x<w;x++){
       const p=y*w+x,v=Y[p],q=(cy+Math.min(cw-1,x>>1))*2;
@@ -172,7 +183,6 @@ class Analyzer{
       a+=d>36?1:d/36;b+=v;const o=(y+1)*W1+x+1;I[o]=I[o-W1]+a;L[o]=L[o-W1]+b}}
     const box=(S,x0,y0,x1,y1)=>{x0=clamp(Math.round(x0),0,w-1);x1=clamp(Math.round(x1),x0+1,w);y0=clamp(Math.round(y0),0,h-1);y1=clamp(Math.round(y1),y0+1,h);
       return(S[y1*W1+x1]-S[y0*W1+x1]-S[y1*W1+x0]+S[y0*W1+x0])/((x1-x0)*(y1-y0))};
-    const out=[];
     for(let y=Math.min(this.guide.bl[1],this.guide.br[1])-this.farW*.03;y<this.nearY;){
       const a=this.xl(y),b=this.xr(y),r=.1024*(b-a),st=Math.max(1,r/7);
       for(let x=Math.max(2,a);x<=Math.min(w-3,b);x+=st){
@@ -184,7 +194,7 @@ class Analyzer{
         const s=inn-ring+.8*clamp(dk,-.25,.6);if(s>.2)out.push({x,y,r,s});
       }
       y+=Math.max(1,r/9);
-    }
+    }}
     out.sort((a,b)=>b.s-a.s);const K=[];
     for(const c of out){if(K.length>=10)break;if(K.every(k=>Math.hypot(k.x-c.x,k.y-c.y)>k.r*.7))K.push(c)}
     for(const c of K){[c.b,c.ft]=this.map(c.x,c.y);c.n=Math.abs(this.map(c.x,c.y-1)[1]-c.ft)*1.6+.3}
@@ -277,7 +287,9 @@ class Analyzer{
       for(let k=0;k<3;k++){s=polyfit(A.map(p=>p.t-t),A.map(p=>p.b),W,A.length>=6?2:1);if(!s)break;W=A.map((p,i)=>{const e=Math.abs(poly(s,p.t-t)-p.b);return Math.exp(-(((p.t-t)/.18)**2))*Math.max(.05,p.s)*(e<.8?1:.64/(e*e))})}
       return s?s[0]:pt.reduce((a,p)=>Math.abs(p.t-t)<Math.abs(a.t-t)?p:a).b};
     let ts=t0;while(ts<tHit&&ftAt(ts)<11)ts+=.005;
-    const b1=bAt,fine=this.refine(ftAt,b1,ts,tHit);let used=pt;
+    const b1=bAt;let fine=this.refine(ftAt,b1,ts,tHit),used=pt;
+    // 当たる直前は、動き出したピンをボールとまちがえることがある。それまでの流れから急に外れた点は使わない
+    {const Q=fine.filter(p=>p.t>tHit-.42&&p.t<tHit-.085);if(Q.length>5){let W=Q.map(p=>p.s*Math.exp((p.t-tHit)*4)),q=null;for(let k=0;k<4;k++){q=polyfit(Q.map(p=>p.t-tHit),Q.map(p=>p.b),W,1);if(!q)break;W=Q.map(p=>{const e=Math.abs(poly(q,p.t-tHit)-p.b);return p.s*Math.exp((p.t-tHit)*4)*(e<.6?1:.36/(e*e))})}if(q)fine=fine.filter(p=>p.t<=tHit-.085||Math.abs(p.b-poly(q,p.t-tHit))<1.4)}}
     if(fine.length>=Math.max(14,pt.length*.6)){used=fine;
       bAt=t=>{t=clamp(t,fine[0].t,fine.at(-1).t+.05);const hw=.17,A=fine.filter(p=>Math.abs(p.t-t)<hw*2.2);let W=null,s=null;for(let k=0;k<4;k++){W=A.map((p,i)=>{const e=s?Math.abs(poly(s,p.t-t)-p.b):0;return Math.exp(-(((p.t-t)/hw)**2))*p.s*(e<.45?1:.2/(e*e))});const q=polyfit(A.map(p=>p.t-t),A.map(p=>p.b),W,A.length>=7?2:1);if(!q)break;s=q}return s?s[0]:b1(t)}}
     const endOk=used.at(-1).t>tHit-.13;
@@ -292,12 +304,15 @@ class Analyzer{
     const speed=(PIN_FT-Math.max(15,ftAt(t15)))/(tHit-t15)*1.09728;let gap=0;for(let i=1;i<pt.length;i++)gap=Math.max(gap,pt[i].t-pt[i-1].t);
     const vel=t=>q[1]+2*(q[2]||0)*(t-t0),vr=vel(t15)/vel(tHit);
     const res=median(pt.filter(p=>p.ft>13&&p.ft<58).map(p=>Math.abs(ftAt(p.t)-p.ft)));
+    // 着地より手前の線は消し、足りない時は着地まで伸ばす
+    const land=this.landing(pt,t15,speed/1.09728*1.04);if(land!=null&&land<14){while(out.length>20&&out[1][1]<=land+.05){out.shift();px.shift()}if(out[0][1]>land+.4){const a=out[0],z=out.find(o=>o[1]>a[1]+3)||out[5],k=(z[2]-a[2])/((z[1]-a[1])||1),n=Math.max(1,Math.round((a[1]-land)/.8)),v=speed/1.09728,E=[],Q=[];for(let i=0;i<n;i++){const ft=land+(a[1]-land)*i/n,b=clamp(a[2]+k*(ft-a[1]),0,39),[x,y]=this.inv(b,ft);E.push([a[0]-(a[1]-ft)/v,+ft.toFixed(2),+b.toFixed(2)]);Q.push([+(px[0][0]-(a[1]-ft)/v).toFixed(3),+x.toFixed(1),+y.toFixed(1)])}out.unshift(...E);px.unshift(...Q)}
+      const o0=out[0][0];t0b+=o0;for(const o of out)o[0]=+(o[0]-o0).toFixed(3)}
     const eg=b=>b<.9||b>38.1,tl=out.filter(o=>o[1]>38);if(speed>9&&speed<40&&pt[0].ft<=24&&res<3&&tl.length>8&&tl.filter(o=>eg(o[2])).length>tl.length*.8){const L=out.at(-1)[2]<19.5,k=out.findIndex((o,i)=>out.slice(i).every(z=>eg(z[2])));if(k>=0){for(let i=k;i<N;i++)out[i][2]=L?-1.6:40.6;return{type:'shot',ok:true,gutter:L?1:2,fell:out[k][1],speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,arrowOk:used[0].ft<17.5&&out[k][1]>16,entryB:L?0:39,p:out,impact:false,start:t0b,hit:tHit,px}}}
     // ピンの手前で落ちた分：ピンは動かず、最後はレーンの端より外にいる
     const bE=out.at(-1)[2];if(hit==null&&speed>10&&speed<36&&pt[0].ft<=24&&res<3&&eg(bE)){const L=bE<19.5,k=out.findIndex(o=>o[1]>20&&(L?o[2]<1:o[2]>38));if(k>0){for(let i=k;i<N;i++)out[i][2]=L?-1.6:40.6;return{type:'shot',ok:true,gutter:L?1:2,fell:out[k][1],speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,arrowOk:used[0].ft<17.5,entryB:L?0:39,p:out,impact:false,start:t0b,hit:tHit,px}}}
     if(this.rdy!=null&&pt[0].ft>16.5&&ts-this.rdy<3)return fail('unsure');   // 開始してすぐで、背景の準備が足りない時
     if(!(speed>12&&speed<48)||pt[0].ft>24||res>3||(hit==null&&(pt[0].ft>17||pt.at(-1).ft<50||res>1.5)))return fail('unsure');   // あやしい時は数字を出さない
-    return{type:'shot',ok:true,speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,vr,first:pt[0].ft,arrowOk:used[0].ft<17.5,entryB:out.at(-1)[2],land:this.landing(out[0][2],out[0][1],bk.length),p:out,gap,res,impact:hit!=null&&endOk,start:t0b,hit:tHit,track:used,px,fine:used===fine};
+    return{type:'shot',ok:true,speed,arrowB:this.fix(bAt(t15),15),ruler:!!this.cal,vr,first:pt[0].ft,arrowOk:used[0].ft<17.5,entryB:out.at(-1)[2],land,p:out,gap,res,impact:hit!=null&&endOk,start:t0b,hit:tHit,track:used,px,fine:used===fine};
   }
   /* 道すじが決まったあと、1コマずつ正確な横位置を測り直す */
   refine(ftAt,bAt,ts,te){
@@ -322,8 +337,25 @@ class Analyzer{
     return pr;
   }
   /* 投げた瞬間まで、1コマずつさかのぼって追う。ボールが浮いている間（レーンに着く前）と、体に隠れた所で止める */
-  /* 着地点：フェアウェイに触れる前（浮いている時）まで見えていた時だけ。画面の端や人の体で見えなくなっただけの時は、測らない */
-  landing(b,ft,n){if(ft<=1)return+ft.toFixed(2);if(n<3||ft>10||!this.air)return null;const y=this.inv(b,Math.max(0,ft-1.2))[1];return y>this.h*.985?null:+ft.toFixed(2)}
+  /* 着地：ボールが床の上にあるはずの場所より、どれだけ高く見えるかを1コマずつ測り、落ちてくる動き（放物線）と合わせて、高さが0になる瞬間を求める */
+  landing(pt,t15,V){
+    const{w,h,cw,ch}=this,Y1=this.bgY,C1=this.bgC,N=pt.filter(p=>p.ft>12&&p.ft<19);if(N.length<3)return null;
+    const o0=clamp(median(N.map(p=>p.ft-V*(p.t-t15)))-15,-1.5,1.5),G=t=>15+o0+V*(t-t15),bq=polyfit(N.map(p=>p.t-t15),N.map(p=>p.b),N.map(()=>1),1);if(!bq)return null;
+    const R=[];let hx=0,hh=0,miss=0,vh=0;
+    for(let i=this.keep.length-1;i>=0;i--){const F=this.keep[i];if(!F.L||F.t>t15+.03)continue;const ft=G(F.t);if(ft<-4)break;
+      const[x0,y0]=this.inv(clamp(poly(bq,F.t-t15),-2,41),ft),r=.1024*(this.xr(y0)-this.xl(y0));if(y0-r*8<0&&hh>7)break;
+      const D=(X,Y)=>{X|=0;Y|=0;if(X<0||Y<0||X>=w||Y>=h)return-1;const p=Y*w+X,v=F.Y[p],c=(Math.min(ch-1,Y>>1)*cw+Math.min(cw-1,X>>1))*2,lo=F.L[Y1.lo[p]],hi=F.L[Y1.hi[p]],g=F.G[Y1.hi[p]];let d=1.5*(v>hi?v-hi:v<lo?lo-v:0);for(let q=0;q<2;q++){const u=F.C[c+q],a0=(C1.lo[c+q]-128)*g+128,a1=(C1.hi[c+q]-128)*g+128;d+=1.5*(u>a1?u-a1:u<a0?a0-u:0)}return d>36?1:d/36};
+      const sc=(X,Y)=>{let a=0,na=0,o=0,no=0;for(let j=-7;j<=7;j++)for(let k=-7;k<=7;k++){const e=(j*j+k*k)/25;if(e>2)continue;const v=D(X+k*r/5,Y+j*r/5);if(v<0)continue;if(e<=.88){a+=v;na++}else if(e>1.25&&j<1.5){o+=v;no++}}return na<45||no<14?-1:a/na-.75*o/no};
+      // 前のコマの高さと速さから、次の場所を予想して、そのまわりだけをさがす
+      let m=[-9];const ph=hh+vh,a=Math.max(-.5,ph-1.3),b=ph+(R.length<4?1.6:1.3);for(let q=a;q<=b;q+=.15)for(let dx=hx-.6;dx<=hx+.61;dx+=.15){const v=sc(x0+dx*r,y0-r-q*r)-.03*Math.abs(dx-hx)-.02*Math.abs(q-ph);if(v>m[0])m=[v,dx,q]}
+      if(m[0]<.4){if(++miss>2)break;hh+=vh;continue}miss=0;vh=clamp(.5*vh+.5*(m[2]-hh),-.9,.9);hx=m[1];hh=m[2];R.push([F.t,m[2]*.1085,m[0]])}
+    this.fly=R;if(R.length<5)return null;const T=R.map(q=>q[0]),t0=T.at(-1),t1=T[0],lo=median(R.filter(q=>q[1]<.075).map(q=>q[1]));
+    // 高さ＝u・s − ½g・s²（s＝着地までの残り時間）
+    let best=null;for(let tl=t1-.02;tl>=t0+.03;tl-=.004)for(let u=.6;u<4;u+=.15){let e=0,n=0,k=0;for(const q of R){const z=tl-q[0];if(z>.3)continue;const y=z>0?Math.max(0,u*z-4.905*z*z):0;n++;e+=Math.min(.12,Math.abs(q[1]-lo-y));if(z>0&&y>.05)k++}if(k<2)continue;e/=n;if(!best||e<best.e)best={e,tl,u,k}}
+    const flat=R.filter(q=>q[1]-lo<.05).length/R.length,mx=Math.max(...R.map(q=>q[1]-lo));this.flyFit=best&&{...best,mx,flat};
+    if(best&&mx>.08&&best.e<.035)return+Math.max(0,G(best.tl)).toFixed(2);
+    // 浮いた所が無い：ファウルラインの近くまで、床の上を転がって見えていれば、その手前で着いている
+    return flat>.85&&G(t0)<1?0:null}
   back(A,ts){
     const{w,h}=this,Y1=this.bgY,C1=this.bgC,cw=this.cw,ch=this.ch,Fs=this.keep.filter(F=>F.t<ts-.004&&F.t>ts-1.1&&F.L).reverse(),P=(this.air=false,A).slice(0,14).map(p=>({t:p.t,ft:p.ft,b:p.b})),out=[];let miss=0,far=0;if(P.length<6)return out;
     for(const F of Fs){
@@ -355,6 +387,39 @@ function warp(A,w,h,c,sx,sy){
   for(let y=0;y<h;y++){const y0=clamp(y+iy,0,h-1)*w,y1=clamp(y+iy+1,0,h-1)*w;for(let x=0;x<w;x++){const x0=clamp(x+ix,0,w-1),x1=clamp(x+ix+1,0,w-1);
     for(let q=0;q<c;q++)o[(y*w+x)*c+q]=(A[(y0+x0)*c+q]*a+A[(y0+x1)*c+q]*b+A[(y1+x0)*c+q]*d+A[(y1+x1)*c+q]*e+2048)>>12}}
   return o;
+}
+/* ---------- スパット（▲）で線を直す ----------
+   ▲は、真ん中がファウルラインから約15.8フィート、外へ1つごとに約0.5フィート手前。床の映り込みとまぎれないよう、
+   上から見た絵にして、上下左右のどちらから見ても暗い（明るい）点だけをさがし、7つの並びと合わせる */
+const ARROW=[34.5,29.5,24.5,19.5,14.5,9.5,4.5].map((b,i)=>[b,15.8-Math.abs(i-3)*.5]);
+function findArrows(L,w,h,g){ // L＝白黒の絵（Uint8Array）の一覧、g＝その絵の中の線
+  const inv=homography([[39,0],[0,0],[39,FAR_FT],[0,FAR_FT]],[g.fl,g.fr,g.bl,g.br]);if(!inv)return null;
+  const PX=8,PY=24,F1=20,W=39*PX,H=11*PY,T=new Float32Array(W*H),OK=new Uint8Array(W*H),v=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const[X,Y]=inv(39-(x+.5)/PX,F1-(y+.5)/PY);if(X<0||Y<0||X>=w-1||Y>=h-1)continue;const a=X|0,b=Y|0,f=X-a,e=Y-b,q=b*w+a;v.length=0;for(const I of L)v.push((I[q]*(1-f)+I[q+1]*f)*(1-e)+(I[q+w]*(1-f)+I[q+w+1]*f)*e);v.sort((m,n)=>m-n);T[y*W+x]=v[v.length>>1];OK[y*W+x]=1}
+  const S=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){r+=T[y*W+x];S[(y+1)*(W+1)+x+1]=S[y*(W+1)+x+1]+r}}
+  const box=(x,y,bw,bh)=>{const x0=clamp(x-bw,0,W-1),x1=clamp(x+bw+1,1,W),y0=clamp(y-bh,0,H-1),y1=clamp(y+bh+1,1,H);return(S[y1*(W+1)+x1]-S[y0*(W+1)+x1]-S[y1*(W+1)+x0]+S[y0*(W+1)+x0])/((x1-x0)*(y1-y0))};
+  const D=new Float32Array(W*H),B=new Float32Array(W*H),A=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!OK[y*W+x])continue;const c=box(x,y,2,5),n=[box(x-8,y,1,5),box(x+8,y,1,5),box(x,y-14,2,2),box(x,y+14,2,2)];D[y*W+x]=Math.max(0,Math.min(...n)-c);B[y*W+x]=Math.max(0,c-Math.max(...n));A.push(Math.max(D[y*W+x],B[y*W+x]))}
+  if(A.length<W*H*.35)return null;A.sort((a,b)=>a-b);const sd=A[Math.floor(A.length*.8)]+1.2,R=[];
+  for(const M of[D,B])for(let f=-3.4;f<=2.21;f+=.08)for(let b=-1.5;b<=1.51;b+=.125){const q=[];for(const[bb,ft]of ARROW){const x=Math.round((39-bb-b)*PX),y=Math.round((F1-ft-f)*PY);if(x>=0&&x<W&&y>=0&&y<H&&OK[y*W+x])q.push(Math.min(3,M[y*W+x]/sd))}if(q.length<4)continue;q.sort((m,n)=>n-m);const k=Math.max(4,Math.min(5,q.length-1));let s=0;for(let i=0;i<k;i++)s+=q[i]||0;R.push([s/k-Math.max(0,5-q.length)*.2,f,b,M])}
+  if(!R.length)return null;R.sort((a,b)=>b[0]-a[0]);const t=R[0],o=R.find(r=>r[3]!==t[3]||Math.abs(r[1]-t[1])>.7||Math.abs(r[2]-t[2])>1),gap=t[0]-(o?o[0]:0);
+  // 見つけた点の中心を、1つずつ細かく求める
+  const P=[];for(const[bb,ft]of ARROW){const x0=Math.round((39-bb-t[2])*PX),y0=Math.round((F1-ft-t[1])*PY);let m=0,mx=0,my=0;for(let y=y0-10;y<=y0+10;y++)for(let x=x0-5;x<=x0+5;x++){if(x<0||y<0||x>=W||y>=H)continue;const z=t[3][y*W+x];if(z>m){m=z;mx=x;my=y}}if(m>sd*1.8)P.push([F1-(my+.5)/PY-ft,39-(mx+.5)/PX-bb])}
+  return{score:t[0],gap,n:P.length,ft:P.length?median(P.map(p=>p[0])):t[1],b:P.length?median(P.map(p=>p[1])):t[2]};
+}
+/* ▲の場所に合うように、奥の線（ピンのすぐ手前なので、ずれやすい）を先に直し、足りない分だけ手前の線を動かす */
+function arrowFix(L,w,h,g){
+  const r=findArrows(L,w,h,g);if(!r||r.score<2.25||r.gap<.45||r.n<4)return{...r,ok:false};
+  const G=structuredClone(g),ax=q=>{const i=homography([[39,0],[0,0],[39,FAR_FT],[0,FAR_FT]],[q.fl,q.fr,q.bl,q.br]);return i&&(ft=>i(19.5,ft)[1])},f0=ax(G),ya=f0(15.8+r.ft);
+  const on=(a,b,y)=>{const k=(y-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*k,y]};
+  const slide=(q,far,d)=>{const o=structuredClone(q);if(far){o.bl=on(q.fl,q.bl,q.bl[1]+d);o.br=on(q.fr,q.br,q.br[1]+d)}else{o.fl=on(q.bl,q.fl,q.fl[1]+d);o.fr=on(q.br,q.fr,q.fr[1]+d)}return o};
+  // 奥：0〜2.5フィート先にあるとみて、一番合う量
+  let best=null;const fw=G.br[0]-G.bl[0],err=q=>{const f=ax(q);return f?f(15.8)-ya:1e9},y58=f0(58);
+  for(let F=57.6;F<=60.6;F+=.1){const h0=f0(0),a=f0(1e7),d=(y58-a)*F/((h0-a)-(y58-a)),y=a+(h0-a)*d/(58+d),q=slide(G,true,y-y58),e=Math.abs(err(q))+.004*fw*Math.abs(F-59.3);if(!best||e<best.e)best={e,q,F}}
+  let q=best.q,lo=-fw*.25,hi=fw*.25;const e0=err(slide(q,false,lo)),e1=err(slide(q,false,hi));if(e0*e1<0){for(let i=0;i<30;i++){const m=(lo+hi)/2;if(err(slide(q,false,m))*e0>0)lo=m;else hi=m}const m=clamp((lo+hi)/2,-fw*.09,fw*.09);q=slide(q,false,m);r.near=m/fw}
+  if(Math.abs(err(q))>Math.max(1.5,Math.abs(f0(15.4)-f0(15.8))*.9))return{...r,ok:false};
+  // 横のずれ（1枚くらいまで）
+  if(Math.abs(r.b)<1.3){const i=homography([[39,0],[0,0],[39,FAR_FT],[0,FAR_FT]],[q.fl,q.fr,q.bl,q.br]),p0=i(19.5,15.8),p1=i(19.5+r.b,15.8),y0=(q.fl[1]+q.fr[1])/2,yf=(q.bl[1]+q.br[1])/2,d=(p1[0]-p0[0])*(y0-yf)/(p0[1]-yf);q.fl[0]+=d;q.fr[0]+=d}
+  return{...r,ok:true,F:best.F,guide:q};
 }
 /* ---------- レーンの角を自動でさがす ----------
    隣のレーンも含めて、レーンの線はすべて奥の1点（消失点）に集まる。その点を見つけ、画面の中央に近いレーンを選ぶ。 */
@@ -438,18 +503,24 @@ function drift(a,b,w,h){
   const sub=(p,o,q)=>{const d=p+q-2*o;return d>0&&p<99&&q<99?clamp((p-q)/(2*d),-.5,.5):0},c0=cost(z[1],z[2],2);
   return[z[1]+sub(cost(z[1]-1,z[2],2),c0,cost(z[1]+1,z[2],2)),z[2]+sub(cost(z[1],z[2]-1,2),c0,cost(z[1],z[2]+1,2)),z[0]];
 }
+/* ほどいたコマ（YUV）を、分析に使う大きさの絵にする */
+let YX=null;
+function fromYuv(m,w,h){
+  const S=new Uint8Array(m.buf),need=S.length+w*h*4+64;if(!YX){YX=new WebAssembly.Instance(FAST,{}).exports}const M=YX.memory,b=YX.base()+63&~63;if(b+need>M.buffer.byteLength)M.grow(Math.ceil((b+need-M.buffer.byteLength)/65536));
+  const U=new Uint8Array(M.buffer),o=b+S.length+63&~63,[y,u,v]=m.L;U.set(S,b);YX.yuv(b+y.offset,y.stride,b+u.offset,b+(v?v.offset:u.offset+1),u.stride,v?1:2,m.fw,m.fh,m.rot,m.full?1:0,w,h,o);return new Uint8ClampedArray(M.buffer,o,w*h*4)}
 /* 画面側とのやりとり */
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
-  let A=null;
+  let A=null;postMessage({type:'can',yuv:!!FAST});
   self.onmessage=({data:m})=>{
     try{
       if(m.type==='lane')postMessage({type:'lane',id:m.id,guide:detectLane(new Uint8ClampedArray(m.buf),m.w,m.h)});
       else if(m.type==='init')A=new Analyzer({w:m.w,h:m.h,guide:m.guide,lag:m.lag,mem:m.mem});
+      else if(m.type==='arrows')postMessage({type:'arrows',id:m.id,...arrowFix(m.L.map(b=>new Uint8Array(b)),m.w,m.h,m.guide)});
       else if(m.type==='drift')postMessage({type:'drift',id:m.id,d:drift(new Uint8ClampedArray(m.a),new Uint8ClampedArray(m.b),m.w,m.h)})
-      else if(m.type==='frame'){const ev=A?A.frame(new Uint8ClampedArray(m.buf),m.t):[];for(const e of ev)delete e.track;postMessage({type:'did',job:m.job,ev,t:m.t,s:A?A.shift:null})}
+      else if(m.type==='frame'){const ev=A?A.frame(m.L?fromYuv(m,A.w,A.h):new Uint8ClampedArray(m.buf),m.t):[];for(const e of ev)delete e.track;postMessage({type:'did',job:m.job,ev,t:m.t,s:A?A.shift:null})}
       else if(m.type==='end'){const ev=A?A.flush():[];A=null;for(const e of ev)delete e.track;postMessage({type:'ended',id:m.id,ev})}
       else if(m.type==='stop')A=null;
     }catch(e){A=null;postMessage({type:'error',id:m.id,job:m.job,message:String(e&&e.stack||e)})}
   };
 }
-if(typeof module!=='undefined')module.exports={drift,Analyzer,detectLane,homography,median,clamp};
+if(typeof module!=='undefined')module.exports={arrowFix,findArrows,drift,Analyzer,detectLane,homography,median,clamp};

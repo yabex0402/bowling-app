@@ -152,6 +152,28 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightn
 #sim{flex-direction:column;padding:8px 14px 0}.judge{background:var(--panel)!important;color:var(--ink);border:2px solid var(--edge);padding:8px 10px 10px;box-shadow:none}.judge b.jt{display:block;text-align:center;color:#fff;border:2px solid #ffffffb0;border-radius:10px;padding:5px 8px;font-size:clamp(20px,6vw,26px);line-height:1.25}.judge p{margin:0}.judge .jh{margin-top:7px;font-size:14px;font-weight:700;color:var(--mute)}.judge .jp{font-size:16px;font-weight:700;line-height:1.45}.judge .jk{margin-top:7px;font-size:15px;font-weight:700;color:var(--up)}.ja{margin:2px 0 0;padding-left:1.5em;font-size:16px;line-height:1.5}.ja li{padding-left:2px}.ja li::marker{font-weight:800;color:var(--cyan)}.judge i{display:block;margin-top:4px;color:var(--cyan);text-align:right}
 #c0 .duo{min-height:270px}#cam:not(.full) #c0{height:auto;min-height:100%}
 .simd{flex:none;height:min(420px,52dvh);grid-template-columns:minmax(0,1.2fr) minmax(0,3fr)}#simRes{display:flex;flex-direction:column;gap:8px}#simRes:empty{display:none}.sl{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:16px}.sl>span{display:flex;justify-content:space-between;gap:10px}.sl b{color:var(--cyan);font-variant-numeric:tabular-nums}.sl input{width:100%;height:34px;accent-color:var(--blue);padding:0;border:0;background:none;min-height:0}.sl small{color:var(--mute);font-weight:400;font-size:14px}
+/* v1.3.9：結果をひと画面に */
+.nums{padding:3px 2px;gap:2px 0}.nums dt{font-size:12.5px;line-height:1.3}.nums dd{font-size:19px;line-height:1.25}.nums dd small{display:inline;font-size:11.5px;margin:0}.nums div:nth-child(n+5){padding-top:2px}
+.judge{padding:6px 10px 7px}.judge b.jt{font-size:19px;padding:2px 8px}.judge .jh{display:flex;justify-content:space-between;margin-top:4px;font-size:13px;line-height:1.35}.judge .jp{font-size:15px;line-height:1.38}.judge .jk{font-size:14px;margin-top:4px;line-height:1.35}.ja{font-size:15px;line-height:1.38;margin:0}.judge .jh i{display:inline;margin:0;font-size:13px}
+#topList .tcard,#prev .tcard{min-height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom));gap:6px;padding:6px 8px 8px}#topList .duo,#prev .duo{flex:1 1 200px;height:auto;min-height:200px}#top{padding-top:4px}#c0 .duo{min-height:200px;flex:1 1 200px}.tcard .when{font-size:14px;line-height:1.3}.tcard .acts .sub{min-height:42px}#c0{gap:6px}
+#sim{gap:8px;padding:6px 14px 0}.simd{height:min(44dvh,400px)!important;flex:none!important}#simGo{flex:none;min-height:54px}#simBdg{position:absolute;left:8px;right:8px;bottom:8px;border:2px solid #ffffffb0;border-radius:10px;color:#fff;text-align:center;font-size:18px;line-height:1.25;padding:4px 6px;animation:psh .3s}
+.slw{display:flex;align-items:center;gap:6px}.slw button{width:44px;height:44px;flex:none;border:2px solid var(--edge);border-radius:var(--rad);background:var(--panel);font-size:22px;font-weight:800;line-height:1}.slr{flex:1;touch-action:pan-y;height:44px;display:flex;align-items:center}.slr input{pointer-events:none;height:44px;margin:0}.s4 button{font-size:15px;min-height:46px}.myb{display:flex;align-items:center;gap:12px}
+/* ホーム */
+#logo{padding:0;display:block}#homeBox{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:clamp(6px,1.5dvh,12px);padding:4px 14px 12px;--d:min(21.5vw,10.2dvh,104px)}
+.hs{display:grid;grid-template-columns:1fr 1fr;flex:none;border:1px solid var(--edge);border-radius:var(--rad);background:color-mix(in srgb,var(--panel) 80%,transparent)}.hs button{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:baseline;column-gap:8px;padding:5px 6px 6px}.hs button+button{border-left:1px solid var(--edge)}.hs span,.hs small{font-size:13px;color:var(--mute);line-height:1.3}.hs span{grid-column:1/-1}.hs b{font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums}
+.hl{position:relative;flex:1;min-height:calc(var(--d)*5.65);display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:18px;overflow:hidden;padding:10px 0 8px;border:1px solid var(--edge);background:linear-gradient(180deg,transparent 0 55%,color-mix(in srgb,var(--blue) 22%,transparent)),repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),color-mix(in srgb,var(--edge) 34%,transparent) calc(10% - 1px) 10%),linear-gradient(180deg,color-mix(in srgb,var(--vio) 26%,var(--panel)),var(--panel) 60%)}
+.hl:before,.hl:after{content:"";position:absolute;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--vio),var(--cyan));box-shadow:var(--glow)}.hl:before{left:0}.hl:after{right:0}
+.hp{display:flex;flex-direction:column;align-items:center}.hr{display:flex;gap:calc(var(--d)*.07);margin-top:calc(var(--d)*-.08)}.hr:first-child{margin-top:0}
+.pin{width:var(--d);height:var(--d);border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#1b2036;background:radial-gradient(circle at 36% 26%,#fff 0 20%,#eef1fb 48%,#b9c1da 86%,#8d97b8);border:3px solid #fff;box-shadow:inset 0 0 0 3px #e23a5f,0 6px 14px #0007,0 0 16px color-mix(in srgb,var(--blue) 45%,transparent);animation:pinin .45s calc(var(--i)*28ms) cubic-bezier(.2,1.5,.4,1) both}.pin svg{width:36%;height:36%;color:#2b3f9e}.pin b{font-size:calc(var(--d)*.158);line-height:1.15;letter-spacing:-.03em;white-space:pre;text-align:center}
+.pin.hit{box-shadow:inset 0 0 0 3px var(--cyan),0 0 34px 8px var(--cyan)!important;transform:scale(1.12);transition:.1s}.pin.out{animation:none;transition:transform .34s ease-out,opacity .34s;transform:translate(var(--dx),var(--dy)) rotate(220deg) scale(.7);opacity:0}@keyframes pinin{from{transform:translateY(-26px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.ha{display:flex;gap:calc(var(--d)*.29);align-items:flex-end}.ha i{width:0;height:0;border:5px solid transparent;border-bottom:11px solid var(--cyan);border-top:0;opacity:.75}.ha i:nth-child(1),.ha i:nth-child(7){margin-bottom:-9px}.ha i:nth-child(2),.ha i:nth-child(6){margin-bottom:-6px}.ha i:nth-child(3),.ha i:nth-child(5){margin-bottom:-3px}
+.hb{position:relative;z-index:2;width:calc(var(--d)*1.36);height:calc(var(--d)*1.36);border-radius:50%;flex:none;color:#fff;background:radial-gradient(circle at 33% 25%,#fff 0 4%,transparent 17%),radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--b1) 70%,#fff),var(--b1) 34%,var(--b2) 72%,#0a0716);box-shadow:0 10px 24px #0009,0 0 30px color-mix(in srgb,var(--vio) 70%,transparent)}.hb b{position:absolute;inset:auto 0 17%;text-align:center;font-size:calc(var(--d)*.38);line-height:1.1;font-weight:900;text-shadow:0 2px 6px #000a}.hb i{position:absolute;left:41%;top:20%;width:9%;height:9%;border-radius:50%;background:#05040c;box-shadow:calc(var(--d)*.2) calc(var(--d)*-.02) 0 #05040c,calc(var(--d)*.115) calc(var(--d)*.2) 0 calc(var(--d)*.012) #05040c}.hb.go{transition:transform .26s cubic-bezier(.5,0,.8,.6)}.hb.go b{opacity:0}.hb.go i{animation:spin .13s linear infinite;transform-origin:120% 200%}@keyframes spin{to{transform:rotate(-360deg)}}
+.hf{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}.hf svg{width:24px;color:var(--cyan)}.hv{flex:none;display:flex;justify-content:center}.hv .seg{width:220px;border-width:1.5px;opacity:.9}.hv .seg button{min-height:36px;font-size:14px}
+.htb{flex:none;display:flex;align-items:center;gap:16px;text-align:left;min-height:104px;padding:12px 18px;border-radius:18px;color:var(--onb);background:linear-gradient(110deg,var(--b1),var(--b2));box-shadow:var(--glow);border:1px solid color-mix(in srgb,var(--blue) 50%,#fff)}.htb i{width:74px;height:74px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0003}.htb svg{width:50px}.htb b{display:block;font-size:32px;line-height:1.15}.htb span{font-size:15px}
+.htg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:minmax(58px,1fr)}.htg button{display:flex;align-items:center;gap:12px;padding:0 14px;text-align:left;border-radius:14px;border:1px solid var(--edge);background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 14%,var(--panel)),var(--panel) 60%)}.htg svg{width:30px;flex:none;color:var(--cyan)}.htg b{font-size:16px;line-height:1.2}
+@media (prefers-reduced-motion:reduce){.pin{animation:none}}
+@media (max-width:385px){.nums dd{font-size:16px!important;letter-spacing:-.03em}.nums div{padding:0}.nums dd small{font-size:9px}.nums dt{font-size:11.5px}}
+@media (max-width:350px){.nums dd{font-size:14px!important}.nums dt{font-size:10.5px}.htg button{padding:0 8px;gap:8px}.htg b{font-size:14.5px}}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b1f33;color:#fff;border:1px solid #8b97c8;border-radius:24px;padding:10px 20px;font-weight:700;z-index:12;white-space:nowrap}
 @media (max-height:690px){.judge b{font-size:20px}.nums dd{font-size:21px}.judge span.rv{display:none}}
 @media (max-width:350px){.nums dd{font-size:20px}.nums dt{font-size:12px}}
@@ -160,10 +182,10 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightn
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="pinc"><path d="M15 2c4.6 0 7.4 3.6 7.4 8.4 0 4.6-2.6 7.4-2.6 11.600 0 7 8 13.600 8 27 0 10-3.400 18-5.600 25H7.800c-2.200-7-5.600-15-5.600-25 0-13.400 8-20 8-27 0-4.200-2.600-7-2.600-11.600C7.600 5.600 10.400 2 15 2z"/></clipPath></svg>
 <div id="app">
-<header><img src="logo.png" alt="STRIKON"><span id="ver"></span><button id="menuBtn" aria-label="メニューを開く"><i></i><i></i><i></i></button></header>
-<div id="menu" hidden><nav aria-label="メニュー"><button data-g="cam">測る（カメラ）</button><button data-g="score">スコア</button><button data-g="shots">記録</button><button data-g="stat">成績</button><button data-g="badge">バッジ</button><button data-g="day">きょうのまとめ</button><button data-g="lane">オイル状況</button><button data-g="ms">ミッション</button><button data-g="sim">シミュレーター</button><button data-g="tgt">目標ライン</button><button data-g="cmp">2投をくらべる</button><button data-g="balls">マイボール</button><button data-g="oil">オイル</button><button data-g="set">設定</button><button class="cls">閉じる</button></nav></div>
+<header><button id="logo" aria-label="ホームへ"><img src="logo.png" alt="STRIKON"></button><span id="ver"></span><button id="menuBtn" aria-label="メニューを開く"><i></i><i></i><i></i></button></header>
+<div id="menu" hidden><nav aria-label="メニュー"><button data-g="home">ホーム</button><button data-g="cam">測る（カメラ）</button><button data-g="score">スコア</button><button data-g="shots">記録</button><button data-g="stat">成績</button><button data-g="badge">バッジ</button><button data-g="day">きょうのまとめ</button><button data-g="lane">オイル状況</button><button data-g="ms">ミッション</button><button data-g="sim">シミュレーター</button><button data-g="balls">マイボール</button><button data-g="set">設定</button><button class="cls">閉じる</button></nav></div>
 
-<section id="cam" class="view full">
+<section id="cam" class="view full" hidden>
  <div id="flow"><div id="c0" class="tcard"><div class="duo"><div class="lbox"><canvas id="liveLane" role="img" aria-label="上から見たライン"></canvas></div>
   <div id="stage">
     <video id="video" playsinline muted autoplay></video>
@@ -196,18 +218,21 @@ button:active:not(:disabled){transform:translateY(2px) scale(.97);filter:brightn
 <section id="ms" class="view" hidden><div class="list" id="msList"></div></section>
 <section id="tgt" class="view" hidden><div class="list" id="tgtList"></div></section>
 <section id="lane" class="view" hidden><div class="list" id="laneList"></div></section>
-<section id="sim" class="view" hidden><div class="list" id="simList"></div></section>
+<section id="sim" class="view" hidden><div class="duo simd"><div class="lbox"><canvas id="simLane" role="img" aria-label="上から見たライン"></canvas></div><div class="vbox"><canvas id="simCv" role="img" aria-label="投球の3D表示"></canvas><b id="simBdg" role="status" hidden></b></div></div><button class="big" id="simGo" data-snd="1">投げる</button><div class="list" id="simList"></div></section>
+<section id="home" class="view"><div id="homeBox"></div></section>
 <section id="tape" class="view" hidden><div class="list" id="tapeList"></div></section>
 <section id="set" class="view" hidden><div class="list" id="setList"></div><input type="file" id="restore" accept="application/json,.json" hidden></section>
 </div>
 
 <div id="work" hidden><p id="workText"></p><canvas id="workCv"></canvas><progress id="workBar" max="1" value="0"></progress><button class="sub" id="workNo">中止</button></div>
 <script src="mp4fix.js?v=1"></script>
-<script src="sim.js?v=138"></script>
-<script src="sim3d.js?v=138"></script>
+<script src="decode.js?v=139"></script>
+<script src="sim.js?v=139"></script>
+<script src="simse.js?v=139"></script>
+<script src="sim3d.js?v=139"></script>
 <script>
 'use strict';
-const VERSION='1.3.8';
+const VERSION='1.3.9';
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
 const DEF={fl:[.22,.68],fr:[.78,.68],bl:[.43,.50],br:[.57,.50]};   // 手前左右・奥左右（映像に対する割合）
@@ -225,6 +250,7 @@ function clean(o){ // 読み込んだものは、形が正しいものだけを�
   for(const g of Array.isArray(o.games)?o.games.slice(0,1000):[])if(g&&num(g.t,1e12,1e14)&&Array.isArray(g.f)&&g.f.length===10&&g.f.every(F=>Array.isArray(F)&&F.length<4&&F.every(b=>b&&num(b.l,0,1023)&&b.l%1===0)))
     d.games.push({id:txt(g.id,40)||`g${g.t}`,t:g.t,u:num(g.u,1e12,1e14)?g.u:g.t,f:g.f.map(F=>F.map(b=>({l:b.l,q:!!b.q,u:!!b.u,m:!!b.m,g:!!b.g,id:txt(b.id,40)})))});
   d.days={};if(o.days&&typeof o.days==='object')for(const k of Object.keys(o.days).slice(0,4000)){const v=o.days[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object'){const q={p:txt(v.p,60),e:txt(v.e,60),m:txt(v.m,400)};if(q.p||q.e||q.m)d.days[k]=q}}
+  d.sims=(Array.isArray(o.sims)?o.sims:[]).filter(q=>q&&txt(q.name)&&num(q.speed,14,38)&&num(q.rpm,60,600)&&num(q.lay,1,39)&&num(q.spat,1,39)&&num(q.rot,0,88)).slice(0,10).map(q=>({name:txt(q.name,24),hand:q.hand==='left'?'left':'right',speed:q.speed,rpm:q.rpm,lay:q.lay,spat:q.spat,rot:q.rot,k:num(q.k,.3,2)?q.k:1,oil:txt(q.oil,40)||'house',lv:['weak','mid','strong','own','my'].includes(q.lv)?q.lv:'mid',...(q.own&&num(q.own.rg,2,3)&&num(q.own.drg,0,.1)&&num(q.own.mb,0,.1)&&num(q.own.cov,0,1)?{own:{rg:q.own.rg,drg:q.own.drg,mb:q.own.mb,cov:q.own.cov}}:{}),...(txt(q.bid,40)?{bid:txt(q.bid,40)}:{})}));
   d.ms={};if(o.ms&&typeof o.ms==='object')for(const k of Object.keys(o.ms).slice(0,99))if(/^[a-z]{2}[123]$/.test(k)&&num(o.ms[k],1,3))d.ms[k]=Math.floor(o.ms[k]);
   if(o.bd&&typeof o.bd==='object'){d.bd={};for(const k of Object.keys(o.bd).slice(0,99))if(num(o.bd[k],1e12,1e14))d.bd[txt(k,12)]=o.bd[k]}
   d.games.sort((a,b)=>b.t-a.t);d.shots.sort((a,b)=>b.t-a.t);d.n=Math.max(num(o.n,0,1e6)?o.n:0,...d.shots.map(s=>s.n));
@@ -332,7 +358,7 @@ $('third').onclick=()=>{
   if(state==='adjust'){guide=S.guide=sample();save();resetLanes();draw()}
   else if(state==='ready')$('file').click();
   else if(state==='done')shotNow?go('top',{ids:[shotNow.id]}):next();
-  else if(state==='file'){const rec=clipFrom==='rec';closeClip();if(rec&&blob)setState('done');else if(ST.f)history.back();else camOn()}
+  else if(state==='file'){const rec=clipFrom==='rec';closeClip();if(rec&&blob)setState('done');else{if(ST.f)go('cam',{},true);camOn()}}
 };
 $('pickFile').onclick=$('other').onclick=()=>$('file').click();
 function next(){recTok++;dropSeg();blob=null;saved=false;shotNow=null;if(stream)setState('ready');else{$('panel').hidden=true;camOn()}}
@@ -381,9 +407,9 @@ async function stopRec(){ // 「終了」を押したとき
 /* 1投測れたとき */
 function gotShot(e){
   se(e.gutter?'gut':'result');
-  if(PN)gotPins(null);const ov=e.ov;shotNow=addShot(e);if(e.gutter)gotGut(shotNow.id);else waitPins(shotNow.id);blob=null;saved=false;const g=rec,k=recTok;if(g&&g.base!=null)ov.base=g.base;
+  if(PN)gotPins(null);const ov=e.ov;shotNow=addShot(e);if(e.gutter)gotGut(shotNow.id);else waitPins(shotNow.id);blob=null;saved=false;const g=rec,k=recTok,id0=shotNow.id,g0=F0&&F0.g||structuredClone(S.guide),m0=e.mem;if(g&&g.base!=null)ov.base=g.base;
   const finish=async()=>{if(!g||g.drop)return;const v=await endSeg(g);if(rec===g)rec=null;
-    if(v){ov.src=v.b;trimOV()}syncRes();if(k!==recTok)return;if(v)setClip(v);
+    if(v){ov.src=v.b;trimOV();redo(id0,v.b,ov,g0,m0)}syncRes();if(k!==recTok)return;if(v)setClip(v);
     if(state==='rec'&&S.mode==='auto'){try{rec=newSeg()}catch(e){}segT=performance.now()}else if(state==='done')setState('done')};
   if(g){g.hold=true;setTimeout(finish,TAIL)}
   if(S.mode!=='auto'){endWatch();setState('done');return}
@@ -401,7 +427,7 @@ async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;se
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=138');
+  if(worker)return worker;worker=new Worker('analyze.js?v=139');
   worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
@@ -415,6 +441,15 @@ const grab=document.createElement('canvas'),gx=grab.getContext('2d',{willReadFre
 let lanes=[],laneI=0;
 function laneBtn(){$('second').textContent=laneI+1<lanes.length?'となりのレーン':state==='file'?'自動合わせ':'自動で合わせる'}
 function resetLanes(){lanes=[];laneI=0;if(state==='adjust'||state==='file')laneBtn()}
+/* ▲を見つけて、線を細かく直す。はっきり見えない時は、何もしない */
+async function fixArrows(){
+  const V=shown(),st=state,g=structuredClone(guide),W=V.videoWidth,H=V.videoHeight,k0=JSON.stringify(guide);if(!W)return;const f=solve8([[39,0],[0,0],[39,58],[0,58]],[g.fl,g.fr,g.bl,g.br].map(p=>[p[0]*W,p[1]*H]));if(!f)return;
+  const Q=[[40,8],[-1,8],[40,20.5],[-1,20.5]].map(p=>f(...p)),x0=Math.max(0,Math.floor(Math.min(...Q.map(q=>q[0])))),x1=Math.min(W,Math.ceil(Math.max(...Q.map(q=>q[0])))),y0=Math.max(0,Math.floor(Math.min(...Q.map(q=>q[1])))),y1=Math.min(H,Math.ceil(Math.max(...Q.map(q=>q[1]))));if(x1-x0<40||y1-y0<12)return;
+  const w=x1-x0,h=y1-y0,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true}),L=[],file=V===clip,t0=file?clip.currentTime:0;
+  for(let i=0;i<5;i++){if(file){if(i)await seek(t0+i*.09)}else if(i)await pause(70);if(state!==st||shown()!==V)return;x.drawImage(V,x0,y0,w,h,0,0,w,h);const d=x.getImageData(0,0,w,h).data,G=new Uint8Array(w*h);for(let k=0;k<G.length;k++)G[k]=(d[k*4]*77+d[k*4+1]*150+d[k*4+2]*29)>>8;L.push(G.buffer)}
+  if(file)await seek(t0);const q=p=>[p[0]*W-x0,p[1]*H-y0],r=await ask({type:'arrows',L,w,h,guide:{fl:q(g.fl),fr:q(g.fr),bl:q(g.bl),br:q(g.br)}},L);
+  if(!r.ok||state!==st||shown()!==V||JSON.stringify(guide)!==k0)return;const b=p=>[(p[0]+x0)/W,(p[1]+y0)/H],N={};for(const k in r.guide)N[k]=b(r.guide[k]);guide=N;if(state==='adjust'){S.guide=guide;save()}draw();$('tip').textContent='レーンの▲を見つけて、線を細かく合わせました。黄色の▲が重なっているか見てください。';return true;
+}
 function useLane(){const g=lanes[laneI];guide={fl:g.fl.slice(),fr:g.fr.slice(),bl:g.bl.slice(),br:g.br.slice()};if(state==='adjust'){S.guide=guide;save()}draw();laneBtn();$('tip').textContent='線を合わせました。'+(laneI+1<lanes.length?'違うレーンなら「となりのレーン」へ。':'')+'黄色の▲が、レーンの▲と重なっているか見てください。ずれは丸を動かして直せます。'}
 /* 似た結果の組のうち、一番支持の多い組の中央値（q＝映像の縦÷横） */
 function agree(L,q){
@@ -425,7 +460,7 @@ function agree(L,q){
 /* 線を自動で合わせる。見つからなければ、線は動かさない */
 let finding=false;
 async function autoLane(){
-  const V=shown(),st=state;if(finding||!V.videoWidth)return;if(laneI+1<lanes.length){laneI++;return useLane()}finding=true;$('second').disabled=true;$('tip').textContent='レーンをさがしています…';const all=[];
+  const V=shown(),st=state;if(finding||!V.videoWidth)return;if(laneI+1<lanes.length){laneI++;useLane();fixArrows().catch(()=>{});return}finding=true;$('second').disabled=true;$('tip').textContent='レーンをさがしています…';const all=[];
   // 1コマごとに少しずつ違う結果になるので、違うコマ・違う大きさで何度も見つけて、よく一致したものの真ん中を使う
   const K=[1,1.12,.92,1.06],file=V===clip,t0=file?clip.currentTime:0,len=file&&Number.isFinite(clip.duration)?Math.min(1.6,clip.duration/3):1.6;let runs=0;
   try{for(let i=0;i<10;i++){
@@ -438,7 +473,7 @@ async function autoLane(){
     if(file&&state===st&&shown()===V)await seek(t0);
   }catch(e){all.length=0}
   finding=false;$('second').disabled=false;if(state!==st||shown()!==V)return;
-  lanes=all.filter(o=>o.m&&o.L.length>=Math.max(2,runs*.35)).sort((a,b)=>b.s-a.s).slice(0,4).map(o=>o.m.g);laneI=0;if(lanes.length)useLane();else $('tip').textContent='レーンを見つけられませんでした。4つの丸を動かして合わせてください。';
+  lanes=all.filter(o=>o.m&&o.L.length>=Math.max(2,runs*.35)).sort((a,b)=>b.s-a.s).slice(0,4).map(o=>o.m.g);laneI=0;if(lanes.length){useLane();fixArrows().catch(()=>{})}else $('tip').textContent='レーンを見つけられませんでした。4つの丸を動かして合わせてください。';
 }
 
 function closeClip(){if(clip.hidden)return;clip.pause();clip.hidden=true;clip.removeAttribute('src');clip.load();URL.revokeObjectURL(clipUrl);clipUrl='';guide=S.guide;showInfo()}
@@ -478,16 +513,44 @@ async function follow(){
     const[dx,dy,c]=r.d;if(c>14)return'lost';if(Math.hypot(dx,dy)<.7)return'';const g={};for(const k in S.guide)g[k]=[S.guide[k][0]+dx/b.width,S.guide[k][1]+dy/b.height];guide=S.guide=g;save();gRef={d:b,k:refKey()};draw();return'moved'}catch(e){return''}
 }
 /* レーンのまわりだけを切り出して、計算へ送る */
-function openFeed(V,g,max,lag,on,live=false){
-  const W=V.videoWidth,H=V.videoHeight,P={};for(const k in g)P[k]=[g[k][0]*W,g[k][1]*H];
+function feedBox(W,H,g,max){
+  const P={};for(const k in g)P[k]=[g[k][0]*W,g[k][1]*H];
   const fw=P.br[0]-P.bl[0];let x0=Math.max(0,Math.floor(Math.min(P.fl[0],P.bl[0])-fw*.35)),x1=Math.min(W,Math.ceil(Math.max(P.fr[0],P.br[0])+fw*.35));const y0=Math.max(0,Math.floor(Math.min(P.bl[1],P.br[1])-fw*1.7)),y1=Math.min(H,Math.ceil(Math.max(P.fl[1],P.fr[1])+4)),s=Math.min(1,Math.sqrt(max/((x1-x0)*(y1-y0)))),hm=solve8([[39,0],[0,0],[39,58],[0,58]],[P.fl,P.fr,P.bl,P.br]);
   if(hm){x0=Math.max(0,Math.floor(Math.min(x0,hm(48,14)[0])));x1=Math.min(W,Math.ceil(Math.max(x1,hm(-9,14)[0])))}   // ガターも見る
-  const w=Math.round((x1-x0)*s),h=Math.round((y1-y0)*s),q=p=>[(p[0]-x0)*w/(x1-x0),(p[1]-y0)*h/(y1-y0)];
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true}),F={job:++job,pending:0,on,wake:null,fail:null,last:-1,first:null,sh:[],k:(x1-x0)/w,W,H,key:live?JSON.stringify([g,W,H,zNow]):''};
-  getWorker().postMessage({type:'init',w,h,lag,mem:live&&LM&&LM.key===F.key?LM.mem:null,guide:{fl:q(P.fl),fr:q(P.fr),bl:q(P.bl),br:q(P.br)}});
-  F.over=e=>({rg:new Map(),g:{yb:(P.bl[1]+P.br[1])/2/H,yf:(P.fl[1]+P.fr[1])/2/H,wb:(P.br[0]-P.bl[0])/W,wf:(P.fr[0]-P.fl[0])/W},path:e.px.map(q=>[q[0],(x0+q[1]*F.k)/W,(y0+q[2]*F.k)/H]),sh:F.sh,start:e.start,hit:e.hit,base:0,src:null});
+  const w=Math.round((x1-x0)*s),h=Math.round((y1-y0)*s),q=p=>[(p[0]-x0)*w/(x1-x0),(p[1]-y0)*h/(y1-y0)],k=(x1-x0)/w;
+  return{P,x0,y0,x1,y1,w,h,k,W,H,guide:{fl:q(P.fl),fr:q(P.fr),bl:q(P.bl),br:q(P.br)},over:(e,sh)=>({rg:new Map(),g:{yb:(P.bl[1]+P.br[1])/2/H,yf:(P.fl[1]+P.fr[1])/2/H,wb:(P.br[0]-P.bl[0])/W,wf:(P.fr[0]-P.fl[0])/W},path:e.px.map(q=>[q[0],(x0+q[1]*k)/W,(y0+q[2]*k)/H]),sh,start:e.start,hit:e.hit,base:0,src:null})};
+}
+function openFeed(V,g,max,lag,on,live=false){
+  const B=feedBox(V.videoWidth,V.videoHeight,g,max),{x0,y0,x1,y1,w,h,W,H}=B;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true}),F={job:++job,pending:0,on,wake:null,fail:null,last:-1,first:null,sh:[],k:B.k,W,H,g:structuredClone(g),key:live?JSON.stringify([g,W,H,zNow]):''};
+  getWorker().postMessage({type:'init',w,h,lag,mem:live&&LM&&LM.key===F.key?LM.mem:null,guide:B.guide});
+  F.over=e=>B.over(e,F.sh);
   F.send=t=>{if(t<=F.last)return;F.last=t;if(F.first==null)F.first=t;x.drawImage(V,x0,y0,x1-x0,y1-y0,0,0,w,h);const buf=x.getImageData(0,0,w,h).data.buffer;F.pending++;worker.postMessage({type:'frame',job:F.job,t,buf},[buf])};
   return F;
+}
+/* ---------- 動画ファイルを、再生せずに全部のコマで分析する ----------
+   長い動画は、先にとびとびに見て、投げた所の前後だけをくわしく見る。使えない時は false を返す */
+async function runFile(blob,g,o){
+  const alive=o.alive||(()=>true),M=await openMp4(blob);if(!M||!alive())return false;const B=feedBox(M.W,M.H,g,125000),{w,h}=B,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=139');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
+  W.onmessage=({data:m})=>{if(m.type==='can'){yuv=m.yuv;can&&can()}else if(m.type==='did'){pend--;if(m.s)sh.push([m.t,m.s[0]*B.k/M.W,m.s[1]*B.k/M.H]);for(const e of m.ev)emit(e)}else if(m.type==='ended'){for(const e of m.ev)emit(e);ended&&ended()}else if(m.type==='error')bad=new Error(m.message)};W.onerror=()=>bad=new Error('worker');
+  await Promise.race([new Promise(r=>can=r),pause(3000)]);   // 途中で絵の取り出し方が変わらないようにする
+  const emit=e=>{if(e.type==='shot'){got++;if(e.mem)mem=e.mem;e.ov=B.over(e,sh)}if(alive())o.on(e)},run=async segs=>{const all=segs.reduce((s,q)=>s+Math.min(M.dur,q[1])-q[0],0);let past=0;
+    for(const[a,b]of segs){sh=[];W.postMessage({type:'init',w,h,lag:1.6,mem,guide:B.guide});let last=-1;
+      const n=await decodeRun(M,span(M,a-.02,b),(f,t)=>{if(bad)throw bad;if(t<a-.02||t>b||t-last<.0145)return;last=t;pend++;if(o.prog)o.prog((past+t-a)/all);const z=yuv&&copyFrame(f,M,[B.x0,B.y0,B.x1,B.y1]);if(z){const q=chain;return chain=z.then(async m=>{await q;W.postMessage({type:'frame',job:0,t,...m},[m.buf])})}drawFrame(x,f,M,[B.x0,B.y0,B.x1,B.y1],w,h);const d=x.getImageData(0,0,w,h).data.buffer;W.postMessage({type:'frame',job:0,t,buf:d},[d])},async()=>{while(pend>14&&!bad&&alive())await pause(3);if(bad)throw bad},alive);
+      if(!alive())return;if(!n)throw new Error('empty');await chain;await new Promise((ok,no)=>{ended=ok;const k=setInterval(()=>{if(bad||!alive()){clearInterval(k);bad?no(bad):ok()}},200);const f=ended;ended=()=>{clearInterval(k);f()};W.postMessage({type:'end',id:1})});past+=Math.min(M.dur,b)-a}};
+  try{await run(seg);if(!got&&!o.span&&alive()&&!(seg.length===1&&seg[0][0]===0&&seg[0][1]>=M.dur))await run([[0,M.dur+1]]);return true}catch(e){if(got)return true;return false}finally{W.terminate()}
+}
+/* カメラで測った投球を、録画の全部のコマで計算し直す（すぐ出した結果を、あとから正確にする） */
+let redoQ=Promise.resolve();
+function redo(id,blob,ov,g,mem){
+  redoQ=redoQ.then(async()=>{const a=ov.start-ov.base,b=ov.hit-ov.base;if(!byId(id)||!(b>a)||document.hidden)return;let e=null;
+    const ok=await runFile(blob,g,{span:[Math.max(0,b-4.8),b+1.2],mem,alive:()=>!!byId(id)&&state!=='busy',on:q=>{if(q.type==='shot'&&!q.gutter&&Math.abs(q.hit-b)<.6)e=q}}),s=byId(id);
+    if(!ok||!e||!s||s.gt||!e.impact)return;const n=s.entryB,far=Math.abs(e.speed-s.speed)>2.5||Math.abs(e.arrowB-s.arrowB)>3||(s.impact&&Math.abs(e.entryB-n)>4.5);if(far)return;   // すぐ出した結果と大きくちがう時は、使わない
+    const R=(v,d)=>+v.toFixed(d);upd(id,{speed:R(e.speed,2),arrowB:R(e.arrowB,2),arrowOk:e.arrowOk!==false,entryB:R(e.entryB,2),impact:true,ruler:!!e.ruler,p:e.p.filter((_,i)=>i%2===0||i===e.p.length-1),ld:e.land??s.ld??null});trimLane();saveDB();
+    Object.assign(ov,{path:e.ov.path,g:e.ov.g,sh:e.ov.sh,start:e.start,hit:e.hit,base:0,out:null});ov.rg.clear();ov.rp=0;refresh();if(RV&&RV.id===id){RV.stop();RV=null}for(const c of CARDS)if(c.id===id){c.stop();c.fill();if(c.vis)c.play()}
+    if(shotNow&&shotNow.id===id){shotNow=SHOTS.find(x=>x.id===id)||shotNow;if(!$('cam').hidden){fillCur();if(state==='done')$('tip').textContent='録画の全部のコマで計算し直しました。'}syncRes()}
+  }).catch(()=>{});
 }
 let BK=null;
 function addShot(r,v=0){
@@ -518,7 +581,9 @@ async function analyze(){
   setState('busy');$('msg').hidden=false;$('camOn').hidden=$('pickFile').hidden=true;$('bar').hidden=$('cancel').hidden=false;$('bar').value=0;$('msgText').textContent='動画を分析しています…';$('panel').hidden=true;
   const len=Number.isFinite(clip.duration)?clip.duration:secs,got=[],src=clipBlob;let code='notfound',bad=false,me=0,feedOf=null;
   const on=e=>{if(e.type==='shot'){e.ov=feedOf.over(e);e.ov.src=src;got.push(e);if(e.key==null)e.key='';$('msgText').textContent=`動画を分析しています…（${got.length}投見つかりました）`}else if(e.type==='pins'){if(got.length)got.at(-1).pins=e}else if(e.type==='miss'&&e.code!=='notfound')code=e.code;else if(e.type==='short')code='short'};
-  try{
+  me=++job;let direct=false;try{direct=await runFile(src,guide,{alive:()=>me===job,prog:p=>$('bar').value=Math.min(.98,p),on:e=>{feedOf={over:()=>e.ov};on(e)}})}catch(e){}
+  if(me!==job)return;if(!direct){got.length=0;code='notfound'}
+  if(!direct)try{
     const F=feed=feedOf=openFeed(clip,guide,125000,1.6,on);me=F.job;await seek(0);
     await new Promise((ok,no)=>{
       let lt=performance.now(),held=false,over=false;const done=()=>{if(over)return;over=true;clip.pause();clip.onended=null;clearInterval(k);ok()},stop=e=>{if(over)return;over=true;clearInterval(k);no(e)};F.fail=()=>stop(new Error('worker'));
@@ -662,7 +727,7 @@ function angle(s){
 const angText=s=>{const a=angle(s);return a==null?'':`入射角 約${Math.round(a)}度`};
 function paintJudge(box,s){
   const j=judge(s),w=why(s),t=el('b','jt',j?j.t:'判定なし'),x=tgtText(s)||bkText(s),A=[t];t.style.background=JC[j?j.k:'out'];box.className='judge';if(x)A.push(el('p','jk',x));
-  A.push(el('p','jh','原因'),el('p','jp',w.one));if(w.adv&&w.adv.length){const o=el('ol','ja');for(const a of w.adv)o.append(el('li','',a));A.push(el('p','jh','アドバイス'),o)}A.push(el('i','','くわしく ›'));
+  A.push(el('p','jh','原因'),el('p','jp',w.one));const mr=el('i','','くわしく ›');A.at(-2).append(mr);if(w.adv&&w.adv.length){const o=el('ol','ja');for(const a of w.adv)o.append(el('li','',a));A.push(el('p','jh','アドバイス'),o)}
   box.replaceChildren(...A);box.setAttribute('role','button');box.tabIndex=0;box.onclick=()=>{if(state!=='rec'||ST.v!=='cam')whySheet(byId(s.id)||s)};
 }
 /* 安定度：平均と、ふだんのばらつき（標準偏差） */
@@ -677,7 +742,7 @@ function steady(){
 function numbers(s){
   const hit=s.sample||s.impact;
   const an=angle(s),lm=num(s.ld,0,30)?s.ld*.3048:null;
-  return{S:hit?`${s.speed.toFixed(2)}<small> km/h</small>`:NG,R:s.rpm?`${s.rpm}<small> rpm</small>`:NG,T:s.rpm&&hit&&s.speed?`${(s.rpm/60*18.29/(s.speed/3.6)).toFixed(1)}<small> 回転</small>`:NG,A:s.arrowOk===false?NG:mai(boardNo(s.arrowB,s.hand)),O:s.gt?'G<small> 溝</small>':mai(boardNo(outer(s),s.hand)),E:hit?mai(boardNo(s.entryB,s.hand))+(s.ruler===false?'<small>（目安）</small>':''):NG,G:an==null?NG:`${an.toFixed(1)}<small> 度</small>`,L:lm==null||s.id==='sim'?NG:`${lm.toFixed(2)}<small> m ${loftWord(lm)}</small>`};
+  return{S:hit?`${s.speed.toFixed(2)}<small> km/h</small>`:NG,R:s.rpm?`${s.rpm}<small> rpm</small>`:NG,T:s.rpm&&hit&&s.speed?`${(s.rpm/60*18.29/(s.speed/3.6)).toFixed(1)}<small> 回転</small>`:NG,A:s.arrowOk===false?NG:mai(boardNo(s.arrowB,s.hand)),O:s.gt?'G<small> 溝</small>':mai(boardNo(outer(s),s.hand)),E:hit?mai(boardNo(s.entryB,s.hand))+(s.ruler===false?'<small>（目安）</small>':''):NG,G:an==null?NG:`${an.toFixed(1)}<small> 度</small>`,L:lm==null||s.id==='sim'?NG:`${lm.toFixed(2)}<small> m</small>`};
 }
 function drawLane(time,cv,p,mini=false,hand='right',prev=null,shot=null,oil=shot?oilOf(shot.oil):null,p2=null){
   const w=cv.w0||cv.clientWidth,h=cv.h0||cv.clientHeight,r=cv.r0||devicePixelRatio||1;if(!w||!h)return;
@@ -689,7 +754,7 @@ function drawLane(time,cv,p,mini=false,hand='right',prev=null,shot=null,oil=shot
   for(let i=0;i<39;i+=2){c.fillStyle=`rgba(${TL.gr},.07)`;c.fillRect(X(i+1),T,(R-L)/39,B-T)}
   c.strokeStyle=`rgba(${TL.gr},.34)`;c.lineWidth=1;c.font='600 14px system-ui,sans-serif';c.textAlign='center';c.fillStyle=TL.tx;
   for(const n of[5,10,15,20,25,30,35]){const b=hand==='right'?n-.5:39.5-n;c.beginPath();c.moveTo(X(b),Y(56));c.lineTo(X(b),B);c.stroke();if(!mini&&(n%10===0||LW>190))c.fillText(n,X(b),B+18)}
-  c.fillStyle=TL.ar;[4.5,9.5,14.5,19.5,24.5,29.5,34.5].forEach((b,i)=>{const y=Y(15.8-Math.abs(i-3)*1.1),x=X(b);c.beginPath();c.moveTo(x,y-9);c.lineTo(x+4,y+4);c.lineTo(x-4,y+4);c.fill()});
+  c.fillStyle=TL.ar;[4.5,9.5,14.5,19.5,24.5,29.5,34.5].forEach((b,i)=>{const y=Y(15.8-Math.abs(i-3)*.5),x=X(b);c.beginPath();c.moveTo(x,y-9);c.lineTo(x+4,y+4);c.lineTo(x-4,y+4);c.fill()});
   const pin=[[19.5,60],[14,60.87],[25,60.87],[8.2,61.73],[19.5,61.73],[30.8,61.73],[2.6,62.6],[13.9,62.6],[25.1,62.6],[36.4,62.6]];
   for(const[b,f]of pin){c.beginPath();c.arc(X(b),Y(f)-(f-60)*(mini?1.6:4),mini?2.6:5.5,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#ff4d78';c.lineWidth=mini?1:2;c.stroke()}
   const gT=mini?null:cv.tg||(cv.id==='liveLane'?msT():null);if(gT)band(c,tgtPath(gT),(b,f)=>[X(b),Y(f)],S.ms&&!cv.tg?S.ms.w:tw(),2.5);
@@ -819,7 +884,7 @@ function upd(id,o){for(const s of[byId(id),SHOTS.find(x=>x.id===id),shotNow])if(
 const NUMS=[['球速','S'],['RPM','R'],['ピンまで','T'],['着地','L'],['▲スパット','A'],['●一番外','O'],['ピン手前','E'],['入射角','G']];
 function fillNums(dl,s){
   const n=s?numbers(s):{};dl.replaceChildren(...NUMS.map(([t,k])=>{
-    const d=el('div'),v=el('dd');v.innerHTML=!s||n[k]===NG?'－':n[k].replace('約','').replace('（目安）','目安');d.append(el('dt','',t),v);
+    const d=el('div'),v=el('dd');v.innerHTML=!s||n[k]===NG?'－':n[k].replace('約','').replace('（目安）','目安');d.append(el('dt','',k==='L'&&s&&num(s.ld,0,30)&&s.id!=='sim'?`着地 ${loftWord(s.ld*.3048)}`:t),v);
     if(k==='R'&&s&&!s.rpm&&s.id!=='sim'){const o=OV.get(s.id);if(o&&o.src&&s.rpm==null&&!o.rd)v.innerHTML='<small>計測中</small>';else{v.append(el('small','','理由 ›'));d.className='tap';d.setAttribute('role','button');d.tabIndex=0;d.onclick=rpmHelp}}return d}));
 }
 const CARDS=new Set();
@@ -1088,7 +1153,7 @@ function paintLane(){
   const L=$('laneList'),y=L.scrollTop,m=laneMap(),[t,x,nx]=laneWord(m.T),A=[el('h2','','オイル状況（推定）')],c=el('div','card lw');c.append(el('b','',t),el('p','',x));if(nx)c.append(el('p','wn',nx));A.push(c);
   const cv=el('canvas','tgc');cv.setAttribute('role','img');cv.setAttribute('aria-label',`オイル状況の図。${t}`);A.push(cv);const lg=el('p','lg');for(const[k,t]of[['a','元のオイル'],['b','削れた所'],['c','伸びた所']]){const s=el('span',k,t);lg.append(s)}A.push(lg);
   A.push(el('p','note',`きょう測った${m.n}投${m.ex?`と、ほかの人の約${m.ex}投`:''}から考えた図です。${m.o?`「${m.o.name}」をもとにしています。`:'オイル表がないので、よくあるハウス用の形で描いています。'}実際のオイルを測ったものではありません。`));
-  const ob=el('button','sub',m.o?'オイル表を変える':'オイル表を登録する');ob.onclick=()=>go('oil');A.push(ob,el('p','lab','ほかの人の投球'),segOf([['on','入れる'],['off','自分だけ']],oth()?'on':'off',v=>{S.oth=v;save();paintLane()},'ほかの人の投球'));
+  const ob=el('button','sub',m.o?'オイル表を変える':'オイル表を登録する');ob.onclick=()=>go('oil');ob.classList.add('big2');A.push(ob,el('p','lab','ほかの人の投球'),segOf([['on','入れる'],['off','自分だけ']],oth()?'on':'off',v=>{S.oth=v;save();paintLane()},'ほかの人の投球'));
   if(oth()){const two=el('div','two');for(const[k,t,n,u]of[['ppl','このレーンの人数',10,'人'],['gms','いま何ゲーム目',12,'ゲーム目']]){const l=el('label','lab',t),s=el('select');for(let i=1;i<=n;i++){const o=el('option','',i+u);o.value=i;s.append(o)}s.value=S[k]||1;s.onchange=()=>{S[k]=+s.value;save();paintLane()};l.append(s);two.append(l)}A.push(two,el('p','note','人数は、自分も入れて数えます。ほかの人は、よくあるラインで投げたとみなします。'))}
   L.replaceChildren(...A);L.scrollTop=y;requestAnimationFrame(()=>laneDraw(cv,m))}
 
@@ -1125,7 +1190,7 @@ function bestFor(q){if(!q||q.v)return null;const g=DB.games.find(g=>g.f.some(F=>
 /* 目標ラインは、目標を使うミッションの間だけ出す */
 const msT=()=>{const m=msDef(),R=S.ms,g=tgt();return m&&m.g&&!R.done&&R.g?{...R.g,h:S.hand,p:g&&g.a===R.g.a&&g.b===R.g.b?g.p:null}:null};
 function bkText(s){if(!s.bk||s.gt)return'';const a=s.arrowOk===false?null:boardNo(s.arrowB,s.hand)-s.bk[0],b=boardNo(outer(s),s.hand)-s.bk[1];return`${a!=null&&Math.abs(a)<=1&&Math.abs(b)<=1?'一番の球と同じコース':'一番の球とくらべて'}：スパット ${a==null?'－':sg(a)}・一番外 ${sg(b)}`}
-const loftWord=m=>m<.6?'低め':m<1.8?'ふつう':'ロフト気味';
+const loftWord=m=>m<.6?'低め':m<1.8?'ふつう':'ロフト';
 
 /* ---------- アドバイス（試す順） ---------- */
 function advise(key,light,L,mv){
@@ -1144,42 +1209,93 @@ function advise(key,light,L,mv){
     good:['次も同じ立つ位置、同じねらいで'],dir:[`立つ位置を${light?out:inn}へ${mv}枚（ねらいは同じ）`,light?'球速を少し落とす':'球速を少し上げる','スパットを通る向きを、いつもとそろえる']})[key]||[]}
 
 /* ---------- 投球シミュレーター ---------- */
-const SIMD={speed:25,rpm:350,lay:19,spat:13,rot:45,k:1,oil:'house',lv:'mid',view:'aud'};let SM=null,simA=0,simMore=false;
+const SIMD={speed:25,rpm:350,lay:19,spat:13,rot:45,k:1,oil:'house',lv:'mid',cam:'beh'},SIMV=[['beh','投球者'],['aud','観客席'],['pin','ピンの横'],['big','大迫力']];let SM=null,simA=0,simMore=false,simHush=null;
 const sim=()=>({...SIMD,...(S.sim||{})}),simSet=o=>{S.sim={...sim(),...o};save()};
-function simBall(m){const b=BALLS[m.lv]||BALLS.mid;return m.lv==='own'&&m.own?{rg:Math.min(2.85,Math.max(2.4,m.own.rg||2.53)),drg:Math.min(.08,Math.max(0,m.own.drg||0)),mb:Math.min(.05,Math.max(0,m.own.mb||0)),cov:Math.min(1,Math.max(0,m.own.cov??.5))}:b}
+const simOwn=()=>DB.balls.find(b=>b.id===sim().bid)||DB.balls.find(b=>b.id===S.ball)||DB.balls[0];
+/* 登録したボール → 計算に使う数字。入っていない所は「ふつう」で補う */
+function ballNums(b){const f=(v,a,z)=>{const n=parseFloat(v);return isFinite(n)&&n>=a&&n<=z?n:null},c=`${b.cover||''} ${b.finish||''}`,rg=f(b.rg,2.2,3),drg=f(b.drg,0,.12),mb=f(b.mb,0,.08),cv=/つや消|アブラ|サンド|sand|abralon|[^\d](500|1000|2000)(?!\d)/i.test(c)?.85:/ポリ|つや出|polish|プラ|plastic/i.test(c)?.2:c.trim()?.5:null;return{rg:Math.min(2.85,Math.max(2.4,rg??BALLS.mid.rg)),drg:Math.min(.08,drg??BALLS.mid.drg),mb:Math.min(.05,mb??BALLS.mid.mb),cov:cv??.5,no:[rg==null&&'RG',drg==null&&'ΔRG',cv==null&&'表面の仕上げ'].filter(Boolean)}}
+function simBall(m){const b=BALLS[m.lv]||BALLS.mid;if(m.lv==='my'){const q=simOwn();return q?ballNums(q):BALLS.mid}return m.lv==='own'&&m.own?{rg:Math.min(2.85,Math.max(2.4,m.own.rg||2.53)),drg:Math.min(.08,Math.max(0,m.own.drg||0)),mb:Math.min(.05,Math.max(0,m.own.mb||0)),cov:Math.min(1,Math.max(0,m.own.cov??.5))}:b}
 function simOil(m){if(m.oil==='now'){const q=laneMap();return Float32Array.from(q.W,(v,i)=>Math.min(1,Math.max(0,parseInt(q.g[i],16)/15+v)))}const o=oilOf(m.oil);return o?oilHex(o.g):oilType(m.oil)}
 function simRun(){const m=sim(),L=S.hand==='left',b=n=>L?39.5-n:n-.5,p={speed:m.speed,rpm:m.rpm,lay:b(m.lay),spat:b(m.spat),rot:m.rot,k:m.k,hand:S.hand,ball:simBall(m),oil:simOil(m)},r=throwBall(p),q=pins(r),pd=r.gut?0:q.n,e=Math.min(39,Math.max(0,r.entry));
-  return SM={m,p,r,q,s:{id:'sim',t:Date.now(),v:1,hand:S.hand,speed:r.avg||m.speed,rpm:m.rpm,arrowB:b(m.spat),arrowOk:!r.gut||r.fell>16,entryB:r.gut?r.gut===1?0:39:e,impact:!r.gut,ruler:true,p:r.p,gt:r.gut||0,gf:r.fell??null,ld:0,pd,pq:false,tk:null,bk:null,oil:'',bn:''}}}
-function simTheme(){const h=TL,x=TC.light||/^#[d-f]/.test(TL.t);return{lane:x?TL.m:'#a9713a',side:x?TL.b:'#6b4524',app:'#8a5a2e',oil:TL.oil.join(','),arrow:'#2a1a10',line:TL.l1+'cc',ball:[TC.blue,TC.b2],mask:/^#[d-f]/i.test(TC.panel)?'#1f2a44':TC.panel,edge:TL.edge}}
-function simFrame(t){ // t＝投げてからの秒
-  const o=SM,cv=$('simCv');if(!o||!cv)return;const r=o.r,k=t<=r.t?r.p.findIndex(z=>z[0]>=t):-1;let B,P=PIN.map(p=>[p[0],p[1],0,0,0]),path=r.p;
+  const fx=r.gut?(r.p.find(z=>z[1]>=r.fell)||r.p.at(-1))[0]:null,slow=8,hold=r.gut?0:pd===10?3.4:2.4;   // 大迫力：スローで見せる長さ（実際の秒）
+  return SM={m,p,r,q,fx,slow,hold,s:{id:'sim',t:Date.now(),v:1,hand:S.hand,speed:r.avg||m.speed,rpm:m.rpm,arrowB:b(m.spat),arrowOk:!r.gut||r.fell>16,entryB:r.gut?r.gut===1?0:39:e,impact:!r.gut,ruler:true,p:r.p,gt:r.gut||0,gf:r.fell??null,ld:0,pd,pq:false,tk:null,bk:null,oil:'',bn:''}}}
+function simTheme(){const x=TC.light||/^#[d-f]/.test(TL.t);return{lane:x?TL.m:'#a9713a',side:x?TL.b:'#6b4524',app:'#8a5a2e',oil:TL.oil.join(','),arrow:'#2a1a10',line:TL.l1+'cc',ball:[TC.blue,TC.b2],mask:/^#[d-f]/i.test(TC.panel)?'#1f2a44':TC.panel,edge:TL.edge}}
+/* 実際の時間 → 投球の時間（大迫力だけ、当たる瞬間がゆっくりになる） */
+function simClock(o,w){if(sim().cam!=='big'||o.r.gut)return w;const a=o.r.t-.02,b=a+o.hold;return w<=a?w:w<=b?a+(w-a)/o.slow:a+o.hold/o.slow+(w-b)}
+function simBig(o,t,w){const side=S.hand==='left'?1:-1;if(o.r.gut)return{side,gut:1,k:(t-o.fx+.35)/.8,a:0,t:w};const T=o.r.t,a=T-.02,k=(t-(T-.52))/.44,u=Math.max(0,(w-a)/(o.hold+1.4));return{side,k,a:Math.min(1,u),t:w,shake:w>a?Math.exp(-(w-a)*2.6)*1.1:Math.max(0,k)*.12,flash:w>a?Math.exp(-(w-a)*9):0}}
+function simFrame(w){ // w＝投げてからの、実際の秒
+  const o=SM,cv=$('simCv');if(!o||!cv)return;const t=simClock(o,w),r=o.r,k=t<=r.t?r.p.findIndex(z=>z[0]>=t):-1;let B,P=PIN.map(p=>[p[0],p[1],0,0,0]),path=r.p;
   if(k>=0){const a=r.p[Math.max(0,k-1)],b=r.p[k],u=(t-a[0])/((b[0]-a[0])||1),x=a[2]+(b[2]-a[2])*u,y=a[1]+(b[1]-a[1])*u;B=[x*BD,y*FT,r.gut&&(x<-.4||x>39.4)?-.05:0];path=[...r.p.slice(0,k),[t,y,x]]}
-  else if(r.gut){const y=59.4*FT+(t-r.t)*r.vy;B=[(r.gut===1?-1.6:40.6)*BD-0,y,y>DECK+1?-.05-(y-DECK-1):-.05]}
-  else{const F=o.q.F,i=Math.min(F.length-1,Math.floor((t-r.t)*60));if(F[i]){B=F[i].b;P=F[i].p}}
-  const rot=o.p.rot*Math.PI/180,sd=S.hand==='left'?1:-1;scene3(cv,{view:o.m.view,oil:o.p.oil,lay:o.p.lay*BD,theme:simTheme(),path,ball:B||[0,99,-9],phase:o.p.rpm/60*6.283*t,axis:[-Math.cos(rot),sd*Math.sin(rot),0],pins:P,prog:Math.min(1,(B?B[1]:DECK)/DECK)});
+  else if(r.gut){const y=59.4*FT+(t-r.t)*r.vy;B=[(r.gut===1?-1.6:40.6)*BD,y,y>DECK+1?-.05-(y-DECK-1):-.05]}
+  else{const F=o.q.F,f=Math.max(0,(t-r.t)*60),i=Math.min(F.length-1,Math.floor(f)),n=F[Math.min(F.length-1,i+1)],u=Math.min(1,f-i),mix=(a,b)=>a.map((v,j)=>v+(b[j]-v)*u);if(F[i]){B=mix(F[i].b,n.b);P=F[i].p.map((p,j)=>mix(p,n.p[j]))}}
+  const rot=o.p.rot*Math.PI/180,sd=S.hand==='left'?1:-1,V=sim().cam;scene3(cv,{view:V,big:V==='big'&&simOn?simBig(o,t,w):null,oil:o.p.oil,lay:o.p.lay*BD,theme:simTheme(),path,ball:B||[0,99,-9],phase:o.p.rpm/60*6.283*t,axis:[-Math.cos(rot),sd*Math.sin(rot),0],pins:P,prog:Math.min(1,(B?B[1]:DECK)/DECK)});
   const lc=$('simLane');if(lc)drawLane(t,lc,r.p,false,S.hand,null,o.s,{id:'sim'+o.m.oil+o.key,g:o.hex})}
+let simOn=false;
+const simPrep=()=>{const o=simRun();o.key=Date.now();o.hex=Array.from(o.p.oil,v=>Math.round(Math.min(1,v)*15).toString(16)).join('');oilCv.clear();return o};
+function simStop(){cancelAnimationFrame(simA);simOn=false;if(simHush){simHush();simHush=null}}
 function simPlay(){
-  cancelAnimationFrame(simA);const o=simRun();o.key=Date.now();o.hex=Array.from(o.p.oil,v=>Math.round(Math.min(1,v)*15).toString(16)).join('');oilCv.clear();se('start');$('simRes').replaceChildren(el('p','note','転がっています…'));let s=0,h=false;const end=o.r.t+(o.r.gut?.9:2.3);
-  const f=n=>{if(!$('simCv')||ST.v!=='sim'||SM!==o)return;s=s||n;const t=(n-s)/1000;simFrame(Math.min(end,t));if(!h&&t>=o.r.t){h=true;se(o.r.gut?'gut':o.s.pd===10?'strike':'result');simResult()}if(t<end)simA=requestAnimationFrame(f)};simA=requestAnimationFrame(f)}
-function simResult(){const o=SM,b=$('simRes');if(!o||!b)return;const s=o.s,j=judge(s),nd=el('dl','nums'),left=[1,2,3,4,5,6,7,8,9,10].filter(n=>!o.q.down.includes(n)),t=el('b','jt',`${j?j.t:''}　${s.gt?'0本':s.pd===10?'ストライク！':`${s.pd}本`}`);t.style.background=JC[j?j.k:'out'];fillNums(nd,s);
-  const x=el('div','judge');x.append(t);if(!s.gt&&left.length)x.append(el('p','jp',`残り：${left.join('・')}番ピン`));const bt=[];if(o.r.rollAt)bt.push(`約${wLen(o.r.rollAt)}の所で、すべりが終わって転がりに変わりました`);const f=feat(s);if(f.bf)bt.push(`曲がり始めは約${wLen(f.bf)}の所です`);if(bt.length)x.append(el('p','jp',bt.join('。')+'。'));b.replaceChildren(x,nd)}
+  simStop();const o=simPrep(),big=sim().cam==='big',slow=big&&!o.r.gut;simOn=true;$('simBdg').hidden=true;$('simRes').replaceChildren();const end=o.r.t+(slow?o.hold+1.7:o.r.gut?1:2.3);let s=0,h=false,z=false;
+  if(S.snd!=='off'&&AC)try{if(AC.state!=='running')AC.resume();simHush=simSound(AC,acOut,{view:sim().cam,T:o.r.t,fell:o.fx,gut:o.r.gut,slow:o.slow,hold:slow?o.hold:0,down:o.s.pd,end})}catch(e){}
+  const buzz=v=>{if(S.vib!=='off'&&navigator.vibrate)try{navigator.vibrate(v)}catch(e){}},at=o.r.gut?o.fx:o.r.t,show=o.r.gut?o.r.t:slow?o.r.t+o.hold+.35:o.r.t+.75;
+  const f=n=>{if(!$('simCv')||ST.v!=='sim'||SM!==o)return;s=s||n;const w=(n-s)/1000;simFrame(Math.min(end,w));if(!z&&w>=at){z=true;buzz(o.r.gut?[60,40,90]:o.s.pd===10?(big?[180,60,90,50,60,40,240]:[70,40,70,40,160]):[90,30,40])}if(!h&&w>=show){h=true;simResult()}if(w<end)simA=requestAnimationFrame(f);else simOn=false};simA=requestAnimationFrame(f)}
+function simResult(){const o=SM,b=$('simRes'),g=$('simBdg');if(!o||!b)return;const s=o.s,j=judge(s),nd=el('dl','nums'),left=[1,2,3,4,5,6,7,8,9,10].filter(n=>!o.q.down.includes(n));g.textContent=`${j?j.t:''}　${s.gt?'0本':s.pd===10?'ストライク！':`${s.pd}本`}`;g.style.background=JC[j?j.k:'out'];g.hidden=false;fillNums(nd,s);
+  const x=el('div','judge');if(!s.gt&&left.length)x.append(el('p','jp',`残り：${left.join('・')}番ピン`));const bt=[];if(o.r.rollAt)bt.push(`約${wLen(o.r.rollAt)}の所で、すべりが終わって転がりに変わりました`);const f=feat(s);if(f.bf)bt.push(`曲がり始めは約${wLen(f.bf)}の所です`);if(bt.length)x.append(el('p','jp',bt.join('。')+'。'));b.replaceChildren(nd,...x.children.length?[x]:[])}
 function simFrom(id){const s=byId(id);if(!s)return;const h=s.hand,n=b=>h==='left'?39.5-b:b+.5,P=s.p.filter(q=>q[1]<=20),a=P[0],b=P.at(-1),sl=(b[2]-a[2])/((b[1]-a[1])||1),lay=a[1]<3?a[2]:s.arrowB-sl*15;S.hand=h;const m=sim(),o={speed:s.impact?s.speed:m.speed,rpm:s.rpm||m.rpm,lay:Math.min(39,Math.max(1,Math.round(n(lay)*2)/2)),spat:Math.min(39,Math.max(1,Math.round(n(s.arrowB)*2)/2))};simSet(o);
   const M=sim(),bb=q=>h==='left'?39.5-q:q-.5,F=fitShot({speed:M.speed*1.045,rpm:M.rpm,lay:bb(M.lay),spat:bb(M.spat),hand:h,ball:simBall(M),oil:simOil(M)},s.p);simSet({rot:Math.round(F.rot),k:+F.k.toFixed(2),speed:+M.speed.toFixed(1),from:id});toast(F.e<2?'この投球に近い動きになりました':'この投球とは、少しちがう動きになります');paintSim();simPlay()}
+/* 数値のバー：つまみを横に動かした時だけ変わる。上下になぞった時は、画面のスクロール */
+function slider(t,v,a,b,st,f,on,done,note){
+  const l=el('div','sl'),h=el('span'),val=el('b','',f(v)),w=el('div','slw'),r=el('div','slr'),i=el('input'),m=el('button','','−'),p=el('button','','＋'),dg=String(st).split('.')[1]?.length||0,set=x=>{x=+Math.min(b,Math.max(a,Math.round((x-a)/st)*st+a)).toFixed(dg);if(x===v)return;v=x;i.value=v;val.textContent=f(v);on(v)};
+  i.type='range';i.min=a;i.max=b;i.step=st;i.value=v;i.setAttribute('aria-label',t);i.oninput=()=>{const x=+i.value;v=null;set(x)};i.onchange=()=>done();m.setAttribute('aria-label',`${t}を減らす`);p.setAttribute('aria-label',`${t}を増やす`);m.onclick=()=>{set(v-st);done()};p.onclick=()=>{set(v+st);done()};
+  let d=null;r.onpointerdown=e=>{const R=r.getBoundingClientRect(),x=R.left+12+(R.width-24)*(v-a)/(b-a);if(Math.abs(e.clientX-x)>32)return;d={id:e.pointerId,x:e.clientX,y:e.clientY,v,w:R.width-24,go:false}};
+  r.onpointermove=e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.go){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){d=null;return}if(Math.abs(dx)<7)return;d.go=true;d.x=e.clientX;try{r.setPointerCapture(d.id)}catch(x){}return}set(d.v+dx/d.w*(b-a))};
+  const up=()=>{if(d&&d.go)done();d=null};r.onpointerup=up;r.onpointercancel=up;h.append(el('span','',t),val);r.append(i);w.append(m,r,p);l.append(h,w);if(note)l.append(el('small','',note));return l}
+const SIMK=['speed','rpm','lay','spat','rot','k','oil','lv','own','bid'];
+function simSave(){
+  const L=DB.sims||(DB.sims=[]);if(L.length>=10){toast('保存できるのは10個までです');return}const m=sim(),o=el('div'),d=el('div'),f=el('form'),i=el('input'),ok=el('button','big','保存'),no=el('button','sub','閉じる');o.id='sheet';o.setAttribute('role','dialog');o.setAttribute('aria-label','設定を保存');i.maxLength=24;i.value=`${m.speed}km/h・${m.rpm}rpm`;const l=el('label','','名前');l.append(i);no.type='button';no.onclick=()=>history.back();
+  f.onsubmit=e=>{e.preventDefault();const q={name:i.value.trim()||'設定',hand:S.hand};for(const k of SIMK)if(m[k]!=null)q[k]=m[k];DB.sims=[...L,q];if(!saveDB())DB.sims=L;history.back()};f.append(el('h2','','いまの設定を保存'),l,ok,no);d.append(f);o.append(d);document.body.append(o);ovl(()=>{o.remove();paintSim()})}
 function paintSim(){
-  const L=$('simList'),y=L.scrollTop,m=sim(),A=[el('h2','','投球シミュレーター')],bt=(c,t,f)=>{const b=el('button',c,t);b.onclick=f;return b};
-  const duo=el('div','duo simd'),lb=el('div','lbox'),lc=el('canvas'),vb=el('div','vbox'),cv=el('canvas');lc.id='simLane';cv.id='simCv';lb.append(lc);vb.append(cv);duo.append(lb,vb);A.push(segOf([['aud','観客席'],['beh','投げる人の後ろ'],['pin','ピンの横']],m.view,v=>{simSet({view:v});paintSim();if(SM){SM.m.view=v}simIdle()},'3Dの見る場所'),duo);
-  const res=el('div');res.id='simRes';A.push(bt('big','投げる',simPlay),res);
-  const sl=(k,t,a,b,st,f,note)=>{const l=el('label','sl'),h=el('span'),v=el('b','',f(m[k])),i=el('input');i.type='range';i.min=a;i.max=b;i.step=st;i.value=m[k];h.append(el('span','',t),v);i.oninput=()=>{v.textContent=f(+i.value);simSet({[k]:+i.value,from:''});if(k==='rot')simSet({k:1})};i.onchange=()=>simIdle();l.append(h,i);if(note)l.append(el('small','',note));A.push(l)};
-  A.push(el('h2','','投げ方'));const R=DB.shots.filter(s=>s.p.length>5&&!s.gt&&s.arrowOk!==false).slice(0,40);if(R.length){const l=el('label','lab','自分の記録から入れる'),s=el('select');s.append(el('option','','選んでください'));s.firstChild.value='';for(const q of R){const o=el('option','',`${when(q.t)}　${q.impact?Math.round(q.speed)+'km/h':'－'}${q.rpm?`・${q.rpm}rpm`:''}`);o.value=q.id;s.append(o)}s.value=R.some(q=>q.id===m.from)?m.from:'';s.onchange=()=>simFrom(s.value);l.append(s);A.push(l)}
-  A.push(segOf([['right','右投げ'],['left','左投げ']],S.hand,v=>{S.hand=v;save();paintSim();simIdle()},'投げる手'));
+  const L=$('simList'),y=L.scrollTop,m=sim(),A=[],bt=(c,t,f)=>{const b=el('button',c,t);b.onclick=f;return b},idle=()=>simIdle();
+  const res=el('div');res.id='simRes';A.push(res,el('h2','','投げ方'));const R=DB.shots.filter(s=>s.p.length>5&&!s.gt&&s.arrowOk!==false).slice(0,40);if(R.length){const l=el('label','lab','自分の記録から入れる'),s=el('select');s.append(el('option','','選んでください'));s.firstChild.value='';for(const q of R){const o=el('option','',`${when(q.t)}　${q.impact?Math.round(q.speed)+'km/h':'－'}${q.rpm?`・${q.rpm}rpm`:''}`);o.value=q.id;s.append(o)}s.value=R.some(q=>q.id===m.from)?m.from:'';s.onchange=()=>simFrom(s.value);l.append(s);A.push(l)}
+  A.push(segOf([['right','右投げ'],['left','左投げ']],S.hand,v=>{S.hand=v;save();paintSim()},'投げる手'));
+  const sl=(k,t,a,b,st,f,note)=>A.push(slider(t,m[k],a,b,st,f,v=>{simSet({[k]:v,from:''});if(k==='rot')simSet({k:1})},idle,note));
   sl('speed','球速',14,38,.5,v=>`${v}km/h`);sl('rpm','RPM',60,600,10,v=>`${v}rpm`);sl('lay','立つ位置（ボールを置く枚数）',1,39,.5,v=>`${v}枚目`);sl('spat','ねらうスパット',1,39,.5,v=>`${v}枚目`);sl('rot','回転の向き',0,88,1,v=>v<15?`${v}度（ほぼまっすぐ）`:v<40?`${v}度（少し横）`:v<65?`${v}度（ななめ）`:`${v}度（強く横）`,'0度＝まっすぐ前、90度＝真横の回転');
-  A.push(el('h2','','オイル'));const o=el('select');for(const[v,t]of[...OILS.map(o=>[o[0],`${o[1]}（${o[2]}フィート）`]),['now','いまのオイル状況（推定）'],...(DB.oils||[]).map(o=>[o.id,o.name])]){const x=el('option','',t);x.value=v;o.append(x)}o.value=m.oil;if(o.selectedIndex<0)o.value='house';o.setAttribute('aria-label','オイル');o.onchange=()=>{simSet({oil:o.value});simIdle()};A.push(o);
-  A.push(el('h2','','ボール'),segOf([['weak','曲がり弱め'],['mid','ふつう'],['strong','曲がり強め']],m.lv==='own'?'':m.lv,v=>{simSet({lv:v});paintSim();simIdle()},'ボールの曲がりやすさ'),bt('sub',simMore?'詳細を閉じる':m.lv==='own'?'詳細（数字で設定中）':'詳細（RG・ΔRGなど）',()=>{simMore=!simMore;paintSim();simIdle()}));
-  if(simMore){const w=m.lv==='own'?m.own||{}:simBall(m),two=el('div','two'),own=o=>{simSet({lv:'own',own:{...simBall(sim()),...o}});simIdle()};const D=DB.balls.filter(b=>parseFloat(b.rg));if(D.length){const l=el('label','lab','マイボールの数字を使う'),s=el('select');s.append(el('option','','選んでください'));for(const b of D){const x=el('option','',b.name);x.value=b.id;s.append(x)}s.onchange=()=>{const b=D.find(b=>b.id===s.value);if(!b)return;const c=`${b.cover} ${b.finish}`;own({rg:parseFloat(b.rg),drg:parseFloat(b.drg)||0,mb:parseFloat(b.mb)||0,cov:/つや消|アブラ|サンド|sand|abralon|[^\d](500|1000|2000)(?!\d)/i.test(c)?.85:/ポリ|つや出|polish|プラ|plastic/i.test(c)?.2:.5});paintSim()};l.append(s);A.push(l)}
+  A.push(el('h2','','オイル'));const o=el('select');for(const[v,t]of[...OILS.map(o=>[o[0],`${o[1]}（${o[2]}フィート）`]),['now','いまのオイル状況（推定）'],...(DB.oils||[]).map(o=>[o.id,o.name])]){const x=el('option','',t);x.value=v;o.append(x)}o.value=m.oil;if(o.selectedIndex<0)o.value='house';o.setAttribute('aria-label','オイル');o.onchange=()=>{simSet({oil:o.value});idle()};A.push(o);
+  const sb=segOf([['weak','弱め'],['mid','ふつう'],['strong','強め'],['my','マイボール']],m.lv==='own'?'':m.lv,v=>{simSet({lv:v});simMore=false;paintSim()},'ボールの曲がりやすさ');sb.classList.add('s4');A.push(el('h2','','ボール（曲がりやすさ）'),sb);
+  if(m.lv==='my'){if(!DB.balls.length)A.push(el('p','note','ボールがまだ登録されていません。登録するまでは「ふつう」で計算します。'),bt('sub','マイボールを登録する',()=>go('log',{lv:'balls'})));
+    else{const s=el('select'),q=simOwn();for(const b of DB.balls){const x=el('option','',b.name);x.value=b.id;s.append(x)}s.value=q.id;s.setAttribute('aria-label','マイボール');s.onchange=()=>{simSet({bid:s.value});paintSim()};const n=ballNums(q),r=el('div','myb');if(q.img){const i=el('img','bim');i.src=q.img;i.alt='';r.append(i)}r.append(el('p','note',`RG ${n.rg}・ΔRG ${n.drg}・MB ${n.mb}${n.no.length?`（${n.no.join('・')}は未入力なので「ふつう」の数字）`:''}`));A.push(s,r)}}
+  else A.push(bt('sub',simMore?'詳細を閉じる':m.lv==='own'?'詳細（数字で設定中）':'詳細（RG・ΔRGなど）',()=>{simMore=!simMore;paintSim()}));
+  if(simMore&&m.lv!=='my'){const w=m.lv==='own'?m.own||{}:simBall(m),two=el('div','two'),own=o=>{simSet({lv:'own',own:{...simBall(sim()),...o}});idle()};
     for(const[k,t,a,b,st]of[['rg','RG',2.4,2.85,.001],['drg','ΔRG',0,.08,.001],['mb','MB',0,.05,.001]]){const l=el('label','lab',t),i=el('input');i.type='number';i.inputMode='decimal';i.min=a;i.max=b;i.step=st;i.value=w[k];i.onchange=()=>{const v=parseFloat(i.value);if(!isFinite(v)){i.value=w[k];return}const z=Math.min(b,Math.max(a,v));i.value=z;own({[k]:z})};l.append(i);two.append(l)}const l=el('label','lab','表面の仕上げ'),s=el('select');for(const[v,t]of[[.1,'つや出し（奥で曲がる）'],[.35,'半つや'],[.6,'ふつう'],[.95,'つや消し（早く曲がる）']]){const x=el('option','',t);x.value=v;s.append(x)}s.value=[.1,.35,.6,.95].reduce((p,q)=>Math.abs(q-(w.cov??.5))<Math.abs(p-(w.cov??.5))?q:p);s.onchange=()=>own({cov:+s.value});l.append(s);two.append(l);A.push(two,el('p','note','RGが小さいほど早く回り始め、ΔRGが大きいほどよく曲がります。MBが大きいほど、曲がり方が急になります。'))}
-  A.push(el('p','note','過去の投球の動きに合わせて作った、計算上の目安です。同じ投げ方でも、本物のレーンとは曲がり方や倒れ方がちがいます。'));L.replaceChildren(...A);L.scrollTop=y;cancelAnimationFrame(simA);simA=requestAnimationFrame(simIdle)}
+  const rw=el('div','row');rw.append(bt('sub','最初の数値に戻す',()=>{S.sim={cam:sim().cam};save();simMore=false;paintSim();toast('最初の数値に戻しました')}),bt('sub','この設定を保存',simSave));A.push(el('h2','','設定の保存'),rw);
+  for(const q of DB.sims||[]){const r=el('div','item'),a=el('button'),x=el('button','del','消す');a.append(el('b','',q.name),el('span','',`${q.hand==='left'?'左':'右'}投げ`),el('span','',`${q.speed}km/h・${q.rpm}rpm・${q.lay}枚目から${q.spat}枚目`));a.firstChild.style.whiteSpace='normal';a.onclick=()=>{S.hand=q.hand;const n={cam:sim().cam};for(const k of SIMK)if(q[k]!=null)n[k]=q[k];S.sim=n;save();paintSim();L.scrollTop=0;toast(`「${q.name}」を呼び出しました`)};x.onclick=()=>{if(!confirm(`「${q.name}」を消しますか？`))return;DB.sims=DB.sims.filter(z=>z!==q);saveDB();paintSim()};x.setAttribute('aria-label',`${q.name}を消す`);r.append(a,x);A.push(r)}
+  const sv=segOf(SIMV,m.cam,v=>{simSet({cam:v});paintSim()},'カメラ');sv.classList.add('s4');A.push(el('h2','','カメラ'),sv,el('p','note','過去の投球の動きに合わせて作った、計算上の目安です。同じ投げ方でも、本物のレーンとは曲がり方や倒れ方がちがいます。'));L.replaceChildren(...A);L.scrollTop=y;simStop();simA=requestAnimationFrame(simIdle)}
 /* 投げる前の絵 */
-function simIdle(){if(ST.v!=='sim'||!$('simCv'))return;cancelAnimationFrame(simA);const o=simRun();o.key=Date.now();o.hex=Array.from(o.p.oil,v=>Math.round(Math.min(1,v)*15).toString(16)).join('');oilCv.clear();if($('simRes'))$('simRes').replaceChildren();simFrame(0)}
+function simIdle(){if(ST.v!=='sim'||!$('simCv'))return;simStop();simPrep();$('simBdg').hidden=true;if($('simRes'))$('simRes').replaceChildren();simFrame(0)}
+$('simGo').onclick=simPlay;
+
+/* ---------- ホーム画面 ----------
+   ピン型：10本のピンがメニュー、下のボールが「測る」。タイル型：四角いボタン。どちらも同じ中身 */
+const ICO={cam:'<circle cx="12" cy="12" r="8.500"/><circle cx="9.500" cy="8.500" r="1"/><circle cx="13" cy="7.600" r="1"/><circle cx="12.200" cy="11" r="1.200"/>',score:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 5v14M15 5v14"/>',shots:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',stat:'<path d="M4 20V4M4 20h16M7.500 15l4-5 3.500 3 5-7"/>',badge:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500 7 21l5-2.700L17 21l-1.500-7.500"/>',day:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',lane:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M9.500 15a2.700 2.700 0 0 0 2.500 2.500"/>',ms:'<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1"/>',sim:'<path d="M9 3h6l5 18H4z"/><path d="M12 7c2 4-3 6-1 11"/>',balls:'<circle cx="10" cy="10" r="6.500"/><path d="M15.500 14a4.500 4.500 0 1 1-4 5"/><circle cx="8.500" cy="8" r=".8"/><circle cx="11" cy="7.300" r=".8"/>',set:'<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/>',file:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.500v5l4.500-2.500z"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const HM=[['stat','成績'],['badge','バッジ'],['day','まとめ'],['set','設定'],['balls','マイボール'],['lane','オイル状況'],['ms','ミッション'],['shots','記録'],['sim','シミュ\nレーター'],['score','スコア']],HN={balls:'マイボール',lane:'オイル状況',sim:'シミュレーター',day:'きょうのまとめ'};   // 後ろの列（4本）から、1番ピンまで
+function openMenu(g){if(g==='day'){if(!dayRows().some(d=>d.k===today())){toast('きょうの記録は、まだありません');return false}go('log',{lv:'day',k:today()});return true}const q=['stat','badge','balls','shots'].includes(g);go(q?'log':g,q?{lv:g}:{});return true}
+function goCam(){go('cam');if(state==='off')camOn()}
+let hmT=0;
+function paintHome(){
+  const B=$('homeBox'),tile=S.home==='tile',G=DB.games.filter(over),D=G.filter(g=>g.t>=Date.now()-30*864e5).map(total),A=[],top=el('div','hs');hmT=0;
+  const cell=(t,v,s)=>{const d=el('button');d.append(el('span','',t),el('b','',v),el('small','',s));return d},a=cell('前回のスコア',G[0]?total(G[0]):'－',G[0]?when(G[0].t).split(' ')[0]:'まだありません'),b=cell('アベレージ',D.length?(D.reduce((x,y)=>x+y)/D.length).toFixed(1):'－','この30日間');a.onclick=()=>G[0]?go('score',{g:G[0].id}):go('score');b.onclick=()=>go('log',{lv:'stat'});top.append(a,b);A.push(top);
+  const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches,past=el('button','sub hf');past.innerHTML=ico('file');past.append('過去の動画を分析する');past.onclick=()=>$('file').click();
+  if(tile){
+    const m=el('button','htb');m.innerHTML=`<i>${ico('cam')}</i>`;const t=el('div');t.append(el('b','','測る'),el('span','','カメラで投球を分析'));m.append(t);m.onclick=goCam;const g=el('div','htg');for(const[k,n]of[...HM].reverse()){const b=el('button');b.innerHTML=ico(k);b.append(el('b','',HN[k]||n));b.onclick=()=>openMenu(k);g.append(b)}A.push(m,past,g);
+  }else{
+    const w=el('div','hl'),pn=el('div','hp');let i=0;for(const n of[4,3,2,1]){const r=el('div','hr');for(let j=0;j<n;j++,i++){const[k,t]=HM[i],b=el('button','pin');b.style.setProperty('--i',i);b.innerHTML=ico(k);b.append(el('b','',t));b.setAttribute('aria-label',HN[k]||t);b.onclick=()=>roll(b,()=>openMenu(k));r.append(b)}pn.append(r)}
+    const ar=el('div','ha');for(let j=0;j<7;j++)ar.append(el('i'));const bl=el('button','hb');bl.append(el('i'),el('b','','測る'));bl.setAttribute('aria-label','測る（カメラ）');bl.onclick=()=>roll(null,goCam);w.append(pn,ar,bl);A.push(w,past);
+    // 押すと、ボールが転がって、ピンが光ってから開く
+    const roll=(p,f)=>{if(hmT)return;if(quiet)return f();const q=bl.getBoundingClientRect(),to=(p||pn.lastChild.firstChild).getBoundingClientRect();hmT=setTimeout(()=>{hmT=0;bl.classList.remove('go');bl.style.transform='';if(ST.v!=='home')return;if(f()===false)for(const x of pn.querySelectorAll('.pin'))x.classList.remove('hit','out')},p?330:520);bl.classList.add('go');const s=to.width/q.width*.9;bl.style.transform=`translate(${to.left+to.width/2-q.left-q.width/2}px,${to.top+to.height/2-q.top-q.height/2}px) scale(${s})`;
+      setTimeout(()=>{if(p)p.classList.add('hit');else{se('strike');[...pn.querySelectorAll('.pin')].forEach((x,i)=>{const a=(i*137%360)*Math.PI/180;x.style.setProperty('--dx',`${Math.cos(a)*120}px`);x.style.setProperty('--dy',`${-60-Math.abs(Math.sin(a))*120}px`);x.classList.add('out')})}},240)};
+  }
+  const f=el('div','hv');f.append(segOf([['pin','ピン型'],['tile','タイル型']],tile?'tile':'pin',v=>{S.home=v;save();paintHome()},'ホームの並べ方'));A.push(f);if(!alone()&&(ask4||IOS)){A.push(el('button','sub inst','ホーム画面に入れる'))}B.replaceChildren(...A);paintInst();
+}
 
 /* ---------- 音と振動 ----------
    音はすべて、ここで計算して作る（音のファイルは使わない） */
@@ -1232,8 +1348,8 @@ setInterval(async()=>{
 },1100);
 
 /* ---------- スパット（▲）の線 ----------
-   ▲の実際の場所（真ん中が約15.8フィート、外へ1つごとに約1.1フィート手前）を、線の形から計算して出す */
-const ARW=[34.5,29.5,24.5,19.5,14.5,9.5,4.5].map((b,i)=>[b,15.8-Math.abs(i-3)*1.1]);
+   ▲の実際の場所（真ん中が約15.8フィート、外へ1つごとに約0.5フィート手前）を、線の形から計算して出す */
+const ARW=[34.5,29.5,24.5,19.5,14.5,9.5,4.5].map((b,i)=>[b,15.8-Math.abs(i-3)*.5]);
 function arrows(P){const f=solve8([[39,0],[0,0],[39,58],[0,58]],[P.fl,P.fr,P.bl,P.br]);return f?ARW.map(([b,y])=>f(b,y)):null}
 const arHandle=(A,m)=>[Math.min(m.w-24,Math.max(24,A[0][0]-46)),A[0][1]];
 /* ▲の線を上下に動かす：奥の線はそのままで、手前の線（ファウルライン）の場所を計算し直す */
@@ -1305,7 +1421,7 @@ function theme(){
 }
 
 /* ---------- 設定 ---------- */
-const SETS=[['shoot','撮影','撮り方・投げる手'],['ball','ボールとオイル','使うボール・オイル・テープの位置'],['rec','記録とスコア','上空図を残すか・スコアに入れるか'],['look','見た目','テーマ・動画に入れる上空図'],['snd','音と振動','効果音・声・振動'],['data','データ','バックアップ・ホーム画面に追加']];
+const SETS=[['shoot','撮影','撮り方・投げる手'],['ball','ボールとオイル','使うボール・オイル・テープの位置'],['rec','記録とスコア','上空図を残すか・スコアに入れるか'],['look','見た目','ホームの形・テーマ・上空図の位置'],['snd','音と振動','効果音・声・振動'],['data','データ','バックアップ・ホーム画面に追加']];
 function paintSet(){
   const L=$('setList'),y=L.scrollTop,k=ST.v==='set'&&ST.k||'',A=[],save1=(key,v)=>{S[key]=v;save()},seg=(t,key,def,o,f)=>{A.push(el('p','lab',t),segOf(o,S[key]||def,v=>{save1(key,v);if(f)f(v);paintSet()},t))};
   const btn=(t,f,c='sub')=>{const b=el('button',c,t);if(f)b.onclick=f;A.push(b);return b},sel=(t,O,v,f)=>{const l=el('label','lab',t),s=el('select');for(const[v,x]of[['','選ばない'],...O]){const o=el('option','',x);o.value=v;s.append(o)}s.value=O.some(x=>x[0]===v)?v:'';s.onchange=()=>f(s.value);l.append(s);A.push(l)};
@@ -1315,7 +1431,7 @@ function paintSet(){
   if(k==='shoot'){seg('撮り方','mode','manual',[['manual','毎回押す'],['auto','自動']]);A.push(el('p','note','自動は、1回押すと、終了を押すまで何投でも続けて測ります。'));seg('投げる手','hand','right',[['right','右投げ'],['left','左投げ']])}
   if(k==='ball'){sel('使うボール',DB.balls.map(b=>[b.id,b.name]),S.ball,v=>save1('ball',v));btn('マイボールを見る・登録する',()=>go('log',{lv:'balls'}));sel(isFile()?'オイル（いま開いている動画）':'オイル',(DB.oils||[]).map(o=>[o.id,o.name]),curOil(),v=>putOil(v));btn('オイル表を登録する',()=>go('oil'));btn('オイル状況を見る',()=>go('lane'));seg('オイル状況に、ほかの人の投球を','oth','on',[['on','入れる'],['off','入れない']]);A.push(el('p','lab','RPM（回転数）'));btn('テープを貼る位置',()=>go('tape'));btn('RPMの測り方',rpmHelp)}
   if(k==='rec'){seg('上空図を保存','keep','on',[['on','全部残す'],['off','新しい3投だけ']],()=>{trimLane();saveDB();refresh()});A.push(el('p','note','「新しい3投だけ」にすると、それより前の線は消えます（元に戻せません）。球速や枚数、判定は残ります。'));seg('カメラで測った投球','count','on',[['on','スコアに入れる'],['off','入れない']]);seg('本数に自信がない時','ask','go',[['go','「？」で進む'],['stop','止まって聞く']])}
-  if(k==='look'){A.push(el('p','lab','テーマ'));const g=el('div','ths');for(const[k,n,c,l]of THEMES){const b=el('button','th'),i=el('i');i.style.cssText=`background:linear-gradient(90deg,${c.bg} 0 34%,${l.m} 34% 60%,${c.panel} 60%);border-color:${c.blue}`;const u=el('u');u.style.background=l.l1;i.append(u);b.append(i,el('span','',n));b.setAttribute('aria-pressed',(S.theme||'neon')===k);b.onclick=()=>{S.theme=k;save();theme();paintSet()};g.append(b)}A.push(g,el('p','lab','動画に入れる上空図の位置'),segOf(PIPS,pipOf(),v=>{S.pip=v;save();paintSet()},'上空図の位置'))}
+  if(k==='look'){seg('ホーム画面の並べ方','home','pin',[['pin','ピン型'],['tile','タイル型']]);A.push(el('p','lab','テーマ'));const g=el('div','ths');for(const[k,n,c,l]of THEMES){const b=el('button','th'),i=el('i');i.style.cssText=`background:linear-gradient(90deg,${c.bg} 0 34%,${l.m} 34% 60%,${c.panel} 60%);border-color:${c.blue}`;const u=el('u');u.style.background=l.l1;i.append(u);b.append(i,el('span','',n));b.setAttribute('aria-pressed',(S.theme||'neon')===k);b.onclick=()=>{S.theme=k;save();theme();paintSet()};g.append(b)}A.push(g,el('p','lab','動画に入れる上空図の位置'),segOf(PIPS,pipOf(),v=>{S.pip=v;save();paintSet()},'上空図の位置'))}
   if(k==='snd'){seg('効果音','snd','neon',[['neon','電子音'],['real','本物風'],['off','なし']],v=>{acOn();if(v!=='off')setTimeout(()=>se('strike'),180)});if(S.snd!=='off'){const g=el('div','row');for(const[n,t]of[['result','結果'],['strike','ストライク'],['spare','スペア']]){const b=el('button','sub',t);b.dataset.snd=1;b.onclick=()=>se(n);g.append(b)}A.push(el('p','lab','ためしに聞く'),g)}if(canSay)seg('結果を声で伝える','say','on',[['on','あり'],['off','なし']],v=>{if(v!=='off')say('内ミスです。9本。25キロ')});if(navigator.vibrate)seg('振動','vib','on',[['on','あり'],['off','なし']],()=>se('result'));A.push(el('p','note','スマホがマナーモードの時は、音が出ないことがあります。'))}
   if(k==='data'){A.push(el('p','lab','バックアップ'),el('p','note','記録は、このスマホのブラウザの中だけにあります。機種変更や、ブラウザのデータを消す前に書き出してください。'));btn('バックアップを書き出す',backup);btn('バックアップを読み込む',()=>$('restore').click());if(!alone()&&(ask4||IOS)){A.push(el('p','lab','アプリ'));btn('ホーム画面に入れる',null,'sub inst')}}
   L.replaceChildren(...A);paintInst();L.scrollTop=y;
@@ -1323,21 +1439,24 @@ function paintSet(){
 
 /* ---------- 画面の移動と、戻るボタン ----------
    画面を開くたびに履歴を1つ足す。戻ると、1つ前の画面（重ねた画面があれば、それを閉じる） */
-let ST={v:'cam'},DEP=-1,byeT=0;const OVL=[],BOX={cam:'flow',top:'topList',score:'scoreList',log:'list',oil:'oilList',cmp:'cmpList',set:'setList',tape:'tapeList',ms:'msList',tgt:'tgtList',lane:'laneList',sim:'simList'};
-history.replaceState({v:'cam',d:-1},'');
+let ST={v:'home'},DEP=-1,byeT=0;const OVL=[],BOX={home:'homeBox',cam:'flow',top:'topList',score:'scoreList',log:'list',oil:'oilList',cmp:'cmpList',set:'setList',tape:'tapeList',ms:'msList',tgt:'tgtList',lane:'laneList',sim:'simList'};
+history.replaceState({v:'home',d:-1},'');
 addEventListener('pointerdown',()=>{if(DEP<0){DEP=0;history.pushState({...ST,d:0},'')}},true);
 function ovl(close){DEP++;history.pushState({...ST,d:DEP,ov:1},'');OVL.push(close)}
 function go(v,o={},rep=false){
   if(OVL.length){OVL.pop()();rep=true}const n={v,...o};if(!rep){history.replaceState({...ST,d:DEP,y:$(BOX[ST.v]).scrollTop},'');DEP++;history.pushState({...n,d:DEP},'')}else history.replaceState({...n,d:DEP},'');ST=n;render(0);
 }
 addEventListener('popstate',e=>{
-  const s=e.state||{v:'cam',d:-1},d=s.d??-1;if(OVL.length){DEP=d;OVL.pop()();return}
+  const s=e.state||{v:'home',d:-1},d=s.d??-1;if(OVL.length){DEP=d;OVL.pop()();return}
+  if(state==='rec'&&ST.v==='cam'&&s.v!=='cam'){history.pushState({...ST,d:DEP},'');toast('「終了」を押してから戻ってください');return}
   const was=ST;DEP=d;ST={...s};delete ST.d;delete ST.y;
-  if(d<0){if(was.v!=='cam'){ST={v:'cam'};render(0);return}toast('もう一度押すと終わります');return}
+  if(d<0){if(was.v!=='home'){ST={v:'home'};camOff();render(0);return}toast('もう一度押すと終わります');return}
   if(s.v==='cam'&&was.v==='cam'){if(state==='file'||state==='open'||state==='busy')return home();if(state==='adjust'&&was.a){S.guide=guide;save();takeRef();setState('ready')}return}
   if(s.v==='cam'&&(state==='file'||state==='open'||state==='busy')&&!s.f){state='off';render(s.y||0);return home()}
-  render(s.y||0);
+  if(s.v!=='cam')camOff();render(s.y||0);
 });
+/* 開いている動画を閉じて、カメラの画面を最初に戻す */
+function camOff(){if(!['file','open','busy'].includes(state))return;job++;camTok++;feed=null;closeClip();$('bar').hidden=$('cancel').hidden=true;state='off';$('cam').classList.add('full');$('panel').hidden=true;$('msg').hidden=false;$('msgText').textContent='レーンを映すために、カメラを使います。';$('camOn').hidden=$('pickFile').hidden=false}
 function toast(t){let o=$('toast');if(o)o.remove();o=el('div','',t);o.id='toast';o.setAttribute('role','status');document.body.append(o);clearTimeout(byeT);byeT=setTimeout(()=>o.remove(),2200)}
 let used=false;                                                          // カメラを一度でも使ったか
 function home(){job++;feed=null;closeClip();$('bar').hidden=$('cancel').hidden=true;if(used)return camOn();state='off';$('cam').classList.add('full');$('panel').hidden=true;$('msg').hidden=false;$('msgText').textContent='レーンを映すために、カメラを使います。';$('camOn').hidden=$('pickFile').hidden=false;draw()}
@@ -1345,12 +1464,13 @@ function render(y){
   const v=ST.v;for(const k in BOX)$(k).hidden=k!==v;if(v!=='cam'){stopCam();dropCards($('prev'));prevKey=''}if(v!=='top')dropCards($('topList'));cancelAnimationFrame(cmpA);
   document.querySelectorAll('#menu [data-g]').forEach(b=>b.setAttribute('aria-current',b.dataset.g===(v==='log'?ST.lv||'shots':v)));
   if(v==='top')paintTop();if(v==='log'){logV=ST.lv||'shots';dayK=ST.k||'';per=ST.per||'all';statTo=ST.to||'';paintLog()}if(v==='score'){gv=ST.g||(DB.games[0]?DB.games[0].id:'');gs=null;paintScore()}
-  if(v==='oil'&&!ST.n)paintOil();if(v==='oil'&&ST.n&&!$('oilList').querySelector('form'))paintOil();if(v==='cmp')paintCmp();if(v==='set')paintSet();if(v==='tape')paintTape();if(v==='ms')paintMission();if(v==='tgt')paintTgt();if(v==='lane')paintLane();cancelAnimationFrame(simA);if(v==='sim')paintSim();else SM=null;
+  if(v==='oil'&&!ST.n)paintOil();if(v==='oil'&&ST.n&&!$('oilList').querySelector('form'))paintOil();if(v==='cmp')paintCmp();if(v==='set')paintSet();if(v==='tape')paintTape();if(v==='ms')paintMission();if(v==='tgt')paintTgt();if(v==='lane')paintLane();cancelAnimationFrame(simA);if(v==='sim')paintSim();else{simStop();SM=null}if(v==='home')paintHome();
   if(v==='cam'){if(state==='ready'||state==='done')setState(state);if(state!=='off'&&state!=='open'&&state!=='busy'&&!stream&&clip.hidden)camOn()}else syncRes();
   $(BOX[v]).scrollTop=y;
 }
+$('logo').onclick=()=>{if(OVL.length||$('menuBtn').disabled||ST.v==='home')return;camOff();go('home')};
 $('menuBtn').onclick=()=>{if(OVL.length)return;$('menu').hidden=false;ovl(()=>$('menu').hidden=true)};
-$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b){history.back();return}const g=b.dataset.g;if(g==='day'){if(!dayRows().some(d=>d.k===today())){history.back();setTimeout(()=>toast('きょうの記録は、まだありません'),150);return}go('log',{lv:'day',k:today()});return}if(g==='cam'){if(ST.v==='cam')history.back();else go('cam');return}go(['stat','badge','balls','shots'].includes(g)?'log':g,['stat','badge','balls','shots'].includes(g)?{lv:g}:{})});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b){history.back();return}const g=b.dataset.g;if(g==='day'&&!dayRows().some(d=>d.k===today())){history.back();setTimeout(()=>toast('きょうの記録は、まだありません'),150);return}if(g===ST.v&&(g==='cam'||g==='home')){history.back();return}if(g==='cam'){goCam();return}openMenu(g)});
 
 /* ---------- ホーム画面に入れる ---------- */
 $('ver').textContent=`v${VERSION}`;
@@ -1616,7 +1736,7 @@ function paintLog(){
   const L=$('list');if(logV!=='stat')L.replaceChildren();
   if(logV==='stat')return paintStat(L);if(logV==='badge')return paintBadge(L);if(logV==='day')return paintDay(L);
   if(logV==='shots'){
-    paintDays(L);
+    const cb=el('button','sub','2投をくらべる');cb.onclick=()=>go('cmp');L.append(cb);paintDays(L);
   }else{
     const n=el('button','big','ボールを登録');n.onclick=()=>ballForm();L.append(n);
     if(!DB.balls.length)L.append(el('p','note','登録すると、撮影の前に使うボールを選べます。どのボールで投げたかが、記録に残ります。'));
@@ -1650,6 +1770,7 @@ $('restore').onchange=async e=>{
 };
 if(navigator.storage&&navigator.storage.persist&&DB.shots.length)navigator.storage.persist().catch(()=>{});
 theme();paintMs();fillNums($('n0'),null);paintInst();checkBadges(false);
+render(0);
 </script>
 </body>
 </html>
