@@ -51,7 +51,8 @@ class Analyzer{
     // 背景の材料を、まばらに集める
     const hid=this.occ>.14&&t-this.lastS<8;   // 人がレーンの前に立っている間は、背景に入れない
     // 撮影中：ピンのあたりが動いている間（ピンの片づけ、人の横切り）は背景に入れない。落ち着いたら、新しく集め直す
-    if(!this.lag&&this.bgY){const m=Math.max(mv[0],mv[1]);if(this.still==null)this.still=median(this.M.slice(1).map(x=>Math.max(x[1],x[2])));if(m<this.still*1.6+1.2)this.still+=.03*(m-this.still);else{this.moved=t;this.dirty=true}
+    if(!this.lag&&this.bgY){const m=Math.max(mv[0],mv[1]);if(this.still==null)this.still=median(this.M.slice(1).map(x=>Math.max(x[1],x[2])));if(this.dirty&&t-this.dT>3)this.still=Math.max(this.still,Math.min(3.5,median(this.M.filter(x=>x[0]>t-1).map(x=>Math.max(x[1],x[2])))));   // 映像がざらつく時に、待ち続けないようにする
+      if(m<this.still*1.6+1.2)this.still+=.03*(m-this.still);else{if(!this.dirty)this.dT=t;this.moved=t;this.dirty=true}
       if(this.dirty&&t-this.moved>1.1){this.dirty=false;this.ring=[];this.build=null}}
     if(!hid&&!this.dirty&&t-this.lastS>=(this.ring.length<14?.09:this.lag?.16:.3)){this.lastS=t;this.ring.push(F);if(this.ring.length>25)this.ring.shift()}
     this.queue.push(F);const ev=[];
@@ -398,6 +399,17 @@ function lane(at,W,H,D,xl,xr,yf,w,RC){
   if(!best)return null;const y=yf+best.k*st+1;
   return{q:best.q,ra:best.ra,bl:[best.l.x0,yf],br:[best.r.x0,yf],fl:[best.l.x0+best.l.u*(y-yf),y],fr:[best.r.x0+best.r.u*(y-yf),y]};
 }
+/* 2枚の絵のずれ。線を決めたあとにカメラが少し動いた分を求める。[横, 縦, 合わなさ]（人で隠れた所は、合わないものとして外す） */
+function drift(a,b,w,h){
+  const S=16,n=w*h,g=q=>{const o=new Uint8Array(n);for(let i=0,j=0;i<n;i++,j+=4)o[i]=(q[j]*77+q[j+1]*150+q[j+2]*29)>>8;return o},A=g(a),B=g(b),L=[];
+  for(let y=4;y+S<h-4;y+=S)for(let x=4;x+S<w-4;x+=S){let u=0,v=0;for(let j=0;j<S;j+=2)for(let i=0;i<S;i+=2){const p=(y+j)*w+x+i;u+=Math.abs(A[p+1]-A[p-1]);v+=Math.abs(A[p+w]-A[p-w])}if(u+v>420)L.push([Math.min(u,v)+.2*(u+v),x,y])}
+  L.sort((p,q)=>q[0]-p[0]);const K=L.slice(0,150);if(K.length<14)return[0,0,99];
+  const cost=(dx,dy,t)=>{const C=[];for(const[,x,y]of K){if(x+dx<0||y+dy<0||x+dx+S>w||y+dy+S>h)continue;let s=0,e=0,c=0;for(let j=0;j<S;j+=t)for(let i=0;i<S;i+=t){const d=A[(y+j)*w+x+i]-B[(y+dy+j)*w+x+dx+i];s+=Math.abs(d);e+=d;c++}C.push(Math.max(0,s-.7*Math.abs(e))/c)}if(C.length<K.length*.45)return 99;C.sort((p,q)=>p-q);const m=Math.ceil(C.length*.6);let z=0;for(let i=0;i<m;i++)z+=C[i];return z/m};
+  const M=Math.round(Math.max(w,h)*.13);let z=[99,0,0];for(let dy=-M;dy<=M;dy+=2)for(let dx=-M;dx<=M;dx+=2){const c=cost(dx,dy,4)+.006*Math.hypot(dx,dy);if(c<z[0])z=[c,dx,dy]}
+  const[,X,Y]=z;z=[99,X,Y];for(let dy=Y-2;dy<=Y+2;dy++)for(let dx=X-2;dx<=X+2;dx++){const c=cost(dx,dy,2);if(c<z[0])z=[c,dx,dy]}
+  const sub=(p,o,q)=>{const d=p+q-2*o;return d>0&&p<99&&q<99?clamp((p-q)/(2*d),-.5,.5):0},c0=cost(z[1],z[2],2);
+  return[z[1]+sub(cost(z[1]-1,z[2],2),c0,cost(z[1]+1,z[2],2)),z[2]+sub(cost(z[1],z[2]-1,2),c0,cost(z[1],z[2]+1,2)),z[0]];
+}
 /* 画面側とのやりとり */
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
   let A=null;
@@ -405,10 +417,11 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
     try{
       if(m.type==='lane')postMessage({type:'lane',id:m.id,guide:detectLane(new Uint8ClampedArray(m.buf),m.w,m.h)});
       else if(m.type==='init')A=new Analyzer({w:m.w,h:m.h,guide:m.guide,lag:m.lag,mem:m.mem});
+      else if(m.type==='drift')postMessage({type:'drift',id:m.id,d:drift(new Uint8ClampedArray(m.a),new Uint8ClampedArray(m.b),m.w,m.h)})
       else if(m.type==='frame'){const ev=A?A.frame(new Uint8ClampedArray(m.buf),m.t):[];for(const e of ev)delete e.track;postMessage({type:'did',job:m.job,ev,t:m.t,s:A?A.shift:null})}
       else if(m.type==='end'){const ev=A?A.flush():[];A=null;for(const e of ev)delete e.track;postMessage({type:'ended',id:m.id,ev})}
       else if(m.type==='stop')A=null;
     }catch(e){A=null;postMessage({type:'error',id:m.id,job:m.job,message:String(e&&e.stack||e)})}
   };
 }
-if(typeof module!=='undefined')module.exports={Analyzer,detectLane,homography,median,clamp};
+if(typeof module!=='undefined')module.exports={drift,Analyzer,detectLane,homography,median,clamp};
