@@ -3,10 +3,10 @@
    記録を小さなかたまり（投球は1時間ごと、ゲームは30日ごと、ボールは1個ずつ…）に分け、変わった所だけを送る。
    前に合わせた時の印（base）とくらべて、「こっちで変えた」「むこうで変えた」「消した」を見分ける */
 const FBC={apiKey:'AIzaSyCSNnf-cjdtzYX4HrZNRyPtRtlHo6bYFlU',authDomain:'strikon-fbc8d.firebaseapp.com',projectId:'strikon-fbc8d',storageBucket:'strikon-fbc8d.firebasestorage.app',messagingSenderId:'575434412213',appId:'1:575434412213:web:2a8627a84d2ba40b0deefc'};                                                          // Firebaseとつなぐ設定
-const FBV='https://www.gstatic.com/firebasejs/13.5.1/',SYK='bowl-sync-1',SKEYS=['mode','hand','ball','theme','home','snd','vib','say','aud','bgm','pip','ori','count','ask','oth','tgt','tw','ms','oil','pap','sim'];
+const FBV='https://www.gstatic.com/firebasejs/13.5.1/',SYK='bowl-sync-1',SKEYS=['name','mode','hand','ball','theme','home','snd','vib','say','aud','bgm','pip','ori','count','ask','oth','tgt','tw','ms','oil','pap','sim'];
 const Cloud=(()=>{
   const C={on:!!FBC,ready:false,user:null,busy:false,last:0,err:'',prog:'',paint:null};let F=null,A=null,fs=null,au=null,db=null,again=false,timer=0,loading=null;
-  const MAX=2500,show=()=>{if(C.paint)C.paint()},lsGet=()=>{try{return JSON.parse(localStorage.getItem(SYK))}catch(e){return null}},lsSet=v=>{try{localStorage.setItem(SYK,JSON.stringify(v))}catch(e){}};
+  const MAX=2500,show=()=>{if(C.paint)C.paint();homeAcc()},lsGet=()=>{try{return JSON.parse(localStorage.getItem(SYK))}catch(e){return null}},lsSet=v=>{try{localStorage.setItem(SYK,JSON.stringify(v))}catch(e){}};
   /* 印と、別のアカウントの記録のしまい場所 */
   let idb=null;const kv=()=>idb=idb||new Promise((ok,no)=>{const r=indexedDB.open('strikon',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>{idb=null;no(r.error)}});
   const kvDo=async(m,f)=>{const d=await kv();return new Promise((ok,no)=>{const t=d.transaction('kv',m),q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})},kvGet=k=>kvDo('readonly',s=>s.get(k)),kvPut=(k,v)=>kvDo('readwrite',s=>s.put(v,k)),kvDel=k=>kvDo('readwrite',s=>s.delete(k));
@@ -34,7 +34,7 @@ const Cloud=(()=>{
     const spl=id=>{const i=id.indexOf('.');return i<0?[id,'']:[id.slice(0,i),id.slice(i+1)]};
     for(const g of gone)if(g[0]==='m'){const[a,b]=spl(g.slice(1));if(a==='sims')n.sims=[];else if(a==='set'){if(SKEYS.includes(b))delete S2[b]}else if(T[a])delete T[a][b]}
     for(const[k,id,v]of add)if(k==='m'){const[a,b]=spl(id);if(a==='sims')n.sims=v;else if(a==='set'){if(SKEYS.includes(b))S2[b]=v}else if(T[a]&&b!=='__proto__')T[a][b]=v}
-    const old=DB;DB=clean({...n,mg:2});if(!saveDB(1)){DB=old;throw new Error('full')}if(!S2.mode)S2.mode='manual';if(!S2.hand)S2.hand='right';if(!S2.ball)S2.ball='';S=S2;save(1);refresh();theme();if(ST.v!=='cam'&&!OVL.length&&!document.querySelector('.view:not([hidden]) form')&&!(ST.v==='set'&&ST.k==='acct'))render($(BOX[ST.v]).scrollTop);paintMs()}
+    const old=DB;DB=clean({...n,mg:2});if(!saveDB(1)){DB=old;throw new Error('full')}if(!S2.mode)S2.mode='manual';if(!S2.hand)S2.hand='right';if(!S2.ball)S2.ball='';S=S2;save(1);refresh();theme();if(ST.v!=='cam'&&!OVL.length&&!document.querySelector('.view:not([hidden]) form')&&!(ST.v==='set'&&ST.k==='prof'))render($(BOX[ST.v]).scrollTop);paintMs()}
   const free=()=>!['rec','busy','open'].includes(state)&&$('work').hidden&&!simOn;
   const ref=(...a)=>fs.doc(db,'users',C.user.uid,'d',...a),col=()=>fs.collection(db,'users',C.user.uid,'d');
   /* このスマホの記録が、だれの物か。別の人の記録とは混ぜない */
@@ -84,4 +84,4 @@ const Cloud=(()=>{
   if(C.on&&typeof addEventListener==='function'){
     addEventListener('load',()=>{if(lsGet())setTimeout(load,1200)});addEventListener('online',()=>{if(!lsGet())return;C.ready?sync():load()});
     document.addEventListener('visibilitychange',()=>{if(!C.user)return;if(document.hidden){if(timer){clearTimeout(timer);timer=0;sync()}}else if(Date.now()-C.last>60000)sync()})}
-  return Object.assign(C,{load,login,logout,wipe,sync,touch,_:{parts,merge,hash}})})();
+  return Object.assign(C,{was:()=>!!lsGet(),load,login,logout,wipe,sync,touch,_:{parts,merge,hash}})})();
