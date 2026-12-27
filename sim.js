@@ -4,8 +4,7 @@
 const BD=.02703,FT=.3048,GR=9.81,BR=.1085;                         // 板1枚・1フィートの長さ（m）、重力、ボールの半径（m）
 const OILS=[['house','ハウス',40,.12,8],['short','短め',34,.45,5],['long','長め',45,.45,5],['flat','平ら',40,.92,2]];
 /* オイルの型 → 39×60のマス（0〜1）。端は薄く、真ん中は濃い */
-function oilType(k){const[,,len,edge,ramp]=OILS.find(o=>o[0]===k)||OILS[0];return oilShape(len,edge,ramp)}
-function oilShape(len,edge,ramp){const g=new Float32Array(39*60);for(let j=0;j<60;j++){const ft=59.5-j,a=ft<len*.72?1:ft<len?1-(ft-len*.72)/(len*.28)*.75:0;for(let i=0;i<39;i++){const e=Math.min(i,38-i);g[j*39+i]=a*(edge+(1-edge)*Math.min(1,Math.max(0,(e-3)/ramp)))}}return g}
+function oilType(k){const[,,len,edge,ramp]=OILS.find(o=>o[0]===k)||OILS[0],g=new Float32Array(39*60);for(let j=0;j<60;j++){const ft=59.5-j,a=ft<len*.72?1:ft<len?1-(ft-len*.72)/(len*.28)*.75:0;for(let i=0;i<39;i++){const e=Math.min(i,38-i);g[j*39+i]=a*(edge+(1-edge)*Math.min(1,Math.max(0,(e-3)/ramp)))}}return g}
 const oilHex=h=>Float32Array.from(h,c=>parseInt(c,16)/15);
 function oilAt(g,x,y){if(y<0||y>=60)return 0;const c=Math.min(37.999,Math.max(0,38.5-x)),r=Math.min(58.999,Math.max(0,59.5-y)),i=c|0,j=r|0,a=c-i,b=r-j,v=(q,p)=>g[q*39+p];return(v(j,i)*(1-a)+v(j,i+1)*a)*(1-b)+(v(j+1,i)*(1-a)+v(j+1,i+1)*a)*b}
 /* ボール：rg（転がり始めやすさ）、drg（オイルの付いていない面が出る量）、mb（曲がり方の急さ）、cov（表面。0＝つや出し〜1＝つや消し） */
@@ -30,8 +29,8 @@ function fitShot(q,P){const F=[20,26,32,38,44,50,55,59].map(f=>{const i=P.findIn
 /* ---------- ピン ----------
    上から見た丸どうしの当たりで計算する。飛ばされたピンは、倒れて長くなった分だけ広く当たる */
 const PIN=(()=>{const a=12*.0254,L=[];for(let r=0;r<4;r++)for(let i=0;i<=r;i++)L.push([(19.5*BD)+(r/2-i)*a,60*FT+r*a*.866]);return L})();   // 1〜10番（左から）
-function pins(r,m=1023){   // m＝立っているピン（2投目は、残ったピンだけ）
-  const P=PIN.map(([x,y],i)=>({n:i+1,x,y,vx:0,vy:0,d:0,t:0,a:0,z:m>>i&1?0:9,vz:0,ph:0,s:0})),B={x:r.entry*BD,y:59.4*FT,vx:r.vx,vy:r.vy,ws:r.ws,wf:r.wf},MB=6.8,MP=1.55,RP=.0605,F=[],dt=1/600;let t=0;if(r.gut)return{F:[],down:[],n:0};
+function pins(r){
+  const P=PIN.map(([x,y],i)=>({n:i+1,x,y,vx:0,vy:0,d:0,t:0,a:0,z:0,vz:0,ph:0,s:0})),B={x:r.entry*BD,y:59.4*FT,vx:r.vx,vy:r.vy,ws:r.ws,wf:r.wf},MB=6.8,MP=1.55,RP=.0605,F=[],dt=1/600;let t=0;if(r.gut)return{F:[],down:[],n:0};
   const hit=(p,q,rs,m1,m2,e)=>{const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>=rs||d<1e-6)return 0;const nx=dx/d,ny=dy/d,v=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny,ov=rs-d;const w=m2/(m1+m2);p.x-=nx*ov*w;p.y-=ny*ov*w;q.x+=nx*ov*(1-w);q.y+=ny*ov*(1-w);if(v<=0)return 0;const j=(1+e)*v/(1/m1+1/m2),tx=-ny,ty=nx,vt=(p.vx-q.vx)*tx+(p.vy-q.vy)*ty,f=Math.max(-.12*j,Math.min(.12*j,vt/(1/m1+1/m2)*.3));p.vx-=(j*nx+f*tx)/m1;p.vy-=(j*ny+f*ty)/m1;q.vx+=(j*nx+f*tx)/m2;q.vy+=(j*ny+f*ty)/m2;return v};
   const fall=(p,v)=>{if(!p.d&&v>.32){p.d=1;p.t=0;p.vz=Math.min(2.4,.25+v*.28);p.s=(p.n*37%7-3)*1.3}},rad=p=>RP*(p.d?1+Math.min(1,p.t/.2)*GP:1),W=39*BD;
   for(let i=0;i<600*2.4;i++){t+=dt;
