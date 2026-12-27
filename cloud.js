@@ -3,9 +3,9 @@
    記録を小さなかたまり（投球は1時間ごと、ゲームは30日ごと、ボールは1個ずつ…）に分け、変わった所だけを送る。
    前に合わせた時の印（base）とくらべて、「こっちで変えた」「むこうで変えた」「消した」を見分ける */
 const FBC={apiKey:'AIzaSyCSNnf-cjdtzYX4HrZNRyPtRtlHo6bYFlU',authDomain:'strikon-fbc8d.firebaseapp.com',projectId:'strikon-fbc8d',storageBucket:'strikon-fbc8d.firebasestorage.app',messagingSenderId:'575434412213',appId:'1:575434412213:web:2a8627a84d2ba40b0deefc'};                                                          // Firebaseとつなぐ設定
-const FBV='https://www.gstatic.com/firebasejs/13.5.1/',SYK='bowl-sync-1',PKEYS=['name','ic','bn','tt','bz'],SKEYS=[...PKEYS,'mode','hand','ball','theme','home','snd','vib','say','aud','bgm','pip','ori','count','ask','oth','tgt','tw','ms','prc','oil','pap','sim'];
+const FBV='https://www.gstatic.com/firebasejs/13.5.1/',SYK='bowl-sync-1',PKEYS=['name','ic','bn','tt','bz'],SKEYS=[...PKEYS,'mode','hand','ball','theme','home','snd','vib','say','aud','bgm','pip','ori','count','ask','oth','tgt','tw','ms','prc','oil','pap','sim','vlogo','vq','mq'];
 const Cloud=(()=>{
-  const C={on:!!FBC,ready:false,user:null,busy:false,last:0,err:'',prog:'',paint:null};let F=null,A=null,fs=null,au=null,db=null,again=false,timer=0,loading=null;
+  const C={on:!!FBC,ready:false,user:null,busy:false,last:0,err:'',prog:'',paint:null,tester:null,boss:false};let F=null,A=null,fs=null,au=null,db=null,again=false,timer=0,loading=null;
   const MAX=2500,show=()=>{if(C.paint)C.paint();homeAcc()},lsGet=()=>{try{return JSON.parse(localStorage.getItem(SYK))}catch(e){return null}},lsSet=v=>{try{localStorage.setItem(SYK,JSON.stringify(v))}catch(e){}};
   /* 印と、別のアカウントの記録のしまい場所 */
   let idb=null;const kv=()=>idb=idb||new Promise((ok,no)=>{const r=indexedDB.open('strikon',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>{idb=null;no(r.error)}});
@@ -73,7 +73,20 @@ const Cloud=(()=>{
     if(/network|unavailable|deadline/.test(c)||/fetch|import|network/i.test(t))return'つながりませんでした。電波のいい所で、もう一度試してください。';return`うまくいきませんでした（${c||t.slice(0,60)}）。`}
   function load(){
     if(!C.on)return Promise.resolve(false);return loading=loading||(async()=>{try{const[a,b,c]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(`${FBV}firebase-${n}.js`)));F=a.initializeApp(FBC);au=b;fs=c;A=b.getAuth(F);A.languageCode='ja';db=c.getFirestore(F);
-      await new Promise(ok=>b.onAuthStateChanged(A,u=>{C.user=u?{uid:u.uid,name:u.displayName||'',mail:u.email||''}:null;C.ready=true;ok();show();if(u)sync()}));return true}catch(e){loading=null;C.err=msg(e);show();return false}})()}
+      await new Promise(ok=>b.onAuthStateChanged(A,u=>{C.user=u?{uid:u.uid,name:u.displayName||'',mail:u.email||''}:null;C.ready=true;who();ok();show();if(u)sync()}));return true}catch(e){loading=null;C.err=msg(e);show();return false}})()}
+  /* テスターか（期限つき）、作った本人か。圏外でも使えるよう、前に確かめた結果を覚えておく。本当の見張りは、Firestoreのルールがする */
+  const TSK='bowl-tst-1',T1=()=>fs.collection(db,'testers'),V1=()=>fs.collection(db,'voices');
+  async function who(){
+    const u=C.user;C.tester=null;C.boss=false;if(!u){try{localStorage.removeItem(TSK)}catch(e){}return}
+    try{const o=JSON.parse(localStorage.getItem(TSK));if(o&&o.uid===u.uid)C.tester=o.t}catch(e){}if(!u.mail)return;const same=()=>C.user&&C.user.uid===u.uid;
+    try{const d=await fs.getDoc(fs.doc(T1(),u.mail.toLowerCase()));if(!same())return;C.tester=d.exists()?{until:+d.data().until||0}:null;localStorage.setItem(TSK,JSON.stringify({uid:u.uid,t:C.tester}))}catch(e){if(same()&&/permission-denied/.test(e&&e.code)){C.tester=null}}
+    try{await fs.getDoc(fs.doc(T1(),'_owner'));if(same())C.boss=true}catch(e){}if(same())show()}
+  const tryIt=async f=>{if(!C.user||!db)return'ログインしてください';try{return await f()}catch(e){return msg(e)||'うまくいきませんでした'}};
+  C.testing=()=>!!C.tester&&(!C.tester.until||C.tester.until>Date.now());C.sig=()=>JSON.stringify([C.user&&C.user.uid,C.testing(),C.boss]);
+  C.testers=()=>tryIt(async()=>{const A=[];(await fs.getDocs(T1())).forEach(d=>A.push({id:d.id,until:+d.data().until||0}));return A.sort((a,b)=>a.id<b.id?-1:1)});
+  C.testerAdd=(m,until)=>tryIt(async()=>{await fs.setDoc(fs.doc(T1(),m),{until,at:fs.serverTimestamp()});return''});C.testerDel=m=>tryIt(async()=>{await fs.deleteDoc(fs.doc(T1(),m));return''});
+  C.voice=text=>tryIt(async()=>{const a=navigator.userAgent,ua=(/iPhone|iPad/.exec(a)||/Android [\d.]+(?:; [^;)]+)?/.exec(a)||['PC'])[0].slice(0,80);await fs.addDoc(V1(),{uid:C.user.uid,mail:C.user.mail.toLowerCase(),text:text.slice(0,1000),ver:VERSION,ua,at:fs.serverTimestamp()});return''});
+  C.voices=()=>tryIt(async()=>{const A=[];(await fs.getDocs(fs.query(V1(),fs.orderBy('at','desc'),fs.limit(100)))).forEach(d=>{const v=d.data();A.push({id:d.id,mail:String(v.mail||''),text:String(v.text||''),ver:String(v.ver||''),ua:String(v.ua||''),at:v.at&&v.at.toMillis?v.at.toMillis():Date.now()})});return A});C.voiceDel=id=>tryIt(async()=>{await fs.deleteDoc(fs.doc(V1(),id));return''});
   function touch(){if(!C.on||!C.user)return;clearTimeout(timer);timer=setTimeout(sync,20000)}
   async function login(){if(!C.ready)return;C.err='';try{const p=new au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await au.signInWithPopup(A,p)}catch(e){C.err=msg(e);show()}}
   async function logout(){if(!C.user)return;if(C.busy){toast('保存が終わるまで、少し待ってください');return}await sync();if(C.err&&!confirm('まだネットに保存できていない記録があるかもしれません。このままログアウトしますか？（スマホの記録は残ります）'))return;await au.signOut(A);C.err='';C.last=0;show()}

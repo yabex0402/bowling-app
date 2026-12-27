@@ -47,6 +47,7 @@ function prSync(R){if(R&&R.pr&&R.pr.k==='cv')R.L=R.ids.map(prBall).filter(b=>b&&
 function prShot(id,R){if(R.done||R.ids.includes(id)||!prBall(id))return paintMs();R.ids.push(id);prSync(R);if(R.L.length>=R.pr.n)prEnd(R);save();paintMs()}
 function prEnd(R){const ok=R.L.filter(Boolean).length>=R.pr.need;R.done=1;R.st=ok?1:0;if(ok)S.prc=Object.fromEntries([...Object.entries(S.prc||{}).slice(-23),[`${R.pr.m}/${R.pr.k}`,Date.now()]]);setTimeout(()=>msFx({t:'練習メニュー'},R.st,null,false,`${R.L.length}${R.pr.k==='cv'?'回':'投'}中 ${R.L.filter(Boolean).length}${R.pr.k==='cv'?'回':'投'}`),900)}
 function prGo(p,m){
+  if(plDone()){planAsk('play');return}
   if(p.k==='cv'&&S.count==='off'){toast('設定で「カメラで測った投球」を「スコアに入れる」にすると、挑戦できます');return}
   if(S.ms&&!S.ms.done&&S.ms.L&&S.ms.L.length&&!confirm('いま挑戦中のミッションをやめて、この練習を始めますか？'))return;
   S.ms={k:'pr',w:tw(),ids:[],L:[],g:null,pr:{...p,m:rpKey(m)}};save();paintMs();goCam()}
@@ -62,11 +63,12 @@ function rpHead(a,b,w){
   if(w.up&&!(w.good&&w.up.k==='av'))H.push(['一番伸びた所',w.up.t,`${rpF(w.up,b.v[w.up.k])}${w.up.u} → ${rpF(w.up,a.v[w.up.k])}${w.up.u}`]);else if(!w.good&&b)H.push(['先月とくらべて','大きく伸びた所はありません','']);
   if(!w.good)H.push(w.next?['次の課題',w.next.t,RPW[w.next.k][1]]:['次の課題','特にありません','今の投げ方を続けましょう。']);return H}
 function paintRep(){
-  const L=$('repList'),now=rpM0(Date.now()),one=rpOne(),old=Math.min(now,...one.map(s=>rpM0(s.t)),...DB.games.filter(g=>!empty(g)).map(g=>rpM0(g.t))),m=Math.min(now,Math.max(old,ST.m||now)),A=[backBtn()],nv=el('div','rpn'),mv=(t,n,x,off)=>{const b=el('button','sub',t);b.setAttribute('aria-label',x);b.disabled=off;b.onclick=()=>{ST={...ST,m:rpMv(m,n)};history.replaceState({...ST,d:DEP},'');paintRep()};return b};
-  nv.append(mv('‹',-1,'前の月',m<=old),el('b','',rpT(m)),mv('›',1,'次の月',m>=now));A.push(el('h2','','上達レポート'),nv);const a=rpCalc(m);
+  const L=$('repList'),now=rpM0(Date.now()),one=rpOne(),old=Math.min(now,...one.map(s=>rpM0(s.t)),...DB.games.filter(g=>!empty(g)).map(g=>rpM0(g.t))),m=Plan.paid()?Math.min(now,Math.max(old,ST.m||now)):now,A=[backBtn()],nv=el('div','rpn'),mv=(t,n,x,off)=>{const b=el('button','sub',t);b.setAttribute('aria-label',x);b.disabled=off;b.onclick=()=>{ST={...ST,m:rpMv(m,n)};history.replaceState({...ST,d:DEP},'');paintRep()};return b};
+  nv.append(mv('‹',-1,'前の月',m<=old||!Plan.paid()),el('b','',rpT(m)),mv('›',1,'次の月',m>=now));A.push(el('h2','','上達レポート'),nv);const a=rpCalc(m);
   if(a.n<RPN){const c=el('div','card rph');c.append(el('small','',m===now?'今月のレポート':'この月のレポート'),el('b','',m===now?`あと${RPN-a.n}投で出せます`:'投球が足りません'),el('p','',m===now?`いま${a.n}投です。カメラで投げた、1投目の数です。`:`${a.n}投でした。${RPN}投から出せます。`));A.push(c);if(m===now){const g=el('button','big','PLAY');g.onclick=()=>goCam();A.push(g)}L.replaceChildren(...A);return}
   const b0=rpCalc(rpMv(m,-1)),b=b0.n>=RPN?b0:null,w=rpSay(a,b);
   for(const[s,t,x]of rpHead(a,b,w)){const c=el('div',`card rph${t==='文句なし！'?' gd':''}`);c.append(el('small','',s),el('b','',t));if(x)c.append(el('p','',x));A.push(c)}
+  if(!Plan.paid()){A.push(lockBox('rep'),adBox());L.replaceChildren(...A);return}
   if(w.next&&m===now)A.push(el('h2','','練習メニュー'),prCard(rpMenu(w.next.k,a),m));
   A.push(el('h2','',b?'先月とくらべる':'今月の数字'.replace('今月',m===now?'今月':'この月')));const g=el('div','card rpg');
   for(const q of RPK){const r=el('div'),v=el('b','',rpF(q,a.v[q.k])),d=w.D[q.k];v.append(el('small','',q.u));r.append(el('span','',q.t),v,el('em',d?d.c:'',d?d.t:''),el('small','',d?`先月 ${rpF(q,b.v[q.k])}${q.u}`:''),el('p','',q.d));g.append(r)}

@@ -36,7 +36,7 @@ function paintMo(){
   L.replaceChildren(...A,el('p','note','計算しています…'));setTimeout(()=>{if(ST.v==='mo'&&ST.id===s.id)moShow(s)},30)}
 function moShow(s){
   const L=$('moList'),B=moBase(s),A=[backBtn()];if(!B.ok){L.replaceChildren(...A,el('div','card',''),el('p','note',`${when(s.t)}の投球`));L.children[1].append(el('b','','この投球では、答えを出せません'),el('p','','計算では、実際の線をうまく再現できませんでした。まちがった答えを出さないように、止めています。'));return}
-  const j=judge(s),bad=j&&j.k!=='pocket',best=bad?moBest(s,B):null,c={l:0,a:0,v:0,b:'',...(best?best.c:{})},duo=el('div','duo one mod'),lb=el('div','lbox'),lc=el('canvas'),vb=el('div','vbox'),vc=el('canvas'),lg=el('div','molg'),tb=el('table','rows'),play=el('button','big','3Dで見る'),ctl=el('div','mocs');
+  plUseMo(s.id);const j=judge(s),bad=j&&j.k!=='pocket',best=bad?moBest(s,B):null,c={l:0,a:0,v:0,b:'',...(best?best.c:{})},duo=el('div','duo one mod'),lb=el('div','lbox'),lc=el('canvas'),vb=el('div','vbox'),vc=el('canvas'),lg=el('div','molg'),tb=el('table','rows'),play=el('button','big','3Dで見る'),ctl=el('div','mocs');
   lc.setAttribute('role','img');lc.setAttribute('aria-label','実際の線と、もしもの線');vc.setAttribute('role','img');vc.setAttribute('aria-label','もしもの投球の3D');lb.append(lc);vb.append(vc);duo.append(lb);
   const ia=el('i'),ib=el('i');ia.style.background=TL.l1;ib.style.background=TL.c1;lg.append(ia,'実際',ib,'もしも');
   A.push(el('p','when',`${when(s.t)}${s.v?'・過去の動画':''}${s.bn?`・${s.bn}`:''}`));
