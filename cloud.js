@@ -3,7 +3,7 @@
    記録を小さなかたまり（投球は1時間ごと、ゲームは30日ごと、ボールは1個ずつ…）に分け、変わった所だけを送る。
    前に合わせた時の印（base）とくらべて、「こっちで変えた」「むこうで変えた」「消した」を見分ける */
 const FBC={apiKey:'AIzaSyCSNnf-cjdtzYX4HrZNRyPtRtlHo6bYFlU',authDomain:'strikon-fbc8d.firebaseapp.com',projectId:'strikon-fbc8d',storageBucket:'strikon-fbc8d.firebasestorage.app',messagingSenderId:'575434412213',appId:'1:575434412213:web:2a8627a84d2ba40b0deefc'};                                                          // Firebaseとつなぐ設定
-const FBV='https://www.gstatic.com/firebasejs/13.5.1/',SYK='bowl-sync-1',PKEYS=['name','ic','bn','tt','bz'],SKEYS=[...PKEYS,'mode','hand','ball','theme','home','snd','vib','say','aud','bgm','pip','ori','count','ask','oth','tgt','tw','ms','prc','oil','pap','sim','vlogo','vq','mq','vh','vd'];
+const FBV='https://www.gstatic.com/firebasejs/13.5.1/',SYK='bowl-sync-1',PKEYS=['name','ic','bn','tt','bz'],SKEYS=[...PKEYS,'mode','hand','ball','theme','home','snd','vib','say','aud','bgm','pip','ori','count','ask','oth','tgt','tw','ms','prc','oil','pap','sim','vlogo','vq','mq','vh','vd','va','bl','lvs'];
 const Cloud=(()=>{
   const C={on:!!FBC,ready:false,user:null,busy:false,last:0,err:'',prog:'',paint:null,tester:null,boss:false};let F=null,A=null,fs=null,au=null,db=null,again=false,timer=0,loading=null;
   const MAX=2500,show=()=>{if(C.paint)C.paint();homeAcc()},lsGet=()=>{try{return JSON.parse(localStorage.getItem(SYK))}catch(e){return null}},lsSet=v=>{try{localStorage.setItem(SYK,JSON.stringify(v))}catch(e){}};
@@ -17,11 +17,11 @@ const Cloud=(()=>{
   function parts(){
     const P={},put=(p,id,v)=>{(P[p]=P[p]||{})[id]=v};for(const s of DB.shots)put('s'+Math.floor(s.t/36e5),s.id,s);for(const g of DB.games)if(g.f.some(f=>f.length))put('g'+Math.floor(g.t/2592e6),g.id,g);
     for(const b of DB.balls)put('b'+encodeURIComponent(b.id),b.id,b);for(const o of DB.oils||[])put('o'+encodeURIComponent(o.id),o.id,o);
-    for(const[k,t]of[['bd','bd.'],['days','days.'],['ms','ms.'],['vl','vl.']])for(const x in DB[k]||{})put('m',t+x,DB[k][x]);if((DB.sims||[]).length)put('m','sims',DB.sims);for(const k of SKEYS)if(S[k]!=null&&S[k]!=='')put('m','set.'+k,S[k]);return P}
+    for(const[k,t]of[['bd','bd.'],['days','days.'],['ms','ms.'],['vl','vl.'],['xp','xp.']])for(const x in DB[k]||{})put('m',t+x,DB[k][x]);if((DB.sims||[]).length)put('m','sims',DB.sims);for(const k of SKEYS)if(S[k]!=null&&S[k]!=='')put('m','set.'+k,S[k]);return P}
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   function merge(B,L,R){
     const M={};for(const id of new Set([...Object.keys(L),...Object.keys(R)])){const l=own(L,id),r=own(R,id),b=own(B,id)?B[id]:null;
-      if(l&&r){const hl=hash(L[id]),hr=hash(R[id]);if(hl===hr)M[id]=R[id];else if(id.startsWith('ms.'))M[id]=Math.max(L[id],R[id]);else if(id.startsWith('bd.'))M[id]=Math.min(L[id],R[id]);else M[id]=!b||b==='x'||hl===b?R[id]:L[id]}
+      if(l&&r){const hl=hash(L[id]),hr=hash(R[id]);if(hl===hr)M[id]=R[id];else if(id.startsWith('ms.')||id.startsWith('xp.'))M[id]=Math.max(L[id],R[id]);else if(id.startsWith('bd.'))M[id]=Math.min(L[id],R[id]);else M[id]=!b||b==='x'||hl===b?R[id]:L[id]}
       else if(l){if(!b||b==='x'||hash(L[id])!==b)M[id]=L[id]}
       else if(!b||b==='x'||hash(R[id])!==b)M[id]=R[id]}
     return M}
@@ -30,7 +30,7 @@ const Cloud=(()=>{
   function apply(Q,L){
     const gone=new Set(),add=[];for(const p in Q){for(const id in L[p]||{})if(!own(Q[p],id))gone.add(p[0]+id);for(const id in Q[p])add.push([p[0],id,Q[p][id]])}
     const list=(k,A)=>{const N=new Map(add.filter(a=>a[0]===k).map(a=>[a[1],a[2]])),O=(A||[]).filter(x=>!gone.has(k+x.id)).map(x=>{if(!N.has(x.id))return x;const v=N.get(x.id);N.delete(x.id);return v});return[...O,...N.values()]};
-    const n={...DB,shots:list('s',DB.shots).sort((a,b)=>b.t-a.t).slice(0,MAX),games:list('g',DB.games).sort((a,b)=>b.t-a.t),balls:list('b',DB.balls),oils:list('o',DB.oils),bd:{...DB.bd},days:{...DB.days},ms:{...DB.ms},vl:{...DB.vl}},T={'bd':n.bd,'days':n.days,'ms':n.ms,'vl':n.vl},S2={...S};
+    const n={...DB,shots:list('s',DB.shots).sort((a,b)=>b.t-a.t).slice(0,MAX),games:list('g',DB.games).sort((a,b)=>b.t-a.t),balls:list('b',DB.balls),oils:list('o',DB.oils),bd:{...DB.bd},days:{...DB.days},ms:{...DB.ms},vl:{...DB.vl},xp:{...DB.xp}},T={'bd':n.bd,'days':n.days,'ms':n.ms,'vl':n.vl,'xp':n.xp},S2={...S};
     const spl=id=>{const i=id.indexOf('.');return i<0?[id,'']:[id.slice(0,i),id.slice(i+1)]};
     for(const g of gone)if(g[0]==='m'){const[a,b]=spl(g.slice(1));if(a==='sims')n.sims=[];else if(a==='set'){if(SKEYS.includes(b))delete S2[b]}else if(T[a])delete T[a][b]}
     for(const[k,id,v]of add)if(k==='m'){const[a,b]=spl(id);if(a==='sims')n.sims=v;else if(a==='set'){if(SKEYS.includes(b))S2[b]=v}else if(T[a]&&b!=='__proto__')T[a][b]=v}
