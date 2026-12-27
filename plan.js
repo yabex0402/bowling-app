@@ -10,11 +10,11 @@ function plFrames(){
   const t=today(),T=DB.shots.filter(s=>!s.v&&day(s.t)===t),I=new Set(T.map(s=>s.id)),G=new Set();let n=0;
   for(const g of DB.games)g.f.forEach((F,i)=>{const c=F.some(b=>b.id&&I.has(b.id));if(!c)return;for(const b of F)if(b.id)G.add(b.id);if(!need(F,i))n++});
   return n+plSeq(T.filter(s=>!G.has(s.id)).sort((a,b)=>a.t-b.t))}
-const plDone=()=>!Plan.paid()&&plFrames()>=FREE.fr,plVid=()=>S.vq&&S.vq.m===plMon()?S.vq.n:0;
+const plDone=()=>!Plan.paid()&&!vsLock()&&(S.vd===today()||plFrames()>=FREE.fr),plVid=()=>S.vq&&S.vq.m===plMon()?S.vq.n:0;
 /* 有料版の案内。k＝どこから来たか */
 const PLF={sim:['シミュレーター','投げ方やボール、オイルを変えて、3Dで試せます。'],lane:['オイル状況とボールの提案','今のオイルの変わり方と、今のレーンに合うボールが分かります。'],mo:['もしもリプレイ','無料版は1日1投です。有料版なら、何投でも試せます。'],
   play:['きょうの1ゲームが終わりました','無料版は1日1ゲームです。また明日投げられます。有料版なら、何ゲームでも投げられます。'],ball:['マイボールは2個までです','有料版なら、何個でも登録できます。'],vid:['過去の動画は、月3投までです','来月になると、また使えます。有料版なら、何投でも分析できます。'],
-  adv:['アドバイスの続き','有料版なら、2つ目からのアドバイスも見られます。'],old:['2週間より前の記録','記録は消えていません。有料版にすると、全部見られます。'],rep:['レポートの続き','7つの数字を先月とくらべて、課題に合う練習メニューも出します。']};
+  vs:['対戦の部屋を作る','有料版なら、フレンド対戦の部屋を作れます。無料版でも、友だちの部屋には入れます。'],adv:['アドバイスの続き','有料版なら、2つ目からのアドバイスも見られます。'],old:['2週間より前の記録','記録は消えていません。有料版にすると、全部見られます。'],rep:['レポートの続き','7つの数字を先月とくらべて、課題に合う練習メニューも出します。']};
 function planAsk(k){
   if($('sheet')||OVL.length)return;const[t,x]=PLF[k],o=el('div'),d=el('div'),a=el('button','big','有料版を見る'),b=el('button','sub','閉じる');o.id='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-label',t);
   a.onclick=()=>go('plan',{f:k});b.onclick=()=>history.back();d.append(el('h2','',t),el('p','',x),a,b);o.append(d);o.onclick=e=>{if(e.target===o)history.back()};document.body.append(o);ovl(()=>o.remove())}
@@ -29,7 +29,7 @@ function planGate(q){
   if(Plan.paid())return null;if(q.v==='sim'||q.v==='lane')return{v:'plan',f:q.v};
   if(q.v==='mo'&&S.mq&&S.mq.d===today()&&S.mq.id!==q.id)return{v:'plan',f:'mo'};return null}
 const plUseMo=id=>{if(!Plan.paid()&&!(S.mq&&S.mq.d===today())){S.mq={d:today(),id};save()}};
-const PLT=[['PLAY','1日1ゲーム','無制限'],['アドバイス','1つ','全部'],['成績と記録','直近2週間','全期間'],['マイボール','2個','無制限'],['過去の動画','月3投','無制限'],['もしもリプレイ','1日1投','無制限'],['上達レポート','ひとこと','全部'],['ボールの提案','－','あり'],['オイル状況の推定','－','あり'],['シミュレーター','－','あり'],['線つき動画','ロゴ入り','ロゴなしも可'],['広告','あり','なし']];
+const PLT=[['PLAY','1日1ゲーム','無制限'],['アドバイス','1つ','全部'],['成績と記録','直近2週間','全期間'],['マイボール','2個','無制限'],['過去の動画','月3投','無制限'],['もしもリプレイ','1日1投','無制限'],['上達レポート','ひとこと','全部'],['ボールの提案','－','あり'],['オイル状況の推定','－','あり'],['シミュレーター','－','あり'],['対戦','招待されたら入れる','部屋を作れる'],['線つき動画','ロゴ入り','ロゴなしも可'],['広告','あり','なし']];
 const plTest=()=>{const t=Cloud.tester;return t&&Cloud.testing()?t.until?`テスター：${day(t.until)}まで、有料版が無料です`:'テスター：有料版がずっと無料です':''};
 const yen=n=>n.toLocaleString('ja-JP')+'円';
 function paintPlan(){
