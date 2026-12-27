@@ -20,6 +20,9 @@ function planAsk(k){
   a.onclick=()=>go('plan',{f:k});b.onclick=()=>history.back();d.append(el('h2','',t),el('p','',x),a,b);o.append(d);o.onclick=e=>{if(e.target===o)history.back()};document.body.append(o);ovl(()=>o.remove())}
 /* 見せない所に置く、鍵つきの箱 */
 function lockBox(k){const c=el('button','lockb'),d=el('div');d.append(el('b','',PLF[k][0]),el('span','',PLF[k][1]));c.append(el('i','','🔒'),d,el('u','','›'));c.onclick=e=>{e.stopPropagation();go('plan',{f:k})};return c}
+/* 右上の「有料プラン」と、有料の機能につける🔒（無料版の時だけ） */
+const plTop=()=>{$('plBtn').hidden=Plan.paid()||ST.v==='cam'||ST.v==='plan'};
+function plLock(b,k){if(Plan.paid()||(k!=='sim'&&k!=='lane'))return;const i=el('i','lkm','🔒');i.setAttribute('aria-hidden','true');b.append(i);b.setAttribute('aria-label',`${HN[k]}（有料版）`)}
 const adBox=()=>{const d=el('div','adbox','広告の場所');d.setAttribute('aria-hidden','true');return d};
 /* 画面を開く前に見る。無料版で開けない画面は、案内にする */
 function planGate(q){
@@ -39,7 +42,7 @@ function paintPlan(){
 /* ---------- 設定の「有料版・テスター」 ---------- */
 function planSet(A,btn){
   const t=plTest();A.push(el('p','lab','いまの状態'),el('p','pls',S.plv==='free'?'無料版の動きを確かめています。':t||(OPEN?'準備中なので、有料版と同じ状態で使えます。':Plan.paid()?'有料版':'無料版')));btn('無料版とのちがい・値段を見る',()=>go('plan'));
-  if(OPEN||Cloud.boss){A.push(el('p','lab','確かめるための切り替え'),segOf([['paid','有料版で見る'],['free','無料版で見る']],S.plv==='free'?'free':'paid',v=>{S.plv=v;save();paintSet()},'確かめるための切り替え'),el('p','note',S.plv==='free'?`無料版の動きになっています。きょうは${Math.min(FREE.fr,plFrames())}/${FREE.fr}フレーム、過去の動画は今月${plVid()}/${FREE.vid}投です。記録は消えません。`:'「無料版で見る」にすると、無料版の動きを試せます。記録は消えません。'))}
+  if(OPEN||Cloud.boss){A.push(el('p','lab','確かめるための切り替え'),segOf([['paid','有料版で見る'],['free','無料版で見る']],S.plv==='free'?'free':'paid',v=>{S.plv=v;save();plTop();paintSet()},'確かめるための切り替え'),el('p','note',S.plv==='free'?`無料版の動きになっています。きょうは${Math.min(FREE.fr,plFrames())}/${FREE.fr}フレーム、過去の動画は今月${plVid()}/${FREE.vid}投です。記録は消えません。`:'「無料版で見る」にすると、無料版の動きを試せます。記録は消えません。'))}
   if(Cloud.testing())A.push(el('p','lab','テスターの方へ'),voiceForm());
   if(Cloud.boss){A.push(el('p','lab','あなただけに見えます'));btn('テスター管理',()=>go('set',{k:'tst'}))}
   else if(!Cloud.user)A.push(el('p','note','テスターの方は、プロフィールからログインすると、ここに感想を送る欄が出ます。'))}
