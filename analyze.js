@@ -153,21 +153,34 @@ class Analyzer{
       else{let b=null;for(const sh of[-2,-1,0,1,2])for(const sx of[-1,0,1]){const o=at(sh*W*.012,sx*W*.01),[mu,sd]=st(o);let q=0;for(let i=0;i<o.length;i++)q+=(o[i]-mu)*(c.p[i]-c.mu);const cc=q/o.length/((sd*c.sd)||1);if(!b||cc>b.cc)b={cc,k:sd/(c.sd||1),sh}}out.push(b)}
     }return out;
   }
+  /* 列に2本ある所（2・8 / 1・5 / 3・9）で、前のピンか、後ろのピンだけかを、頭の明るさで見分ける。
+     ライトは手前ほど強く当たるので、後ろのピンは、同じ奥行きの7・10番（5番は4・6番）と同じ暗さに見える。
+     rb＝後ろだけの時の明るさ（10本そろっていた時を1とする）。k＝今の明るさ。前か両方＝'f'、後ろだけ＝'b'、分からない＝'?' */
+  dark(ref){const s=ref.map(c=>c.sd);return[0,0,(s[0]+s[6])/2/(s[2]||1),(s[1]+s[5])/2/(s[3]||1),(s[0]+s[6])/2/(s[4]||1),0,0]}
+  lum(Y){const L=[];for(let i=0;i<(this.pts||[]).length;i+=9)L.push(Y[this.pts[i]]);return median(L)||0}
+  backs(up,k,rb,ok=true){const one=[0,1,5,6].filter(i=>up[i]&&k[i]).map(i=>k[i]).sort((a,b)=>a-b),g=one.length?clamp(one[one.length>>1],.55,1.9):ok?1:0;
+    return up.map((u,i)=>{if(!u||i<2||i>4||!k[i])return null;const r=rb[i];if(!g||!(r>.3&&r<.86))return'?';const t=Math.log(k[i]/g)/Math.log(r);return t<.38?'f':t>.62?'b':'?'})}
   /* 投げる前に立っていたピンの列を調べ、数え始める */
   watch(hit){
     const m=new Uint8Array(this.w*this.h);for(let i=0;i<m.length;i++)m[i]=(this.bgY.lo[i]+this.bgY.hi[i])>>1;
-    let ref=this.heads(m),top=Math.max(...ref.map(c=>c.z)),be=ref.map((c,i)=>c.z>Math.max(14,top*[.22,.3,.4,.45,.4,.3,.22][i]));
-    if(this.full){const f=this.heads(m,this.full).map(c=>c.cc>.72&&c.k>.5&&c.k<2);if(f.filter(Boolean).length<be.filter(Boolean).length)this.full=null;else be=f}   // 10本そろっていた時と比べる。合わなければ、カメラが動いたとみなす
+    let bk=null,ref=this.heads(m),top=Math.max(...ref.map(c=>c.z)),be=ref.map((c,i)=>c.z>Math.max(14,top*[.22,.3,.4,.45,.4,.3,.22][i]));
+    if(this.full){const rb=this.dark(this.full),H=this.heads(m,this.full),f=H.map((c,i)=>c.cc>.72&&c.k>Math.min(.5,rb[i]?.72*rb[i]:.5)&&c.k<2);bk=this.backs(f,H.map(c=>c.k),rb);if(f.filter(Boolean).length<be.filter(Boolean).length){this.full=null;bk=null}else be=f}   // 10本そろっていた時と比べる。合わなければ、カメラが動いたとみなす
     if(be.every(Boolean)&&top>30)this.full=ref;else if(this.full)ref=this.full;
-    this.pw={hit,ref,be,ok:top>30||!!this.full,A:[]};
+    // 当たる直前のコマでの明るさを、1とする（背景の絵はなめらかになっていて、カメラの明るさも変わるため）
+    const now=this.ring.filter(f=>f.t<hit-.1&&f.t>hit-2.4).slice(-6).map(f=>this.heads(f.Y,ref));if(now.length>2)ref.forEach((c,i)=>{const v=now.map(n=>n[i]).filter(n=>n.cc>.72).map(n=>n.k).sort((a,b)=>a-b);if(v.length>2&&(this.full===ref&&be.every(Boolean)))c.k0=v[v.length>>1]});
+    const last=this.ring.filter(f=>f.t<hit-.1).slice(-4),lu=median(last.map(f=>this.lum(f.Y)));
+    this.pw={lu,st:[],hit,ref,be,bk,rb:this.full?this.dark(ref):Array(7).fill(0),ok:top>30||!!this.full,A:[]};
   }
   count(F,ev,force){
-    const P=this.pw,d=F?F.t-P.hit:9;if(F&&d>.4&&d<1.95){P.A.push([d,this.heads(F.Y,P.ref).map(c=>[c.cc>.72&&c.k>.5&&c.k<2,c.k>.5&&c.cc<=.72])]);return}
+    const P=this.pw,d=F?F.t-P.hit:9;if(F&&d>.4&&d<1.95){P.st.push([d,this.lum(F.Y)]);P.A.push([d,this.heads(F.Y,P.ref).map((c,i)=>{c.k/=P.ref[i].k0||1.19;const lo=Math.min(.5,P.rb[i]?.72*P.rb[i]:.5);return[c.cc>.72&&c.k>lo&&c.k<2,c.k>.5&&c.cc<=.72,c.k]})]);return}
     if(!force&&d<1.95)return;this.pw=null;
     const E=P.A.filter(a=>a[0]>=1.03),M=P.A.filter(a=>a[0]<.72),half=(L,i,j)=>L.length>0&&L.filter(a=>a[1][i][j]).length*2>L.length,cols=[];let sure=P.ok&&E.length>=5;
     const Q=E.length>=3?E:M.slice(-4);if(Q.length<3||!P.ok){ev.push({type:'pins',before:P.be,cols:null,sure:false,hit:P.hit});return}
     for(let i=0;i<7;i++){const up=P.be[i]&&half(Q,i,0);cols.push(up);if(half(Q,i,1)||(!up&&P.be[i]&&half(M.slice(-3),i,0)))sure=false}
-    ev.push({type:'pins',before:P.be,cols,sure,hit:P.hit});
+    // カメラの明るさが変わった時は、明るさだけでは決めない
+    const Z=P.st.filter(z=>z[0]>1),lz=median(Z.map(z=>z[1])),steady=Z.length>2&&P.lu>0&&[2,3,4].every(i=>!cols[i]||P.ref[i].k0)&&Math.abs(Math.log(lz/P.lu))<.09;
+    const kk=cols.map((u,i)=>{if(!u)return 0;const v=Q.filter(a=>a[1][i][0]).map(a=>a[1][i][2]).sort((a,b)=>a-b);return+v[v.length>>1].toFixed(2)});
+    ev.push({type:'pins',before:P.be,bb:P.bk,cols,bk:this.backs(cols,kk,P.rb,steady),kk,sure,hit:P.hit});
   }
   /* 奥ほど強く効く補正（手前は線のまま） */
   fix(b,ft){if(!this.cal)return b;const W=f=>{const[x,y]=this.inv(19.5,f);return[y,this.xr(y)-this.xl(y)]},[y,wd]=W(Math.min(ft,62)),[yf,wf]=W(60),[y0]=W(0),k=clamp((y0-y)/(y0-yf)*wf/wd,0,1.05);return b+k*(poly(this.cal,b-19.5)-b)}

@@ -75,6 +75,7 @@ form{display:flex;flex-direction:column;gap:12px}form label{font-weight:700;disp
 .gh.sc b{font-size:34px}#scoreList{gap:8px;padding-top:0}#score{padding-top:8px}#score .card{padding:8px 10px 10px}
 .pe{display:flex;flex-direction:column;gap:8px}.pe h3{margin:0;font-size:18px;white-space:nowrap}.pe p{margin:0;font-size:16px;color:var(--mute)}
 .tt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}.tt span{color:var(--mute);font-size:16px}.card .tt .seg,.tt .seg{margin:0;flex:0 1 190px}.tt .seg button{min-height:40px;font-size:15px}
+.ppic{position:relative;border-radius:10px;overflow:hidden;background:#000;text-align:center;flex:none}.ppic canvas{display:block;width:100%;max-width:300px;margin:auto}.ppic canvas[hidden]{display:none}.ppic span{display:block;font-size:14px;color:#d6dcec;padding:4px}.pcand{display:flex;flex-wrap:wrap;gap:8px}.pcand .sub{flex:1 1 40%;border-color:var(--cyan);min-height:50px;font-size:18px}
 .pt{--s:52px;position:relative;display:grid;gap:4px;justify-items:center}.pt div{display:flex;gap:10px;justify-content:center}
 .pt div button{width:var(--s);height:var(--s);border-radius:50%;font-weight:800;font-size:20px;border:2px dashed var(--edge);color:var(--mute);background:transparent}
 .pt .sub{position:absolute;bottom:0;width:calc(50% - var(--s) - 14px);max-width:110px;min-height:0;height:calc(var(--s)*2 + 4px);padding:0;white-space:nowrap;font-size:clamp(14px,4vw,17px)}.pt .sl{left:0;border-color:var(--cyan)}.pt .sr,.pt .sg{right:0;height:var(--s)}.pt .sr{bottom:calc(var(--s) + 4px)}
@@ -254,21 +255,21 @@ body{line-break:strict;word-break:auto-phrase}.note,.jp,.ja li,.wm,.wone,.wn,#ti
 </div>
 
 <div id="work" hidden><p id="workText"></p><canvas id="workCv"></canvas><progress id="workBar" max="1" value="0"></progress><button class="sub" id="workNo">中止</button></div>
-<script src="mp4fix.js?v=154"></script>
-<script src="clip.js?v=154"></script>
-<script src="snd.js?v=154"></script>
-<script src="decode.js?v=154"></script>
-<script src="sim.js?v=154"></script>
-<script src="simse.js?v=154"></script>
-<script src="sim3d.js?v=154"></script>
-<script src="cloud.js?v=154"></script>
-<script src="prof.js?v=154"></script>
-<script src="moshi.js?v=154"></script>
-<script src="rep.js?v=154"></script>
-<script src="plan.js?v=154"></script>
+<script src="mp4fix.js?v=155"></script>
+<script src="clip.js?v=155"></script>
+<script src="snd.js?v=155"></script>
+<script src="decode.js?v=155"></script>
+<script src="sim.js?v=155"></script>
+<script src="simse.js?v=155"></script>
+<script src="sim3d.js?v=155"></script>
+<script src="cloud.js?v=155"></script>
+<script src="prof.js?v=155"></script>
+<script src="moshi.js?v=155"></script>
+<script src="rep.js?v=155"></script>
+<script src="plan.js?v=155"></script>
 <script>
 'use strict';
-const VERSION='1.5.4';
+const VERSION='1.5.5';
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
 const DEF={fl:[.22,.68],fr:[.78,.68],bl:[.43,.50],br:[.57,.50]};   // 手前左右・奥左右（映像に対する割合）
@@ -284,7 +285,7 @@ function clean(o){ // 読み込んだものは、形が正しいものだけを�
   for(const b of Array.isArray(o.balls)?o.balls:[])if(b&&txt(b.id,40)&&txt(b.name)){const x={id:txt(b.id,40)};for(const[k]of BF)x[k]=txt(b[k]);if(typeof b.img==='string'&&b.img.length<80000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.img))x.img=b.img;if(x.img&&typeof b.org==='string'&&b.org.length<160000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.org))x.org=b.org;if(x.org&&Array.isArray(b.cr)&&b.cr.length===3&&b.cr.every(v=>num(v,0,1)))x.cr=b.cr.slice();d.balls.push(x)}
   d.oils=(Array.isArray(o.oils)?o.oils:[]).filter(q=>q&&txt(q.id,40)&&typeof q.g==='string'&&/^[0-9a-f]{2340}$/.test(q.g)).slice(0,40).map(q=>({id:txt(q.id,40),name:txt(q.name,40)||'オイル',g:q.g}));
   for(const g of Array.isArray(o.games)?o.games.slice(0,1000):[])if(g&&num(g.t,1e12,1e14)&&Array.isArray(g.f)&&g.f.length===10&&g.f.every(F=>Array.isArray(F)&&F.length<4&&F.every(b=>b&&num(b.l,0,1023)&&b.l%1===0)))
-    d.games.push({id:txt(g.id,40)||`g${g.t}`,t:g.t,u:num(g.u,1e12,1e14)?g.u:g.t,f:g.f.map(F=>F.map(b=>({l:b.l,q:!!b.q,u:!!b.u,m:!!b.m,g:!!b.g,id:txt(b.id,40)})))});
+    d.games.push({id:txt(g.id,40)||`g${g.t}`,t:g.t,u:num(g.u,1e12,1e14)?g.u:g.t,f:g.f.map(F=>F.map(b=>({l:b.l,q:!!b.q,u:!!b.u,m:!!b.m,g:!!b.g,id:txt(b.id,40),...(Array.isArray(b.c)&&b.c.length<5&&b.c.every(v=>num(v,1,1023)&&v%1===0)?{c:b.c.slice()}:{})})))});
   d.days={};if(o.days&&typeof o.days==='object')for(const k of Object.keys(o.days).slice(0,4000)){const v=o.days[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object'){const q={p:txt(v.p,60),e:txt(v.e,60),m:txt(v.m,400)};if(q.p||q.e||q.m)d.days[k]=q}}
   d.sims=(Array.isArray(o.sims)?o.sims:[]).filter(q=>q&&txt(q.name)&&num(q.speed,14,38)&&num(q.rpm,60,600)&&num(q.lay,1,39)&&num(q.spat,1,39)&&num(q.rot,0,88)).slice(0,10).map(q=>({name:txt(q.name,24),hand:q.hand==='left'?'left':'right',speed:q.speed,rpm:q.rpm,lay:q.lay,spat:q.spat,rot:q.rot,k:num(q.k,.3,2)?q.k:1,oil:txt(q.oil,40)||'house',lv:['weak','mid','strong','own','my'].includes(q.lv)?q.lv:'mid',...(q.own&&num(q.own.rg,2,3)&&num(q.own.drg,0,.1)&&num(q.own.mb,0,.1)&&num(q.own.cov,0,1)?{own:{rg:q.own.rg,drg:q.own.drg,mb:q.own.mb,cov:q.own.cov}}:{}),...(txt(q.bid,40)?{bid:txt(q.bid,40)}:{})}));
   d.ms={};if(o.ms&&typeof o.ms==='object')for(const k of Object.keys(o.ms).slice(0,99))if(/^[a-z]{2}[123]$/.test(k)&&num(o.ms[k],1,3))d.ms[k]=Math.floor(o.ms[k]);
@@ -469,7 +470,7 @@ async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;se
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=154');
+  if(worker)return worker;worker=new Worker('analyze.js?v=155');
   worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
@@ -561,7 +562,7 @@ function feedBox(W,H,g,max){
   const fw=P.br[0]-P.bl[0];let x0=Math.max(0,Math.floor(Math.min(P.fl[0],P.bl[0])-fw*.35)),x1=Math.min(W,Math.ceil(Math.max(P.fr[0],P.br[0])+fw*.35));const y0=Math.max(0,Math.floor(Math.min(P.bl[1],P.br[1])-fw*1.7)),y1=Math.min(H,Math.ceil(Math.max(P.fl[1],P.fr[1])+4)),s=Math.min(1,Math.sqrt(max/((x1-x0)*(y1-y0)))),hm=solve8([[39,0],[0,0],[39,58],[0,58]],[P.fl,P.fr,P.bl,P.br]);
   if(hm){x0=Math.max(0,Math.floor(Math.min(x0,hm(48,14)[0])));x1=Math.min(W,Math.ceil(Math.max(x1,hm(-9,14)[0])))}   // ガターも見る
   const w=Math.round((x1-x0)*s),h=Math.round((y1-y0)*s),q=p=>[(p[0]-x0)*w/(x1-x0),(p[1]-y0)*h/(y1-y0)],k=(x1-x0)/w;
-  return{P,x0,y0,x1,y1,w,h,k,W,H,guide:{fl:q(P.fl),fr:q(P.fr),bl:q(P.bl),br:q(P.br)},over:(e,sh)=>({rg:new Map(),g:{yb:(P.bl[1]+P.br[1])/2/H,yf:(P.fl[1]+P.fr[1])/2/H,wb:(P.br[0]-P.bl[0])/W,wf:(P.fr[0]-P.fl[0])/W},path:e.px.map(q=>[q[0],(x0+q[1]*k)/W,(y0+q[2]*k)/H]),sh,start:e.start,hit:e.hit,base:0,src:null})};
+  return{P,x0,y0,x1,y1,w,h,k,W,H,guide:{fl:q(P.fl),fr:q(P.fr),bl:q(P.bl),br:q(P.br)},over:(e,sh)=>({rg:new Map(),g:{yb:(P.bl[1]+P.br[1])/2/H,yf:(P.fl[1]+P.fr[1])/2/H,wb:(P.br[0]-P.bl[0])/W,wf:(P.fr[0]-P.fl[0])/W,xb:(P.bl[0]+P.br[0])/2/W},path:e.px.map(q=>[q[0],(x0+q[1]*k)/W,(y0+q[2]*k)/H]),sh,start:e.start,hit:e.hit,base:0,src:null})};
 }
 function openFeed(V,g,max,lag,on,live=false){
   const B=feedBox(V.videoWidth,V.videoHeight,g,max),{x0,y0,x1,y1,w,h,W,H}=B;
@@ -575,7 +576,7 @@ function openFeed(V,g,max,lag,on,live=false){
    長い動画は、先にとびとびに見て、投げた所の前後だけをくわしく見る。使えない時は false を返す */
 async function runFile(blob,g,o){
   const alive=o.alive||(()=>true),M=await openMp4(blob);if(!M||!alive())return false;const B=feedBox(M.W,M.H,g,125000),{w,h}=B,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
-  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=154');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
+  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=155');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
   W.onmessage=({data:m})=>{if(m.type==='can'){yuv=m.yuv;can&&can()}else if(m.type==='did'){pend--;if(m.s)sh.push([m.t,m.s[0]*B.k/M.W,m.s[1]*B.k/M.H]);for(const e of m.ev)emit(e)}else if(m.type==='ended'){for(const e of m.ev)emit(e);ended&&ended()}else if(m.type==='error')bad=new Error(m.message)};W.onerror=()=>bad=new Error('worker');
   await Promise.race([new Promise(r=>can=r),pause(3000)]);   // 途中で絵の取り出し方が変わらないようにする
   const emit=e=>{if(e.type==='shot'){got++;if(e.mem)mem=e.mem;e.ov=B.over(e,sh)}if(alive())o.on(e)},run=async segs=>{const all=segs.reduce((s,q)=>s+Math.min(M.dur,q[1])-q[0],0);let past=0;
@@ -1639,7 +1640,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!
 
 /* ---------- ホーム画面に入れる ---------- */
 $('ver').textContent=`v${VERSION}`;
-if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=154','rpm.js?v=133','logo.png','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=155','rpm.js?v=133','logo.png','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage({type:'keep',v:VERSION,urls})).catch(()=>{})});
 let ask4=null;const alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const paintInst=()=>document.querySelectorAll('.inst').forEach(b=>b.hidden=alone()||!(ask4||IOS));
@@ -1667,8 +1668,18 @@ const total=g=>{const s=sums(g).filter(x=>x!=null);return s.length?s.at(-1):0};
 const mark=(F,n)=>{const b=F[n],d=downs(F,n);return b.u?'?':(!b.l?(fresh(F,n)?'X':'/'):b.g?'G':d||'-')+(b.q?'?':'')};
 const findBall=id=>{for(const g of DB.games)for(let i=0;i<10;i++)for(let n=0;n<g.f[i].length;n++)if(g.f[i][n].id===id)return{g,i,n};return null};
 function sync(g,F){for(let n=0;n<F.length;n++){const s=F[n].id&&DB.shots.find(x=>x.id===F[n].id);if(s){s.pd=downs(F,n);s.pq=!!(F[n].q||F[n].u);const v=SHOTS.find(x=>x.id===s.id);if(v){v.pd=s.pd;v.pq=s.pq}if(shotNow&&shotNow.id===s.id){shotNow.pd=s.pd;shotNow.pq=s.pq}}}}
-/* 見えた列から、残ったピンを決める。前後に重なる列は前のピンとみなし、「？」にする */
-function left(cols,base){let m=0,q=false;COL.forEach((c,i)=>{if(!cols[i])return;const a=c.filter(n=>base&bit(n));if(a.length>1){q=true;m|=base===ALL?bit(a[0]):a.reduce((s,n)=>s|bit(n),0)}else if(a.length)m|=bit(a[0]);else q=true});return{m,q}}
+const PB=[0,19.5,25.14,13.86,30.78,19.5,8.22,36.42,25.14,13.86,2.58],PRW=[0,1,2,2,3,3,3,4,4,4,4];
+/* ボールが直接当たるので、必ず倒れるピン。x＝ピン手前の枚数（右端から）。測れていない時は null */
+function struck(base,x){
+  if(x==null)return 0;let m=0;if(base===ALL){if(Math.abs(x-19.5)<4.6)m|=1;if(x>10&&x<18.5)m|=4;if(x>20.5&&x<29)m|=2;return m}
+  for(let n=1;n<=10;n++)if(base&bit(n)&&Math.abs(x-PB[n])<4.6-.7*(PRW[n]-1)){let first=true;for(let k=1;k<=10;k++)if(k!==n&&base&bit(k)&&PRW[k]<=PRW[n]&&Math.abs(x-PB[k])<6.8)first=false;if(first)m|=bit(n)}return m}
+/* 見えた列から、残ったピンを決める。前後に重なる列は、ボールの当たり方と、頭の明るさ（bk）で見分ける。それでも決まらない時は「？」にして、候補 c を残す */
+function left(cols,base,bk,x){
+  const H=struck(base,x);let q=false,S=[0];
+  COL.forEach((c,i)=>{if(!cols[i])return;const a=c.filter(n=>base&bit(n)),b=bk&&bk[i];if(!a.length){q=true;return}if(a.length===1){if(H&bit(a[0]))q=true;S=S.map(m=>m|bit(a[0]));return}
+    const F=bit(a[0]),B=bit(a[1]),mid=i===3||cols[3];let O=b==='b'?[B]:b==='f'?[mid?F|B:F,mid?F:F|B]:[mid?F|B:F,mid?F:F|B,B];const o=O.filter(m=>!(m&H));if(o.length)O=o;else{q=true;O=[B]}if(O.length>1)q=true;S=O.flatMap(o=>S.map(m=>m|o))});
+  return{m:S[0],q,c:S.length>1?S.slice(0,4):null}}
+const entOf=id=>{const s=id&&DB.shots.find(q=>q.id===id);return s&&!s.gt&&known(s)?s.entryB:null};
 /* 測った投球を、いまのゲームに入れる */
 function gutBall(id){ // ガター：倒れた本数は0。スコアにもGと入れる
   let g=DB.games[0];if(!g||over(g)||Date.now()-g.u>6*36e5){g=newGame();DB.games.unshift(g)}
@@ -1677,12 +1688,13 @@ function autoBall(e,id){
   let g=DB.games[0];if(!g||over(g)||Date.now()-g.u>6*36e5){g=newGame();DB.games.unshift(g)}
   let c=cursor(g);const be=e&&e.before,all=be&&be.every(Boolean),some=be&&be.some(Boolean),last=()=>{const j=c.n?c.i:c.i-1;return j<0?null:{F:g.f[j],i:j,b:g.f[j].at(-1)}};
   if(be){const B=baseOf(g.f[c.i],c.n),p=last();
+    if(c.n&&B!==ALL&&!all&&e.bb&&p&&p.b.c&&!p.b.m){const k=p.b.c.filter(m=>[2,3,4].every(i=>{const f=m&bit(COL[i][0]);return e.bb[i]==='b'?!f:e.bb[i]==='f'?!!f:true}));if(k.length){p.b.l=k[0];if(k.length>1)p.b.c=k;else{delete p.b.c;p.b.q=false}sync(g,p.F)}}   // 2投目の前に、もう一度見て決める
     if(c.n&&B!==ALL&&all){ // 2投目を測れないまま、次のフレームへ進んでいた
       g.f[c.i].push({l:B,q:true,u:true,id:''});c=cursor(g);if(!c){g=newGame();DB.games.unshift(g);c={i:0,n:0}}}
-    else if(c.n&&B!==ALL&&some&&!p.b.m&&COL.some((k,i)=>be[i]!==k.some(n=>B&bit(n)))){const z=left(be,baseOf(p.F,p.F.length-1));if(z.m){p.b.l=z.m;p.b.q=z.q;p.b.u=false;sync(g,p.F)}}   // 前の投球で数え間違えた分を直す
-    else if(!c.n&&!all&&some&&p&&p.i<9&&p.F.length===1&&p.b.q&&!p.b.m){const z=left(be,ALL);if(z.m){p.b.l=z.m;p.b.u=false;sync(g,p.F);c=cursor(g)}}}
+    else if(c.n&&B!==ALL&&some&&!p.b.m&&COL.some((k,i)=>be[i]!==k.some(n=>B&bit(n)))){const z=left(be,baseOf(p.F,p.F.length-1),e.bb,entOf(p.b.id));if(z.m){p.b.l=z.m;p.b.q=z.q;p.b.c=z.c;p.b.u=false;sync(g,p.F)}}   // 前の投球で数え間違えた分を直す
+    else if(!c.n&&!all&&some&&p&&p.i<9&&p.F.length===1&&p.b.q&&!p.b.m){const z=left(be,ALL,e.bb,entOf(p.b.id));if(z.m){p.b.l=z.m;p.b.c=z.c;p.b.u=false;sync(g,p.F);c=cursor(g)}}}
   const F=g.f[c.i],B=baseOf(F,c.n);
-  if(e&&e.cols){const z=left(e.cols,B);F.push({l:z.m,q:!e.sure||z.q,id})}else F.push({l:B,q:true,u:true,id});
+  if(e&&e.cols){const z=left(e.cols,B,e.bk,entOf(id));F.push({l:z.m,q:!e.sure||z.q,id,...(z.c?{c:z.c}:{})})}else F.push({l:B,q:true,u:true,id});
   g.u=Date.now();sync(g,F);const b=F.at(-1);return{g,i:c.i,n:c.n,q:b.q,x:!b.l&&fresh(F,c.n)&&!b.q,sp:!b.l&&!fresh(F,c.n)&&!b.q};
 }
 /* 本数が分かった時（分からなかった時は e＝null） */
@@ -1690,7 +1702,7 @@ let PN=null;
 function gotGut(id){if(S.mode!=='auto')stopLive();if(S.count!=='off')gutBall(id);saveDB();refresh();sayShot(byId(id));checkBadges(true,0);msShot(id);kaeCheck(id);plEnd()}
 function waitPins(id){PN={id,k:setTimeout(()=>gotPins(null),3200)}}
 function justCount(s,e){ // スコアに入れない時は、本数だけ残す
-  if(!e||!e.cols||!s)return;const b=e.before.every(Boolean)?{m:ALL}:left(e.before,ALL),z=left(e.cols,b.m);s.pd=pop(b.m)-pop(z.m);s.pq=!e.sure||z.q}
+  if(!e||!e.cols||!s)return;const b=e.before.every(Boolean)?{m:ALL}:left(e.before,ALL,e.bb),z=left(e.cols,b.m,e.bk,entOf(s.id));s.pd=pop(b.m)-pop(z.m);s.pq=!e.sure||z.q}
 function gotPins(e){
   const P=PN;if(!P)return;PN=null;clearTimeout(P.k);if(state!=='rec')stopLive();
   const s=DB.shots.find(x=>x.id===P.id);if(!s)return;let r=null;
@@ -1710,23 +1722,31 @@ $('resP').onclick=()=>{const h=shotNow&&findBall(shotNow.id);if(h)sheet(h.g,h.i,
 let fxT=0;function strikeFx(){se('strike');clearTimeout(fxT);const o=$('fx');if(o)o.remove();const f=el('div');f.id='fx';f.setAttribute('role','status');f.append(el('b','','STRIKE!'));document.body.append(f);fxT=setTimeout(()=>f.remove(),2400)}
 
 /* 残ったピンを押して、本数を入れる */
-function pinEdit(box,g,i,n,done){
+/* 投げ終わったあとのピンの写真。撮った動画から、ピンの所だけを切り出す（人は写らない） */
+function pinPic(id){
+  const d=el('div','ppic'),c=el('canvas'),p=el('span','','写真を準備しています…');c.width=480;c.height=300;c.hidden=true;c.setAttribute('role','img');c.setAttribute('aria-label','投げたあとのピンの写真');d.append(c,p);
+  (async()=>{await pause(30);let o=null;for(let k=0;k<24;k++){o=OV.get(id);if(o&&o.src||k&&!d.isConnected)break;if(!o&&k>1)break;await pause(300)}if(!d.isConnected||!o||!o.src||!o.g||o.g.xb==null){d.remove();return}
+    const v=ovVideo(o.src);try{await v.ok;const t=Math.min(v.duration-.05,o.hit-o.base+1.35);if(!(t>o.hit-o.base+.45))throw 0;await new Promise((ok,no)=>{v.onseeked=ok;setTimeout(no,5000);v.currentTime=t});await pause(60);
+      const W=v.videoWidth,H=v.videoHeight,w=o.g.wb*W*1.24,h=w*.625,x=o.g.xb*W-w/2,y=o.g.yb*H-h*.9;c.getContext('2d').drawImage(v,x,y,w,h,0,0,480,300);c.hidden=false;p.textContent='投げたあとの写真'}catch(e){d.remove()}finally{v.end()}})();return d}
+const pinNo=m=>{const L=[];for(let k=1;k<=10;k++)if(m&bit(k))L.push(k);return L.join('・')};
+function pinEdit(box,g,i,n,done,pic){
   const F=g.f[i],b=F[n],B=baseOf(F,n);let m=b&&!b.u?b.l:0;const w=el('div','pe'),h=el('h3','',`${i+1}フレーム ${n+1}投目`),p=el('p'),T=el('div','pt'),go=el('button','big'),tt=el('div','tt');
   p.textContent=b&&b.u?'本数が分かりませんでした。残ったピンを押してください。':b&&b.q?'自動の予想です（白＝残ったピン）':'';
-  const put=(l,G=false)=>{const o=F[n],x=!l&&fresh(F,n)&&!(o&&!o.l&&!o.q);if(o){o.l=l;o.q=o.u=false;o.m=true;o.g=G}else F.push({l,q:false,m:true,g:G,id:''});norm(F,i);g.u=Date.now();sync(g,F);saveDB();if(x)strikeFx();else if(!l&&!fresh(F,n))se('spare');checkBadges(true,x?2300:0);done(true)};
+  const put=(l,G=false)=>{const o=F[n],x=!l&&fresh(F,n)&&!(o&&!o.l&&!o.q);if(o){o.l=l;o.q=o.u=false;delete o.c;o.m=true;o.g=G}else F.push({l,q:false,m:true,g:G,id:''});norm(F,i);g.u=Date.now();sync(g,F);saveDB();if(x)strikeFx();else if(!l&&!fresh(F,n))se('spare');checkBadges(true,x?2300:0);done(true)};
   const paint=()=>{for(const q of T.querySelectorAll('button'))if(!q.classList.contains('sub'))q.setAttribute('aria-pressed',!!(m&bit(+q.textContent)));const d=pop(B)-pop(m);go.textContent=`${d}本で決定`};
   for(const L of[[7,8,9,10],[4,5,6],[2,3],[1]]){const r=el('div');for(const k of L){const q=el('button','',k);q.disabled=!(B&bit(k));q.setAttribute('aria-label',`${k}番ピン`);q.onclick=()=>{m^=bit(k);paint()};r.append(q)}T.append(r)}
   const a=el('button','sub sl',fresh(F,n)?'ストライク':'スペア'),z=el('button','sub sr','0本'),G=el('button','sub sg','G');G.setAttribute('aria-label','ガター');G.onclick=()=>put(B,true);a.onclick=()=>put(0);z.onclick=()=>put(B);T.append(a,z,G);go.onclick=()=>put(m);
   tt.append(h);w.append(tt);
   const c=F.length+(need(F,i)?1:0);if(c>1){const s=el('div','seg');for(let k=0;k<c;k++){const q=el('button','',`${k+1}投目`);q.setAttribute('aria-pressed',k===n);q.onclick=()=>done(false,k);s.append(q)}tt.append(s)}else tt.append(el('span','','残ったピンを押す'));
-  if(p.textContent)w.append(p);w.append(T,go);
+  if(pic&&b&&b.id&&OV.get(b.id))w.append(pinPic(b.id));if(pic&&b&&b.q&&!b.u&&b.c){const C=b.c.filter(m=>(m&B)===m);if(C.length>1){p.textContent='残ったのは、どれですか？';const r=el('div','pcand');for(const m of C){const k=el('button','sub',`${pinNo(m)}番`);k.onclick=()=>put(m);r.append(k)}w.append(p,r);p.dataset.on=1}}
+  if(p.textContent&&!p.dataset.on)w.append(p);w.append(T,go);
   if(b&&n===F.length-1&&!g.f.slice(i+1).some(x=>x.length)){const x=el('button','sub','この投球をスコアから消す');x.onclick=()=>{if(!confirm('この投球をスコアから消しますか？測った記録は残ります。'))return;F.pop();saveDB();done(true)};w.append(x)}
   paint();box.replaceChildren(w);
 }
 function sheet(g,i,n){
   if($('sheet'))return;const o=el('div');o.id='sheet';const d=el('div');d.setAttribute('role','dialog');d.setAttribute('aria-label','倒れた本数を直す');o.append(d);document.body.append(o);
   const close=()=>history.back(),no=el('button','sub','閉じる');no.onclick=close;o.onclick=e=>{if(e.target===o)close()};no.style.marginTop='10px';
-  const open=k=>{const bx=el('div');pinEdit(bx,g,i,k,(ok,j)=>{if(!ok)return open(j);const later=g.f.slice(i+1).some(x=>x.length);if(later&&need(g.f[i],i))return open(g.f[i].length);close()});d.replaceChildren(bx,no)};open(n);
+  const open=k=>{const bx=el('div');pinEdit(bx,g,i,k,(ok,j)=>{if(!ok)return open(j);const later=g.f.slice(i+1).some(x=>x.length);if(later&&need(g.f[i],i))return open(g.f[i].length);close()},true);d.replaceChildren(bx,no)};open(n);
   ovl(()=>{o.remove();paintP();if(!$('score').hidden)paintScore()});
 }
 /* フレームごとの小さなピン図：ピンク＝残ったまま、水色の輪＝2投目で取った */
