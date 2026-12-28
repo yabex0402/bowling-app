@@ -22,7 +22,7 @@ function planAsk(k){
 /* 見せない所に置く、鍵つきの箱 */
 function lockBox(k){const c=el('button','lockb'),d=el('div');d.append(el('b','',PLF[k][0]),el('span','',PLF[k][1]));c.append(el('i','','🔒'),d,el('u','','›'));c.onclick=e=>{e.stopPropagation();go('plan',{f:k})};return c}
 /* 右上の「有料プラン」と、有料の機能につける🔒（無料版の時だけ） */
-const plTop=()=>{$('plBtn').hidden=Plan.paid()||ST.v==='cam'||ST.v==='plan'};
+const plNow=()=>S.plv!=='free'&&Cloud.testing()?'テスター':Plan.paid()?'有料版':'無料版',plTop=()=>{const b=$('plBtn'),t=plNow();b.hidden=ST.v==='cam';b.textContent=t;b.className=t==='無料版'?'fr0':'';b.setAttribute('aria-label',`いまのプラン：${t}`)};
 function plLock(b,k){if(Plan.paid()||(k!=='sim'&&k!=='lane'))return;const i=el('i','lkm','🔒');i.setAttribute('aria-hidden','true');b.append(i);b.setAttribute('aria-label',`${HN[k]}（有料版）`)}
 const adBox=()=>{const d=el('div','adbox','広告の場所');d.setAttribute('aria-hidden','true');return d};
 /* 画面を開く前に見る。無料版で開けない画面は、案内にする */
@@ -44,12 +44,9 @@ function paintPlan(){
 function planSet(A,btn){
   const t=plTest();A.push(el('p','lab','いまの状態'),el('p','pls',S.plv==='free'?'無料版の動きを確かめています。':t||(OPEN?'準備中なので、有料版と同じ状態で使えます。':Plan.paid()?'有料版':'無料版')));btn('無料版とのちがい・値段を見る',()=>go('plan'));
   if(OPEN||Cloud.boss){A.push(el('p','lab','確かめるための切り替え'),segOf([['paid','有料版で見る'],['free','無料版で見る']],S.plv==='free'?'free':'paid',v=>{S.plv=v;save();plTop();paintSet()},'確かめるための切り替え'),el('p','note',S.plv==='free'?`無料版の動きになっています。きょうは${Math.min(FREE.fr,plFrames())}/${FREE.fr}フレーム、過去の動画は今月${plVid()}/${FREE.vid}投です。記録は消えません。`:'「無料版で見る」にすると、無料版の動きを試せます。記録は消えません。'))}
-  if(Cloud.testing())A.push(el('p','lab','テスターの方へ'),voiceForm());
-  if(Cloud.boss){A.push(el('p','lab','あなただけに見えます'));btn('テスター管理',()=>go('set',{k:'tst'}))}
-  else if(!Cloud.user)A.push(el('p','note','テスターの方は、プロフィールからログインすると、ここに感想を送る欄が出ます。'))}
-function voiceForm(){
-  const f=el('form','vof'),l=el('label','','感想・困った所'),i=el('textarea'),b=el('button','big','送る');i.rows=4;i.maxLength=1000;l.append(i);f.append(l,el('p','note','作った人だけが読めます。メールアドレス・アプリの版・スマホの種類も、一緒に送ります。'),b);
-  f.onsubmit=async e=>{e.preventDefault();const t=i.value.trim();if(!t){toast('感想を入れてください');return}b.disabled=true;b.textContent='送っています…';const r=await Cloud.voice(t);b.disabled=false;b.textContent='送る';if(r){toast(r,4000);return}i.value='';toast('送りました。ありがとうございます！',3500)};return f}
+  if(Cloud.testing()){A.push(el('p','lab','テスターの方へ'));btn('感想・困った所を送る',()=>{askK='wish';go('ask')})}
+  if(Cloud.boss){A.push(el('p','lab','あなただけに見えます'));btn('テスター管理・問い合わせ',()=>go('set',{k:'tst'}))}
+  else if(!Cloud.user)A.push(el('p','note','テスターの方は、プロフィールからログインしてください。'))}
 const TSP=[['1','1か月'],['3','3か月'],['0','ずっと']];let tsP='1';
 function paintTst(A){
   if(!Cloud.boss){A.push(el('p','note','この画面は使えません。'));return}
@@ -57,6 +54,6 @@ function paintTst(A){
   f.append(l,el('p','lab','無料の期間'),sg,ok,el('p','note','アドレスは、テスターのSTRIKONの「プロフィール」→「アカウント」に出ている物を、そのまま入れてください。同じアドレスをもう一度登録すると、期間が新しくなります。'));
   const err=x=>el('p','err',x);
   const load=async()=>{B.replaceChildren(el('p','note','読み込んでいます…'));const r=await Cloud.testers();if(typeof r==='string'){B.replaceChildren(err(r));return}B.replaceChildren(...(r.length?[]:[el('p','note','まだいません。')]),...r.map(t=>{const d=el('div','item'),x=el('div','tsi'),b=el('button','del','外す'),end=t.until&&t.until<Date.now();x.append(el('b','',t.id),el('span','',t.until?`${day(t.until)}まで${end?'（終わりました）':''}`:'ずっと無料'));b.setAttribute('aria-label',`${t.id}を外す`);b.onclick=async()=>{if(!confirm(`${t.id} をテスターから外しますか？`))return;const z=await Cloud.testerDel(t.id);z?toast(z,4000):load()};d.append(x,b);return d}))};
-  const loadV=async()=>{V.replaceChildren(el('p','note','読み込んでいます…'));const r=await Cloud.voices();if(typeof r==='string'){V.replaceChildren(err(r));return}V.replaceChildren(...(r.length?[]:[el('p','note','まだ届いていません。')]),...r.map(t=>{const d=el('div','card voi'),b=el('button','sub','消す');d.append(el('small','',`${when(t.at)}・${t.mail}`),el('p','',t.text),el('small','',`v${t.ver}・${t.ua}`),b);b.onclick=async()=>{if(!confirm('この感想を消しますか？'))return;const z=await Cloud.voiceDel(t.id);z?toast(z,4000):loadV()};return d}))};
+  const loadV=async()=>{V.replaceChildren(el('p','note','読み込んでいます…'));const r=await Cloud.askAll();if(typeof r==='string'){V.replaceChildren(err(r));return}V.replaceChildren(...(r.length?[]:[el('p','note','まだ届いていません。')]),...r.map(t=>{const d=el('div','card voi'),z=el('textarea'),s=el('button','sub',t.re?'返事を直す':'返事を送る'),b=el('button','sub','消す'),w=el('div','row');z.rows=2;z.maxLength=1000;z.value=t.re;z.setAttribute('aria-label','返事');w.append(s,b);d.append(el('small','',`${when(t.at)}・${(ASKK.find(k=>k[0]===t.k)||ASKK[3])[1]}・${t.n}`),el('p','',t.text),el('small','',`v${t.ver}・${t.ua}`),z,w);s.onclick=async()=>{const x=z.value.trim();if(!x){toast('返事を入れてください');return}const e=await Cloud.askRe(t.id,x);toast(e||'返事を送りました',3000);if(!e)loadV()};b.onclick=async()=>{if(!confirm('この問い合わせを消しますか？'))return;const e=await Cloud.askDel(t.id);e?toast(e,4000):loadV()};return d}))};
   f.onsubmit=async e=>{e.preventDefault();const m=i.value.trim().toLowerCase();if(!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(m)){toast('メールアドレスを確かめてください');return}ok.disabled=true;let u=0;if(+tsP){const d=new Date(),k=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+ +tsP);d.setDate(Math.min(k,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));d.setHours(23,59,59,0);u=d.getTime()}const z=await Cloud.testerAdd(m,u);ok.disabled=false;if(z){toast(z,4000);return}i.value='';toast('登録しました');load()};
-  A.push(f,el('h2','','テスター'),B,el('h2','','届いた感想'),V);load();loadV()}
+  A.push(f,el('h2','','テスター'),B,el('h2','','届いた問い合わせ'),V);load();loadV()}

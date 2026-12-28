@@ -16,9 +16,9 @@ const rpSpat=s=>s.gt||s.arrowOk===false?null:s.arrowB,rpSpd=s=>s.impact&&!s.gt?s
 function rpSd(L,f,mx){let q=0,n=0;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],x=f(a),y=f(b);if(x==null||y==null||a.ball!==b.ball||day(a.t)!==day(b.t))continue;const d=Math.abs(x-y);if(d>mx)continue;q+=d*d;n++}return n>=8?Math.sqrt(q/n/2):null}
 function rpCalc(m){
   const e=rpMv(m,1),inM=t=>t>=m&&t<e,L=rpOne().filter(s=>inM(s.t)).sort((a,b)=>a.t-b.t),J=L.map(judge).filter(Boolean),T=tally(DB.games.filter(g=>inM(g.t))),v={};
-  v.pk=J.length>=10?J.filter(j=>j.k==='pocket').length/J.length*100:null;v.sa=rpSd(L,rpSpat,12);v.sv=rpSd(L,rpSpd,8);v.av=rpAvg(T.done.map(d=>d.v),1);v.cv=T.ch.length>=5?T.ch.filter(c=>c.ok).length/T.ch.length*100:null;
-  v.rp=rpAvg(L.map(s=>s.rpm).filter(x=>x>0),5);v.an=rpAvg(L.filter(s=>!s.gt).map(angle).filter(x=>x!=null),5);
-  return{m,n:L.length,g:T.done.length,v}}
+  const O=oldM(inM),jn=J.length+addM(O,'n');v.pk=jn>=10?(J.filter(j=>j.k==='pocket').length+addM(O,'k'))/jn*100:null;v.sa=rpSd(L,rpSpat,12);v.sv=rpSd(L,rpSpd,8);v.av=rpAvg(T.done.map(d=>d.v),1);v.cv=T.ch.length>=5?T.ch.filter(c=>c.ok).length/T.ch.length*100:null;
+  const mix=(A,s,c)=>{const n=A.length+addM(O,c);return n>=5?(A.reduce((a,b)=>a+b,0)+addM(O,s))/n:null};v.rp=mix(L.map(s=>s.rpm).filter(x=>x>0),'r','q');v.an=mix(L.filter(s=>!s.gt).map(angle).filter(x=>x!=null),'a','e');
+  return{m,n:L.length+addM(O,'n'),g:T.done.length,v}}
 const rpF=(q,v)=>v==null?'－':`${q.p||''}${v.toFixed(q.dg)}`;
 /* 先月との差。良くなったら up、悪くなったら down、良し悪しがない物は '' */
 function rpDiff(q,a,b){
@@ -76,10 +76,10 @@ function paintRep(){
   const rw=el('div','row'),sv=el('button','sub','画像で保存'),sd=el('button','sub','送る'),fn=`strikon_report_${rpKey(m)}.png`;sv.onclick=async()=>{const z=await rpPic(a,b,w);if(z)saveFile(z,fn)};sd.hidden=!canSend;sd.onclick=async()=>{const z=await rpPic(a,b,w);if(z)try{await navigator.share({files:[new File([z],fn,{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')alert('送る画面を開けませんでした。「画像で保存」を使ってください。')}};rw.append(sv,sd);A.push(rw);L.replaceChildren(...A)}
 async function rpPic(a,b,w){
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F=(s,k=700)=>x.font=`${k} ${s}px system-ui,sans-serif`,box=(X,Y,w,h)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,20):x.rect(X,Y,w,h);x.fillStyle=TC.panel;x.fill();x.strokeStyle=TL.edge;x.lineWidth=3;x.stroke()};
-  x.fillStyle=TC.light?'#14182a':TC.bg;x.fillRect(0,0,W,H);try{await logo.decode()}catch(e){}if(logo.naturalWidth)x.drawImage(logoNow(),40,34,440,440*logo.naturalHeight/logo.naturalWidth);
-  x.textAlign='right';x.fillStyle='#fff';F(44,800);x.fillText('上達レポート',W-44,84);x.fillStyle='#c3ced6';F(34,600);x.fillText(rpT(a.m),W-44,134);
+  x.fillStyle=TC.bg;x.fillRect(0,0,W,H);try{await logo.decode()}catch(e){}if(logo.naturalWidth)x.drawImage(logoNow(),40,34,440,440*logo.naturalHeight/logo.naturalWidth);
+  x.textAlign='right';x.fillStyle=TC.ink;F(44,800);x.fillText('上達レポート',W-44,84);x.fillStyle=TC.mute;F(34,600);x.fillText(rpT(a.m),W-44,134);
   const Q=rpHead(a,b,w).slice(0,2),bw=(W-80-24*(Q.length-1))/Q.length;x.textAlign='left';Q.forEach(([s,t,d],i)=>{const X=40+i*(bw+24);box(X,190,bw,216);x.fillStyle=TC.mute;F(28,600);x.fillText(s,X+28,240);x.fillStyle=TC.ink;F(t.length>9?38:50,800);x.fillText(t,X+28,312,bw-56);x.fillStyle=TC.mute;F(28,600);x.fillText(d,X+28,366,bw-56)});
   box(40,430,W-80,850);RPK.forEach((q,i)=>{const y=430+i*121,D=w.D[q.k];if(i){x.strokeStyle=TL.edge;x.globalAlpha=.35;x.lineWidth=2;x.beginPath();x.moveTo(68,y);x.lineTo(W-68,y);x.stroke();x.globalAlpha=1}
     x.textAlign='left';x.fillStyle=TC.ink;F(36);x.fillText(q.t,72,y+74);x.textAlign='right';F(54,800);const u=q.u;F(28,600);const uw=x.measureText(u).width;x.fillText(u,760,y+76);F(54,800);x.fillText(rpF(q,a.v[q.k]),752-uw,y+78);
     if(D){x.fillStyle=D.c==='up'?(TC.light?'#0b7a43':'#5df0a6'):D.c==='down'?(TC.light?'#b0431a':'#ffb08a'):TC.mute;F(36,800);x.fillText(D.t,W-68,y+76,230)}});
-  x.textAlign='right';x.fillStyle='#c3ced6';F(26,600);x.fillText(b?'矢印は、先月との差':`${a.n}投・${a.g}ゲーム`,W-44,1322);return new Promise(r=>c.toBlob(r,'image/png'))}
+  x.textAlign='right';x.fillStyle=TC.mute;F(26,600);x.fillText(b?'矢印は、先月との差':`${a.n}投・${a.g}ゲーム`,W-44,1322);return new Promise(r=>c.toBlob(r,'image/png'))}

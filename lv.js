@@ -12,7 +12,7 @@ const xpAll=()=>Object.values(DB.xp||{}).reduce((a,b)=>a+b,0);
 function lvNow(){let x=xpAll();const star=Math.min(99,Math.floor(x/LVR));x-=star*LVR;let l=1;while(l<100&&x>=lvNeed(l)){x-=lvNeed(l);l++}return{star,l,x,n:lvNeed(l),all:star*100+l}}
 const lvTxt=()=>{if(!xpAll())return'';const L=lvNow();return`${L.star?`★${L.star} `:''}Lv.${L.l}`};
 /* レベルでも手に入る物。むずかしい条件（300点・★全部など）の物は、レベルでは手に入らない */
-const LVU=(()=>{const no=new Set(['g300','g250','x500','x9','m72','ms72','d365','b40','w100']),P=new Map();for(const L of[ICONS,BANS,TITLES]){const A=L.filter(x=>x[3]);A.forEach((x,i)=>{const p=i/A.length;if(!no.has(x[3]))P.set(x[3],Math.max(P.get(x[3])||0,p))})}const K=[...P].sort((a,b)=>a[1]-b[1]).map(x=>x[0]);return Object.fromEntries(K.map((k,i)=>[k,Math.round(3+i*92/(K.length-1))]))})();
+const LVU=(()=>{const no=new Set(['g300','g250','x500','x9','m72','ms72','d365','b40','w100','tst']),P=new Map();for(const L of[ICONS,BANS,TITLES]){const A=L.filter(x=>x[3]);A.forEach((x,i)=>{const p=i/A.length;if(!no.has(x[3]))P.set(x[3],Math.max(P.get(x[3])||0,p))})}const K=[...P].sort((a,b)=>a[1]-b[1]).map(x=>x[0]);return Object.fromEntries(K.map((k,i)=>[k,Math.round(3+i*92/(K.length-1))]))})();
 const lvHas=c=>{const n=LVU[c];if(!n||!xpAll())return false;const L=lvNow();return L.star>0||L.l>=n},hasI=c=>hasC(c)||lvHas(c);
 /* プロフィールに出す、レベルの箱 */
 function lvBox(){
