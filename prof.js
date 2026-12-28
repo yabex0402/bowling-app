@@ -36,10 +36,10 @@ const bz3=()=>{const B=myBadges(),d=el('div','bz3');for(let i=0;i<3;i++)d.append
 /* ホームのカード */
 let pfTab='ic';
 const goProf=t=>{pfTab=t;go('set',{k:'prof'})};
-function accBtn(){if(!Cloud.on)return null;const on=accOn(),b=el('button','pst'+(on?' on':''));b.innerHTML=ico(on?'acct':'login');b.append(el('b','',on?'ログイン中':'ログイン'));b.onclick=()=>goProf('ac');return b}
-function homeBtns(){
-  const n=myName(),t=myPick('tt'),l=el('button','pcL'),r=el('div','pcR'),bb=el('button','pcB'),q=el('div'),ac=accBtn();banOn(l,myPick('bn'));q.append(el('b',n?'':'nn',n||'名前を決める'),el('span','',t[1]));l.append(iconEl(myPick('ic')),q);{const v=lvTxt();if(v)l.append(el('em','lvt',v))}l.setAttribute('aria-label',`プロフィール（${n||'名前はまだ'}・${t[1]}）`);l.onclick=()=>goProf('ic');
-  bb.append(bz3());const B=myBadges();bb.setAttribute('aria-label',B.length?`飾っているバッジ（${B.map(b=>b[3]).join('・')}）`:'バッジを飾る');bb.onclick=()=>goProf('bz');r.append(bb);if(ac)r.append(ac);return[l,r]}
+function accBtn(){if(!Cloud.on)return null;const on=accOn(),b=el('button','pst'+(on?' on':''));b.innerHTML=ico(on?'acct':'login');b.append(el('b','',on?'ログイン中':'ログイン'));b.setAttribute('aria-label',on?'ログイン中':'ログイン');b.onclick=()=>goProf('ac');return b}
+function homeBan(){
+  const n=myName(),t=myPick('tt'),l=el('button','pcL'),r=el('div','pcR'),bb=el('button','pcB'),q=el('div'),ac=accBtn(),w=el('div','pcw');banOn(w,myPick('bn'));q.append(el('b','',n||'名前を決める'),el('span','',t[1]));l.append(iconEl(myPick('ic')),q);{const v=lvTxt();if(v)q.append(el('em','lvt',v))}l.setAttribute('aria-label',`プロフィール（${n||'名前はまだ'}・${t[1]}）`);l.onclick=()=>goProf('ic');
+  bb.append(bz3());const B=myBadges();bb.setAttribute('aria-label',B.length?`飾っているバッジ（${B.map(b=>b[3]).join('・')}）`:'バッジを飾る');bb.onclick=()=>goProf('bz');r.append(bb);if(ac)r.append(ac);w.append(l,r);return w}
 function homeAcc(){if(ST.v!=='home')return;const o=document.querySelector('.pcR .pst'),n=accBtn();if(o&&n)o.replaceWith(n)}
 /* プロフィールの画面 */
 function profView(){
