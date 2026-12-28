@@ -15,7 +15,7 @@ const Cloud=(()=>{
   const hash=v=>{const s=canon(v);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
   /* いまの記録 → かたまり名 → 番号 → 中身 */
   function parts(){
-    const P={},put=(p,id,v)=>{(P[p]=P[p]||{})[id]=v};for(const s of DB.shots)put('s'+Math.floor(s.t/36e5),s.id,s);for(const g of DB.games)if(g.f.some(f=>f.length))put('g'+Math.floor(g.t/2592e6),g.id,g);
+    const P={},put=(p,id,v)=>{(P[p]=P[p]||{})[id]=v};for(const s of DB.shots)if(s.v!==3)put('s'+Math.floor(s.t/36e5),s.id,s);for(const g of DB.games)if(g.f.some(f=>f.length))put('g'+Math.floor(g.t/2592e6),g.id,g);
     for(const b of DB.balls)put('b'+encodeURIComponent(b.id),b.id,b);for(const o of DB.oils||[])put('o'+encodeURIComponent(o.id),o.id,o);for(const r of DB.f2||[])put('f'+Math.floor(r.t/2592e6),r.id,r);
     for(const[k,t]of[['bd','bd.'],['days','days.'],['ms','ms.'],['vl','vl.'],['xp','xp.']])for(const x in DB[k]||{})put('m',t+x,DB[k][x]);if((DB.sims||[]).length)put('m','sims',DB.sims);for(const k of SKEYS)if(S[k]!=null&&S[k]!=='')put('m','set.'+k,S[k]);return P}
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -35,7 +35,7 @@ const Cloud=(()=>{
     for(const g of gone)if(g[0]==='m'){const[a,b]=spl(g.slice(1));if(a==='sims')n.sims=[];else if(a==='set'){if(SKEYS.includes(b))delete S2[b]}else if(T[a])delete T[a][b]}
     for(const[k,id,v]of add)if(k==='m'){const[a,b]=spl(id);if(a==='sims')n.sims=v;else if(a==='set'){if(SKEYS.includes(b))S2[b]=v}else if(T[a]&&b!=='__proto__')T[a][b]=v}
     const old=DB;DB=clean({...n,mg:2});prune();if(!saveDB(1)){DB=old;throw new Error('full')}if(!S2.mode)S2.mode='manual';if(!S2.hand)S2.hand='right';if(!S2.ball)S2.ball='';S=S2;save(1);refresh();theme();if(ST.v!=='cam'&&!OVL.length&&!document.querySelector('.view:not([hidden]) form')&&!(ST.v==='set'&&ST.k==='prof'))render($(BOX[ST.v]).scrollTop);paintMs()}
-  const free=()=>!['rec','busy','open'].includes(state)&&$('work').hidden&&!simOn;
+  const free=()=>!pxOn()&&!['rec','busy','open'].includes(state)&&$('work').hidden&&!simOn;
   const ref=(...a)=>fs.doc(db,'users',C.user.uid,'d',...a),col=()=>fs.collection(db,'users',C.user.uid,'d');
   /* このスマホの記録が、だれの物か。別の人の記録とは混ぜない */
   async function owner(uid){
