@@ -77,10 +77,10 @@ const Cloud=(()=>{
   /* テスターか（期限つき）、作った本人か。圏外でも使えるよう、前に確かめた結果を覚えておく。本当の見張りは、Firestoreのルールがする */
   const TSK='bowl-tst-1',T1=()=>fs.collection(db,'testers'),V1=()=>fs.collection(db,'voices');
   async function who(){
-    const u=C.user;C.tester=null;C.boss=false;C.ban=null;if(!u){try{localStorage.removeItem(TSK)}catch(e){}return}
+    const u=C.user;C.tester=null;C.boss=false;C.ban=null;if(!u){admLook();try{localStorage.removeItem(TSK)}catch(e){}return}
     try{const o=JSON.parse(localStorage.getItem(TSK));if(o&&o.uid===u.uid)C.tester=o.t}catch(e){}if(!u.mail)return;const same=()=>C.user&&C.user.uid===u.uid;
     try{const d=await fs.getDoc(fs.doc(T1(),u.mail.toLowerCase()));if(!same())return;C.tester=d.exists()?{until:+d.data().until||0}:null;localStorage.setItem(TSK,JSON.stringify({uid:u.uid,t:C.tester}))}catch(e){if(same()&&/permission-denied/.test(e&&e.code)){C.tester=null}}
-    try{await fs.getDoc(fs.doc(T1(),'_owner'));if(same())C.boss=true}catch(e){}try{const d=await fs.getDoc(fs.doc(db,'bans',u.uid));if(same())C.ban=d.exists()?d.data():null}catch(e){}if(!same())return;if(C.ban&&C.ban.name&&C.ban.name===myName()){S.name='';save();toast('名前が不適切と判断されたので、消しました。新しい名前を決めてください',6000)}if(C.testing()&&!S.tst){S.tst=1;save()}show();askLook();refCheck();if(S.rc&&Date.now()-(S.rct||0)>864e5)refCount().catch(()=>{});rankPut()}
+    try{await fs.getDoc(fs.doc(T1(),'_owner'));if(same())C.boss=true}catch(e){}try{const d=await fs.getDoc(fs.doc(db,'bans',u.uid));if(same())C.ban=d.exists()?d.data():null}catch(e){}if(!same())return;if(C.ban&&C.ban.name&&C.ban.name===myName()){S.name='';save();toast('名前が不適切と判断されたので、消しました。新しい名前を決めてください',6000)}if(C.testing()&&!S.tst){S.tst=1;save()}show();askLook();admLook();refCheck();if(S.rc&&Date.now()-(S.rct||0)>864e5)refCount().catch(()=>{});rankPut()}
   const tryIt=async f=>{if(!C.user||!db)return'ログインしてください';try{return await f()}catch(e){return msg(e)||'うまくいきませんでした'}};
   C.testing=()=>!!C.tester&&(!C.tester.until||C.tester.until>Date.now());C.sig=()=>JSON.stringify([C.user&&C.user.uid,C.testing(),C.boss]);
   C.testers=()=>tryIt(async()=>{const A=[];(await fs.getDocs(T1())).forEach(d=>A.push({id:d.id,until:+d.data().until||0}));return A.sort((a,b)=>a.id<b.id?-1:1)});
@@ -89,7 +89,7 @@ const Cloud=(()=>{
   const K1=()=>fs.collection(db,'asks'),askOf=d=>{const v=d.data();return{id:d.id,uid:String(v.uid||''),n:String(v.n||''),k:String(v.k||''),text:String(v.text||''),ver:String(v.ver||''),ua:String(v.ua||''),re:String(v.re||''),at:v.at&&v.at.toMillis?v.at.toMillis():Date.now()}},byAt=A=>A.sort((a,b)=>b.at-a.at);
   C.asks=()=>tryIt(async()=>{const A=[];(await fs.getDocs(fs.query(K1(),fs.where('uid','==',C.user.uid)))).forEach(d=>A.push(askOf(d)));return byAt(A)});
   C.ask=(k,text)=>tryIt(async()=>{const L=await C.asks();if(typeof L==='string')return L;const u=C.user.uid,I=new Set(L.map(q=>q.id));let id='';for(let i=0;i<20&&!id;i++)if(!I.has(`${u}_${i}`))id=`${u}_${i}`;if(!id)return'送った物がいっぱいです。古い物を消してから、送ってください。';const a=navigator.userAgent,ua=(/iPhone|iPad/.exec(a)||/Android [\d.]+(?:; [^;)]+)?/.exec(a)||['PC'])[0].slice(0,80);await fs.setDoc(fs.doc(K1(),id),{uid:u,n:myName()||'名前なし',k,text:text.slice(0,1000),ver:VERSION,ua,at:fs.serverTimestamp(),re:'',ra:null});return''});
-  C.askAll=()=>tryIt(async()=>{const A=[];(await fs.getDocs(fs.query(K1(),fs.orderBy('at','desc'),fs.limit(100)))).forEach(d=>A.push(askOf(d)));return A});
+  C.askAll=(n=100)=>tryIt(async()=>{const A=[];(await fs.getDocs(fs.query(K1(),fs.orderBy('at','desc'),fs.limit(n)))).forEach(d=>A.push(askOf(d)));return A});
   C.askRe=(id,re)=>tryIt(async()=>{await fs.updateDoc(fs.doc(K1(),id),{re:re.slice(0,1000),ra:fs.serverTimestamp()});return''});C.askDel=id=>tryIt(async()=>{await fs.deleteDoc(fs.doc(K1(),id));return''});
   function touch(){if(!C.on||!C.user)return;clearTimeout(timer);timer=setTimeout(sync,20000)}
   async function login(){if(!C.ready)return;C.err='';try{const p=new au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await au.signInWithPopup(A,p)}catch(e){C.err=msg(e);show()}}

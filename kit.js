@@ -59,7 +59,11 @@ function paintAsk(){
   f.onsubmit=async e=>{e.preventDefault();const t=i.value.trim();if(!t){toast('内容を入れてください');return}b.disabled=true;b.textContent='送っています…';const r=await Cloud.ask(askK,t);b.disabled=false;b.textContent='送る';if(r){toast(r,4500);return}i.value='';toast('送りました。返事をお待ちください',3500);load()};
   A.push(f,B);L.replaceChildren(...A);load()}
 /* 返事が届いたら、≡に印を付ける。待っている物がある時だけ調べる */
-let askNew=false;const askDot=()=>{askNew=false;$('menuBtn').classList.remove('dot');const b=document.querySelector('[data-g=ask]');if(b)b.classList.remove('dot')};
-async function askLook(){if(!S.ak||!Cloud.user)return;const r=await Cloud.asks();if(typeof r==='string')return;const n=r.filter(q=>q.re).length;if(n>(S.ar||0)){askNew=true;$('menuBtn').classList.add('dot');const b=document.querySelector('[data-g=ask]');if(b)b.classList.add('dot');toast('問い合わせの返事が届きました（≡ →「問い合わせ」）',4500)}}
+let askNew=false;const askDot=()=>{askNew=false;const b=document.querySelector('[data-g=ask]');if(b)b.classList.remove('dot');mnDot()},mnDot=()=>$('menuBtn').classList.toggle('dot',askNew||admN>0);
+/* 管理者だけ：新しく届いた問い合わせの数 */
+let admN=0;const admDot=()=>{const b=$('admBtn');b.hidden=!Cloud.boss;b.classList.toggle('dot',admN>0);b.textContent='管理（あなただけ）'+(admN?`　${admN}件`:'');mnDot()};
+async function admLook(){if(!Cloud.boss){admN=0;admDot();return}const r=await Cloud.askAll(30);if(typeof r==='string'){admDot();return}admN=r.filter(q=>!q.re&&q.at>(S.adt||0)).length;admDot();if(admN)toast(`問い合わせが${admN}件届いています（≡ →「管理」）`,4500)}
+const admSeen=()=>{S.adt=Date.now();save(1);admN=0;admDot()};
+async function askLook(){if(!S.ak||!Cloud.user)return;const r=await Cloud.asks();if(typeof r==='string')return;const n=r.filter(q=>q.re).length;if(n>(S.ar||0)){askNew=true;mnDot();const b=document.querySelector('[data-g=ask]');if(b)b.classList.add('dot');toast('問い合わせの返事が届きました（≡ →「問い合わせ」）',4500)}}
 /* 残ったピンの図（候補を選ぶ時に使う） */
 function pinMap(m,B){const P=[[7,8,9,10],[4,5,6],[2,3],[1]];let s='<svg viewBox="0 0 132 116" aria-hidden="true">';P.forEach((R,y)=>R.forEach((k,x)=>{const on=m&bit(k),cx=66+(x-(R.length-1)/2)*32,cy=16+y*28;s+=`<circle cx="${cx}" cy="${cy}" r="${on?13:7}" ${on?'fill="#fff" stroke="#e23a5f" stroke-width="4"':`fill="none" style="stroke:var(--mute)" stroke-width="2" opacity="${B&bit(k)?.7:.3}"`}/>`}));return s+'</svg>'}
