@@ -39,7 +39,7 @@ function moShow(s){
   plUseMo(s.id);const j=judge(s),bad=j&&j.k!=='pocket',best=bad?moBest(s,B):null,c={l:0,a:0,v:0,b:'',...(best?best.c:{})},duo=el('div','duo one mod'),lb=el('div','lbox'),lc=el('canvas'),vb=el('div','vbox'),vc=el('canvas'),lg=el('div','molg'),tb=el('table','rows'),play=el('button','big','3Dで見る'),ctl=el('div','mocs');
   lc.setAttribute('role','img');lc.setAttribute('aria-label','実際の線と、もしもの線');vc.setAttribute('role','img');vc.setAttribute('aria-label','もしもの投球の3D');lb.append(lc);vb.append(vc);duo.append(lb);
   const ia=el('i'),ib=el('i');ia.style.background=TL.l1;ib.style.background=TL.c1;lg.append(ia,'実際',ib,'もしも');
-  A.push(el('p','when',`${when(s.t)}${s.v?'・過去の動画':''}${s.bn?`・${s.bn}`:''}`));
+  A.push(el('p','when',`${when(s.t)}${s.v===2?'・対面の相手':s.v?'・過去の動画':''}${s.bn?`・${s.bn}`:''}`));
   if(bad){const d=el('div','card mob1');if(best){d.append(el('small','','一番ポケットに近づく変え方'),el('b','',moWord(best.c)),el('p','',`${boardNo(s.entryB,s.hand)}枚目 → 約${moN(s,best.o)}枚目に入る計算です。`))}else d.append(el('b','','1つ変えるだけでは、ポケットに届きません'),el('p','','下のバーを組み合わせて試してください。'));A.push(d)}else A.push(el('p','note','ポケットに入った球です。変えると、どうなるかを試せます。'));
   let o=null;const same=()=>!c.l&&!c.a&&!c.v&&!c.b;
   const drw=(t=99)=>drawLane(t,lc,s.p,false,s.hand,null,null,oilOf(s.oil),same()?null:o.line);

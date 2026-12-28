@@ -4,7 +4,7 @@
    S.vs＝いまの対戦 {c:合言葉, s:'h'作った側/'g'入った側, k:'f'フレンド/'m'だれか, gid:自分のゲーム, free:記録を残さない}
    スコアは、カメラで投げた球だけ。直せるのは「？」とガターの時だけで、直した時の写真は相手にも出る */
 let vsR=null,vsUn=null,vsF=null,vsLast='',vsSeen=null,vsErr='',vsHand=false,vsBusy=false,vsEndAt=0;
-const vsMine=()=>S.vs&&S.vs.gid?DB.games.find(g=>g.id===S.vs.gid)||null:null,vsOn=g=>!!(g&&g.vs&&S.vs&&S.vs.c===g.vs&&!S.vs.res),vsLock=()=>{const g=vsMine();return!!g&&vsOn(g)&&!over(g)};
+const vsMine=()=>S.vs&&S.vs.gid?DB.games.find(g=>g.id===S.vs.gid)||null:null,vsOn=g=>!!(g&&g.vs&&S.vs&&S.vs.c===g.vs&&!S.vs.res),vsLock=()=>{if(f2On())return true;const g=vsMine();return!!g&&vsOn(g)&&!over(g)};
 const camGames=()=>tally(DB.games.filter(g=>{const B=g.f.flat();return B.length&&B.filter(b=>b.id).length>=B.length*.8})).done.filter(d=>!d.q);
 const vsAv=()=>{const D=camGames().slice(-RKN);return D.length>=3?+(D.reduce((a,d)=>a+d.v,0)/D.length).toFixed(1):null};
 async function vsDb(){if(!Cloud.user)throw{code:'login'};if(!vsF){const fs=await import(`${FBV}firebase-firestore.js`);vsF={fs,db:fs.getFirestore(Cloud.app())}}return vsF}
@@ -90,8 +90,9 @@ function vsCard(p,t,h,sub,win){
 function vsTable(g){const w=el('div','vst'),U=sums(g);g.f.forEach((F,i)=>{const c=el('div');c.append(el('i','',i+1),el('s',F.some(b=>b.q||b.u)?'q':F[0]&&!F[0].l?'x':'',F.map((_,n)=>mark(F,n)).join(' ')||'\u00a0'),el('b','',U[i]==null?'\u00a0':U[i]));w.append(c)});return w}
 const vsList=()=>Object.keys(DB.vl||{}).sort().reverse().map(k=>({t:+k,...DB.vl[k]}));
 function paintVs(){
-  const L=$('vsList'),y=L.scrollTop,A=S.vs||!Cloud.user?[el('h2','','対戦')]:[],bt=(t,f,c='sub')=>{const b=el('button',c,t);b.onclick=f;A.push(b);return b},err=()=>{if(vsErr){const e=el('p','err',vsErr);e.setAttribute('role','alert');A.push(e)}};
-  if(!Cloud.user){A.push(el('p','','別々のボウリング場にいても、1対1で対戦できます。'),el('p','note','対戦には、ログインが必要です。'));bt(Cloud.ready||!Cloud.was()?'ログインする':'つないでいます…',()=>goProf('ac'),'big');if(Cloud.was()&&!Cloud.ready)Cloud.load().then(()=>{if(ST.v==='vs')paintVs()});err();L.replaceChildren(...A);return}
+  const L=$('vsList'),y=L.scrollTop,A=S.vs?[el('h2','','対戦')]:[],bt=(t,f,c='sub')=>{const b=el('button',c,t);b.onclick=f;A.push(b);return b},err=()=>{if(vsErr){const e=el('p','err',vsErr);e.setAttribute('role','alert');A.push(e)}};
+  if(!S.vs){const r=ST.f2&&(DB.f2||[]).find(x=>x.id===ST.f2);if(r){f2Detail(A,bt,r);L.replaceChildren(...A);return}if(f2On()&&f2Now(A,bt)){L.replaceChildren(...A);L.scrollTop=y;return}}
+  if(!Cloud.user){f2Lobby(A,bt);A.push(el('h2','','はなれた人との対戦'));A.push(el('p','','別々のボウリング場にいても、1対1で対戦できます。'),el('p','note','対戦には、ログインが必要です。'));bt(Cloud.ready||!Cloud.was()?'ログインする':'つないでいます…',()=>goProf('ac'),'big');if(Cloud.was()&&!Cloud.ready)Cloud.load().then(()=>{if(ST.v==='vs')paintVs()});err();f2Hist(A);L.replaceChildren(...A);return}
   if(S.vs&&S.vs.res)vsPaintRes(A,bt);
   else if(S.vs){
     const V=vsView();if(!V){A.push(el('p','note',vsErr?'':'部屋につないでいます…'));err();if(vsErr||!vsUn)bt('もう一度つなぐ',()=>vsRun(vsListen),'big');bt('部屋を出る',vsLeave);L.replaceChildren(...A);return}
@@ -111,8 +112,9 @@ function paintVs(){
     vsLobby(A,bt);if(MQ){err();L.replaceChildren(...A);return}A.push(el('h2','','フレンド対戦'),el('p','note','合言葉で、友だちと1対1で対戦します。別々のボウリング場でもできます。'));err();
     A.push(el('p','lab','ハンデ（部屋を作る人が決めます）'),segOf([['on','あり'],['off','なし']],S.vh==='off'?'off':'on',v=>{S.vh=v;save();paintVs()},'ハンデ'));bt(vsBusy?'つないでいます…':'部屋を作る',()=>Plan.paid()?vsMake():planAsk('vs'),'big').disabled=vsBusy;
     const f=el('form','vsj'),l=el('label','','合言葉（6けた）'),i=el('input'),b=el('button','sub','入る');i.inputMode='numeric';i.maxLength=7;i.autocomplete='off';i.value=ST.c||'';l.append(i);f.append(l,b);b.disabled=vsBusy;f.onsubmit=e=>{e.preventDefault();const c=i.value.normalize('NFKC').replace(/\D/g,'');if(c.length!==6){toast('6けたの数字を入れてください');return}if(!Plan.paid()&&plDone()){planAsk('play');return}i.blur();vsJoin(c)};A.push(f);if(!Plan.paid())A.push(el('p','note','無料版では、部屋を作れません。友だちの部屋には入れます（1日1ゲームに数え、記録には残りません）。'));
-    const R=vsList();if(R.length){const w=R.filter(x=>x.r==='w').length,l=R.filter(x=>x.r==='l').length;A.push(el('h2','','対戦の記録'),el('p','note',`${w}勝${l}敗${R.length-w-l?`${R.length-w-l}分け`:''}`));for(const x of R.slice(0,30)){const d=el('div','item vsi '+x.r);d.append(iconEl(ICONS.find(i=>i[0]===x.ic)||ICONS[0]),el('b','',x.r==='w'?'勝ち':x.r==='l'?'負け':'分け'),el('span','',`${x.m} − ${x.o}　${x.n}さん`),el('small','',when(x.t).split(' ')[0]));A.push(d)}}}
+    f2Lobby(A,bt);const R=vsList();if(R.length){const w=R.filter(x=>x.r==='w').length,l=R.filter(x=>x.r==='l').length;A.push(el('h2','','対戦の記録'),el('p','note',`${w}勝${l}敗${R.length-w-l?`${R.length-w-l}分け`:''}`));for(const x of R.slice(0,30)){const d=el('div','item vsi '+x.r);d.append(iconEl(ICONS.find(i=>i[0]===x.ic)||ICONS[0]),el('b','',x.r==='w'?'勝ち':x.r==='l'?'負け':'分け'),el('span','',`${x.m} − ${x.o}　${x.n}さん`),el('small','',when(x.t).split(' ')[0]));A.push(d)}}f2Hist(A)}
   L.replaceChildren(...A);L.scrollTop=y}
+function f2Hist(A){const R=DB.f2||[];if(!R.length)return;A.push(el('h2','','対面対戦の記録'));for(const x of R.slice(0,30)){const d=el('button','item vsi '+x.r);d.append(el('b','',x.r==='w'?'勝ち':x.r==='l'?'負け':'分け'),el('span','',`${x.m} − ${x.o}　${x.n}さん`),el('small','',when(x.t).split(' ')[0]+' ›'));d.onclick=()=>go('vs',{f2:x.id});A.push(d)}}
 function vsPaintRes(A,bt){
   const r=S.vs.res,g=x=>({f:x}),op=vsP(r.op),c=el('div','card vcd '+r.r);c.append(el('small','',`${op.n}さんとの対戦`),el('b','',r.r==='w'?'勝ち！':r.r==='l'?'負け':r.r==='n'?'勝負なし':'引き分け'),el('p','',r.out?vsOut(r.r,r.out):`${r.mt} − ${r.ot}${r.ha||r.hb?`（ハンデ あなた＋${r.ha}・相手＋${r.hb}）`:''}`));if(r.dr)c.append(el('p','note',r.dr));A.push(c);if(r.pn)A.push(el('p','err',r.pn));if(r.k==='m'){const q=rkNow();if(q){const d=el('p','rkl');d.append('いまのランク　',rkEl(q));A.push(d)}}
   if(r.f.length&&r.f.some(F=>F.length))A.push(el('p','lab','あなた'),vsTable(g(r.f)));if(r.of.length&&r.of.some(F=>F.length))A.push(el('p','lab',`${op.n}さん`),vsTable(g(r.of)));if(r.free)A.push(el('p','note','無料版なので、この対戦は記録に残していません。'));bt('終わる',vsLeave,'big');vsBlock(A,bt);if(r.op.uid)bt('通報する',()=>repSheet(r.op.uid,r.op.n,S.vs&&S.vs.c))}

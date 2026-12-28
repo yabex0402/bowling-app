@@ -16,7 +16,7 @@ const Cloud=(()=>{
   /* いまの記録 → かたまり名 → 番号 → 中身 */
   function parts(){
     const P={},put=(p,id,v)=>{(P[p]=P[p]||{})[id]=v};for(const s of DB.shots)put('s'+Math.floor(s.t/36e5),s.id,s);for(const g of DB.games)if(g.f.some(f=>f.length))put('g'+Math.floor(g.t/2592e6),g.id,g);
-    for(const b of DB.balls)put('b'+encodeURIComponent(b.id),b.id,b);for(const o of DB.oils||[])put('o'+encodeURIComponent(o.id),o.id,o);
+    for(const b of DB.balls)put('b'+encodeURIComponent(b.id),b.id,b);for(const o of DB.oils||[])put('o'+encodeURIComponent(o.id),o.id,o);for(const r of DB.f2||[])put('f'+Math.floor(r.t/2592e6),r.id,r);
     for(const[k,t]of[['bd','bd.'],['days','days.'],['ms','ms.'],['vl','vl.'],['xp','xp.']])for(const x in DB[k]||{})put('m',t+x,DB[k][x]);if((DB.sims||[]).length)put('m','sims',DB.sims);for(const k of SKEYS)if(S[k]!=null&&S[k]!=='')put('m','set.'+k,S[k]);return P}
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   function merge(B,L,R){
@@ -30,7 +30,7 @@ const Cloud=(()=>{
   function apply(Q,L){
     const gone=new Set(),add=[];for(const p in Q){for(const id in L[p]||{})if(!own(Q[p],id))gone.add(p[0]+id);for(const id in Q[p])add.push([p[0],id,Q[p][id]])}
     const list=(k,A)=>{const N=new Map(add.filter(a=>a[0]===k).map(a=>[a[1],a[2]])),O=(A||[]).filter(x=>!gone.has(k+x.id)).map(x=>{if(!N.has(x.id))return x;const v=N.get(x.id);N.delete(x.id);return v});return[...O,...N.values()]};
-    const n={...DB,shots:list('s',DB.shots).sort((a,b)=>b.t-a.t),games:list('g',DB.games).sort((a,b)=>b.t-a.t),balls:list('b',DB.balls),oils:list('o',DB.oils),bd:{...DB.bd},days:{...DB.days},ms:{...DB.ms},vl:{...DB.vl},xp:{...DB.xp}},T={'bd':n.bd,'days':n.days,'ms':n.ms,'vl':n.vl,'xp':n.xp},S2={...S};
+    const n={...DB,shots:list('s',DB.shots).sort((a,b)=>b.t-a.t),games:list('g',DB.games).sort((a,b)=>b.t-a.t),balls:list('b',DB.balls),oils:list('o',DB.oils),f2:list('f',DB.f2).sort((a,b)=>b.t-a.t),bd:{...DB.bd},days:{...DB.days},ms:{...DB.ms},vl:{...DB.vl},xp:{...DB.xp}},T={'bd':n.bd,'days':n.days,'ms':n.ms,'vl':n.vl,'xp':n.xp},S2={...S};
     const spl=id=>{const i=id.indexOf('.');return i<0?[id,'']:[id.slice(0,i),id.slice(i+1)]};
     for(const g of gone)if(g[0]==='m'){const[a,b]=spl(g.slice(1));if(a==='sims')n.sims=[];else if(a==='set'){if(SKEYS.includes(b))delete S2[b]}else if(T[a])delete T[a][b]}
     for(const[k,id,v]of add)if(k==='m'){const[a,b]=spl(id);if(a==='sims')n.sims=v;else if(a==='set'){if(SKEYS.includes(b))S2[b]=v}else if(T[a]&&b!=='__proto__')T[a][b]=v}

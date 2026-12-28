@@ -2,15 +2,15 @@
 /* ---------- 対戦中の画面 ----------
    上：自分の上空図と映像、真ん中：2人のスコア、下：相手の上空図（フレンド対戦で映像があれば、となりに出す） */
 let btOn=false,btVu=null,btVid=null,btVt=0,btKey='',btMsg='',btMt=0,btSent=0;
-const btIs=()=>{const V=vsView();return!!(V&&V.op&&S.vs.gid&&!S.vs.res)};
+const btIs=()=>{if(f2On())return!!f2A();const V=vsView();return!!(V&&V.op&&S.vs.gid&&!S.vs.res)};
 function btRow(p,g,t,w,left){
   const r=el('button','btr '+w),b=el('div','btb'),f=el('div','btf');banOn(b,p.bn);b.append(iconEl(p.ic),el('b','',p.n));r.append(b);
   g&&g.f.forEach((F,i)=>{const c=el('i',F.some(b=>b.q||b.u)?'q':F[0]&&!F[0].l&&!F[0].u?'x':'',F.map((_,n)=>mark(F,n)).join(''));if(F.length===0)c.textContent='';const k=cursor(g);if(k&&k.i===i)c.classList.add('nw');f.append(c)});
   if(!g)f.append(el('span','','まだ始めていません'));r.append(f,el('strong','',g?t:'－'));return r}
 function btPaint(){
-  const B=$('btl'),on=btIs()&&ST.v==='cam'&&clip.hidden;$('cam').classList.toggle('bt',on);if(on!==btOn){btOn=on;btKey='';if(on)btListen()}B.hidden=!on;if(!on)return;const V=vsView(),m=S.vs.k==='m',og=V.og&&V.og.r?V.og:null,G=vsGap(),l=og&&og.l;
-  const a=btRow(V.me,V.g,V.mt,'a'),b=btRow(V.op,og,V.ot,'b');a.setAttribute('aria-label',`あなた ${V.mt}点。くわしく見る`);b.setAttribute('aria-label',`${V.op.n}さん ${V.ot}点。ひとこと送る`);a.onclick=()=>{if(state!=='rec')go('vs')};b.onclick=()=>btChat();$('btRows').replaceChildren(a,b);
-  const st=G&&G.off?`切断中 ${mmss(Math.min(CUTM,G.all))} / 5:00`:!og?'始めるのを待っています':V.od?'投げ終わりました':'';$('btSt').textContent=st;$('btSt').hidden=!st;$('btSt').className=G&&G.off?'off':'';btClock();
+  const B=$('btl'),on=btIs()&&ST.v==='cam'&&clip.hidden;$('cam').classList.toggle('bt',on);if(on!==btOn){btOn=on;btKey='';if(on)btListen()}B.hidden=!on;if(!on)return;const F2=f2On(),V=F2?f2View():vsView(),m=!F2&&S.vs.k==='m',og=V.og&&V.og.r?V.og:null,G=F2?null:vsGap(),l=og&&og.l;
+  const a=btRow(V.me,V.g,V.mt,'a'),b=btRow(V.op,og,V.ot,'b');a.setAttribute('aria-label',`あなた ${V.mt}点。くわしく見る`);b.setAttribute('aria-label',`${V.op.n}さん ${V.ot}点。ひとこと送る`);a.onclick=()=>{if(state!=='rec')go('vs')};b.onclick=()=>F2?state!=='rec'&&go('vs'):btChat();$('btRows').replaceChildren(a,b);
+  const st=G&&G.off?`切断中 ${mmss(Math.min(CUTM,G.all))} / 5:00`:!og?'始めるのを待っています':V.od&&!F2?'投げ終わりました':'';$('btSt').textContent=st;$('btSt').hidden=!st;$('btSt').className=G&&G.off?'off':'';btClock();
   const k=[$('opLane').clientWidth,$('opLane').clientHeight,l?l.n+'/'+l.p.length:'',btVid?btVid.i:'',S.theme,V.op.uid].join('|');if(k===btKey)return;btKey=k;const cv=$('opLane'),X=$('opX');
   requestAnimationFrame(()=>{if(!btOn)return;l?drawLane(99,cv,l.p,false,l.hd,null,null,null):drawLane(99,cv,[],false,'right',null,null,null)});
   if(btVid&&!m){btPlay();return}clearInterval(btVt);const j=l&&!l.g&&l.e!=null?judge({entryB:l.e,impact:true,ruler:true,hand:l.hd,gt:0,p:l.p,arrowOk:true,arrowB:l.a}):null,D=(t,v,u)=>{const d=el('div');d.append(el('span','',t));const b=el('b','',v);b.append(el('small','',u));d.append(b);return d};
@@ -38,7 +38,7 @@ async function btClip(id){
   try{await v.ok;const[a,b]=ovSpan(o,v),t0=Math.max(a,o.start-o.base-.2),t1=Math.min(b,o.hit-o.base+1.1),W=v.videoWidth,H=v.videoHeight,w=240,h=300,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d'),g=o.g,cw=Math.min(W,g.wb*W*4.2),ch=Math.min(H,cw*h/w),X=Math.min(W-cw,Math.max(0,g.xb*W-cw/2)),Y=Math.min(H-ch,Math.max(0,g.yb*H-ch*.32)),F=[],N=14;
     for(let i=0;i<N;i++){v.currentTime=t0+(t1-t0)*i/(N-1);await new Promise(r=>{const k=setTimeout(r,1200);v.onseeked=()=>{clearTimeout(k);r()}});x.save();x.translate(-X*w/cw,-Y*h/ch);x.scale(w/cw,h/ch);x.drawImage(v,0,0,W,H);ovPath(x,o,v.currentTime,W,H);x.restore();F.push(cv.toDataURL('image/jpeg',.5).slice(23))}
     const d=JSON.stringify({f:F,s:+((t1-t0)/N).toFixed(2)});if(d.length>690000||!S.vs||S.vs.c!==c)return;const t=Date.now();await vsF.fs.setDoc(vsF.fs.doc(vsF.db,'rooms',c,'v',vsF1()),{d,i:id.slice(0,38),at:vsF.fs.serverTimestamp()});if(Date.now()-t>9000){btSlow++;if(btSlow>=2)toast('回線が遅いので、映像を送るのをやめました。スコアは送ります',4500)}}catch(e){btSlow++}finally{v.end()}}
-async function btListen(){if(btVu||!S.vs||S.vs.k!=='f')return;const c=S.vs.c,{fs,db}=await vsDb();if(btVu||!S.vs||S.vs.c!==c)return;btVu=fs.onSnapshot(fs.doc(db,'rooms',c,'v',vsF2()),d=>{if(!d.exists())return;let q=null;try{q=JSON.parse(d.data().d)}catch(e){}if(!q||!Array.isArray(q.f)||q.f.length>30||!q.f.every(x=>typeof x==='string'&&x.length<90000&&/^[A-Za-z0-9+/=]+$/.test(x)))return;btVid={i:String(d.data().i),f:q.f,s:num(q.s,.05,2)?q.s:.3};btKey='';btPaint()},()=>{})}
+async function btListen(){if(f2On()||btVu||!S.vs||S.vs.k!=='f')return;const c=S.vs.c,{fs,db}=await vsDb();if(btVu||!S.vs||S.vs.c!==c)return;btVu=fs.onSnapshot(fs.doc(db,'rooms',c,'v',vsF2()),d=>{if(!d.exists())return;let q=null;try{q=JSON.parse(d.data().d)}catch(e){}if(!q||!Array.isArray(q.f)||q.f.length>30||!q.f.every(x=>typeof x==='string'&&x.length<90000&&/^[A-Za-z0-9+/=]+$/.test(x)))return;btVid={i:String(d.data().i),f:q.f,s:num(q.s,.05,2)?q.s:.3};btKey='';btPaint()},()=>{})}
 function btPlay(){clearInterval(btVt);const X=$('opX'),im=el('img');im.alt='相手の投球';X.className='opv';X.replaceChildren(im);const F=btVid.f;let i=0;const f=()=>{im.src='data:image/jpeg;base64,'+F[Math.min(F.length-1,i)];i=(i+1)%(F.length+5)};f();btVt=setInterval(f,btVid.s*1000)}
 
 /* ---------- 対戦相手が見つかった時の画面 ---------- */
@@ -52,13 +52,14 @@ function vsIntro(){const V=vsView();if(!V||!V.op||!V.me||S.vs.vi||S.vs.gid||S.vs
 /* ---------- いまから投げる ----------
    レーンに2人以上いる時は、押してから1フレームだけ数える。休みの間の球は、分析も記録もしない */
 let TN=null;                                                          // {g,i}＝いまの番のフレーム、null＝休み
-const pplN=()=>S.ppl&&Date.now()-S.ppl.t<4*36e5?S.ppl.n:0,tnUse=()=>pplN()>1&&S.mode==='auto',tnRest=()=>tnUse()&&!TN;
+const pplN=()=>S.ppl&&Date.now()-S.ppl.t<4*36e5?S.ppl.n:0,tnUse=()=>!f2On()&&pplN()>1&&S.mode==='auto',tnRest=()=>tnUse()&&!TN;
 function pplAsk(done,rank){
   if($('sheet'))return;const o=el('div'),d=el('div'),set=n=>{S.ppl={n,t:Date.now()};if(n>1&&S.mode!=='auto'){S.mode='auto';toast('続けて測る「自動」にしました',2600)}save(1);TN=null;ok=true;history.back()};let ok=false;o.id='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-label','このレーンは何人ですか');
   const a=el('button','big','ひとり'),b=el('button','big',rank?'2人':'2人以上');a.onclick=()=>set(1);b.onclick=()=>set(2);d.append(el('h2','','このレーンは何人ですか？'),a,el('p','note','投げた球を、全部自動で測ります。'),b,el('p','note','投げる前に「いまから投げる」を押します。1フレーム終わると、自動で休みになり、ほかの人の球は数えません。'));if(rank)d.append(el('p','plt','ランク戦は25分です。レーンは2人までにしてください。'));
   o.append(d);o.onclick=e=>{if(e.target===o)history.back()};document.body.append(o);ovl(()=>{o.remove();if(ok)done()})}
 function tnPaint(){
-  const b=$('turn'),on=tnUse()&&ST.v==='cam'&&(state==='rec'||state==='ready')&&clip.hidden;b.hidden=!on;if(!on)return;const w=typeof f2Who==='function'?f2Who():'';if(w&&f2Turn(b))return;b.className=TN?'on':'';const g=DB.games[0],c=g&&!over(g)?cursor(g):null;b.replaceChildren(el('b','',TN?'あなたの番です':'いまから投げる'),el('span','',TN?`${c&&S.count!=='off'?`${c.i+1}フレーム　`:''}押すと休みに戻ります`:'自分の番になったら押してください'))}
-document.getElementById('turn').onclick=()=>{if(typeof f2Tap==='function'&&f2Tap())return;if(TN)TN=null;else{const g=DB.games[0],c=S.count!=='off'&&g&&!over(g)?cursor(g):null;TN={g:g&&g.id,i:c?c.i:-1,n:0};se('start');if(state==='ready')startRec()}tnPaint()};
+  if(f2On()){$('turn').hidden=true;return}
+  const b=$('turn'),on=tnUse()&&ST.v==='cam'&&(state==='rec'||state==='ready')&&clip.hidden;b.hidden=!on;if(!on)return;b.className=TN?'on':'';const g=DB.games[0],c=g&&!over(g)?cursor(g):null;b.replaceChildren(el('b','',TN?'あなたの番です':'いまから投げる'),el('span','',TN?`${c&&S.count!=='off'?`${c.i+1}フレーム　`:''}押すと休みに戻ります`:'自分の番になったら押してください'))}
+document.getElementById('turn').onclick=()=>{if(TN)TN=null;else{const g=DB.games[0],c=S.count!=='off'&&g&&!over(g)?cursor(g):null;TN={g:g&&g.id,i:c?c.i:-1,n:0};se('start');if(state==='ready')startRec()}tnPaint()};
 /* 1投の結果が決まった後に呼ぶ。フレームが終わったら休み */
 function tnAfter(id){if(!tnUse()||!TN)return;TN.n++;const h=S.count!=='off'&&findBall(id);if(h?!need(h.g.f[h.i],h.i):TN.n>=2||(byId(id)||{}).pd===10){TN=null;setTimeout(()=>{se('stop');tnPaint()},900)}tnPaint()}
