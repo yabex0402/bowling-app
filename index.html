@@ -224,6 +224,8 @@ body:has(#cam.bt:not(.full):not([hidden])) #toast{bottom:auto;top:calc(62px + en
 #turn2{position:absolute;left:6px;right:6px;bottom:6px;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:6px}#turn2[hidden],.full #turn2{display:none}#turn2 button{min-height:74px;border-radius:14px;border:2px solid #ffffff88;background:#0a0b1cd8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;min-width:0}#turn2 .on{background:linear-gradient(120deg,#0b8f55f0,#12b56df0);border-color:#fff;box-shadow:0 0 18px #12b56d99}#turn2 b{font-size:20px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}#turn2 span{font-size:13px;font-weight:700}#turn2 button:disabled{opacity:.55}
 button.shb{display:flex;align-items:center;justify-content:center;gap:9px}.shb svg{width:24px;height:24px;flex:none}.shp{display:block;margin:10px auto;max-width:100%;max-height:46dvh;border-radius:12px;border:1px solid var(--edge)}
 .rkl2{display:flex;flex-direction:column;gap:8px;flex:none}.rkr{position:relative;display:grid;grid-template-columns:34px auto minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:62px;padding:5px 10px 5px 6px;border-radius:12px;border:2px solid var(--edge);color:#fff;overflow:hidden;--z:42px;background-size:cover;text-shadow:0 1px 3px #000}.rkr:before{content:"";position:absolute;inset:0;background:#06071899}.rkr>*{z-index:1}.rkr>.bne{z-index:0;opacity:.35}.rkr>i:first-of-type{font-style:normal;font-weight:900;font-size:19px;text-align:center}.rkr b{display:block;font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkr div span{display:block;font-size:13px;color:#dfe6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkr strong{font-size:20px;font-variant-numeric:tabular-nums}.rkr .rkb{font-size:12px;padding:0 5px}.rkr.me{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan)}.rkr.t1{border-color:#ffd257}.rkr.t2{border-color:#d5dcea}.rkr.t3{border-color:#d99a63}.rkm2{text-align:center}.rkm2 b{font-size:26px}.rkm2 p{margin:2px 0 0}@media(max-width:350px){.rkr .rkb{display:none}}
+#bkBtn{margin-right:auto;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid #6f7bd0;color:#fff;font-weight:800;font-size:16px;white-space:nowrap}#bkBtn[hidden]{display:none}@media(max-width:350px){#bkBtn{padding:0 9px;font-size:15px}header:has(#bkBtn:not([hidden])) #plBtn{display:none}}
+.mdc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:96px;padding:12px 16px;border-radius:16px;border:2px solid var(--c,var(--blue));background:linear-gradient(110deg,color-mix(in srgb,var(--c,var(--blue)) 30%,var(--panel)),var(--panel) 70%);flex:none}.mdc svg{width:44px;height:44px;flex:none;color:color-mix(in srgb,var(--c) 70%,var(--ink))}.mdc div{flex:1;min-width:0}.mdc b{display:block;font-size:calc(23px*var(--fs));line-height:1.25}.mdc span{color:var(--mute);font-size:calc(15px*var(--fs));line-height:1.4;display:block}.mdc u{text-decoration:none;font-size:28px;color:var(--mute)}
 #homeBox{--fs:1}#cam:not(.full) .nums,#zoom,#recmark,#info{--fs:1}.pt,.fr,.medal,.vst{--fs:1}
 .hpc>b{font-size:calc(20px*var(--fs))}.hpc svg{display:block;width:100%;max-width:420px;margin:6px auto}.hpc ul{margin:6px 0 2px;padding-left:1.2em}.hpc li{margin:6px 0;line-height:1.5}.hpc p{margin:4px 0}
 .pcL .nn{white-space:normal!important;font-size:14px!important;line-height:1.2}#help,#shop,#ask,#ref,#rank{flex-direction:column;padding:8px 14px 0}#sheet.fsa{z-index:20;align-items:center;padding:14px}#sheet.fsa>div{border-radius:18px;border:2px solid var(--vio)}#sheet.fsa .sub{min-height:66px}
@@ -234,7 +236,7 @@ button.shb{display:flex;align-items:center;justify-content:center;gap:9px}.shb s
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="pinc"><path d="M15 2c4.6 0 7.4 3.6 7.4 8.4 0 4.6-2.6 7.4-2.6 11.600 0 7 8 13.600 8 27 0 10-3.400 18-5.600 25H7.800c-2.200-7-5.600-15-5.600-25 0-13.400 8-20 8-27 0-4.200-2.600-7-2.600-11.600C7.600 5.600 10.400 2 15 2z"/></clipPath></svg>
 <div id="app">
-<header><button id="logo" aria-label="ホームへ"><img src="logo.png" alt="STRIKON"></button><span id="ver"></span><button id="plBtn" hidden></button><button id="menuBtn" aria-label="メニューを開く"><i></i><i></i><i></i></button></header>
+<header><button id="logo" aria-label="ホームへ"><img src="logo.png" alt="STRIKON"></button><button id="bkBtn" hidden>‹ 戻る</button><span id="ver"></span><button id="plBtn" hidden></button><button id="menuBtn" aria-label="メニューを開く"><i></i><i></i><i></i></button></header>
 <div id="menu" hidden><nav aria-label="メニュー"><button data-g="home">トップへ</button><button data-g="help">使い方</button><button data-g="set">設定</button><button data-g="lang">言語</button><button data-g="plan">プラン</button><button data-g="ask">問い合わせ</button><button class="cls">閉じる</button></nav></div>
 
 <section id="cam" class="view full" hidden>
@@ -288,29 +290,29 @@ button.shb{display:flex;align-items:center;justify-content:center;gap:9px}.shb s
 </div>
 
 <div id="work" hidden><p id="workText"></p><canvas id="workCv"></canvas><progress id="workBar" max="1" value="0"></progress><button class="sub" id="workNo">中止</button></div>
-<script src="kit.js?v=162"></script>
-<script src="mp4fix.js?v=162"></script>
-<script src="clip.js?v=162"></script>
-<script src="snd.js?v=162"></script>
-<script src="decode.js?v=162"></script>
-<script src="sim.js?v=162"></script>
-<script src="simse.js?v=162"></script>
-<script src="sim3d.js?v=162"></script>
-<script src="oil.js?v=162"></script>
-<script src="cloud.js?v=162"></script>
-<script src="prof.js?v=162"></script>
-<script src="moshi.js?v=162"></script>
-<script src="rep.js?v=162"></script>
-<script src="plan.js?v=162"></script>
-<script src="vs.js?v=162"></script>
-<script src="lv.js?v=162"></script>
-<script src="rank.js?v=162"></script>
-<script src="btl.js?v=162"></script>
-<script src="f2.js?v=162"></script>
-<script src="share.js?v=162"></script>
+<script src="kit.js?v=163"></script>
+<script src="mp4fix.js?v=163"></script>
+<script src="clip.js?v=163"></script>
+<script src="snd.js?v=163"></script>
+<script src="decode.js?v=163"></script>
+<script src="sim.js?v=163"></script>
+<script src="simse.js?v=163"></script>
+<script src="sim3d.js?v=163"></script>
+<script src="oil.js?v=163"></script>
+<script src="cloud.js?v=163"></script>
+<script src="prof.js?v=163"></script>
+<script src="moshi.js?v=163"></script>
+<script src="rep.js?v=163"></script>
+<script src="plan.js?v=163"></script>
+<script src="vs.js?v=163"></script>
+<script src="lv.js?v=163"></script>
+<script src="rank.js?v=163"></script>
+<script src="btl.js?v=163"></script>
+<script src="f2.js?v=163"></script>
+<script src="share.js?v=163"></script>
 <script>
 'use strict';
-const VERSION='1.6.2';
+const VERSION='1.6.3';
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
 const DEF={fl:[.22,.68],fr:[.78,.68],bl:[.43,.50],br:[.57,.50]};   // 手前左右・奥左右（映像に対する割合）
@@ -515,7 +517,7 @@ async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;se
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=162');
+  if(worker)return worker;worker=new Worker('analyze.js?v=163');
   worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
@@ -621,7 +623,7 @@ function openFeed(V,g,max,lag,on,live=false){
    長い動画は、先にとびとびに見て、投げた所の前後だけをくわしく見る。使えない時は false を返す */
 async function runFile(blob,g,o){
   const alive=o.alive||(()=>true),M=await openMp4(blob);if(!M||!alive())return false;const B=feedBox(M.W,M.H,g,125000),{w,h}=B,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
-  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=162');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
+  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=163');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
   W.onmessage=({data:m})=>{if(m.type==='can'){yuv=m.yuv;can&&can()}else if(m.type==='did'){pend--;if(m.s)sh.push([m.t,m.s[0]*B.k/M.W,m.s[1]*B.k/M.H]);for(const e of m.ev)emit(e)}else if(m.type==='ended'){for(const e of m.ev)emit(e);ended&&ended()}else if(m.type==='error')bad=new Error(m.message)};W.onerror=()=>bad=new Error('worker');
   await Promise.race([new Promise(r=>can=r),pause(3000)]);   // 途中で絵の取り出し方が変わらないようにする
   const emit=e=>{if(e.type==='shot'){got++;if(e.mem)mem=e.mem;e.ov=B.over(e,sh)}if(alive())o.on(e)},run=async segs=>{const all=segs.reduce((s,q)=>s+Math.min(M.dur,q[1])-q[0],0);let past=0;
@@ -1578,12 +1580,12 @@ function theme(){
 }
 
 /* ---------- 設定 ---------- */
-const SETS=[['prof','プロフィール',Cloud.on?'名前・アイコン・バナー・称号・バッジ・ログイン':'名前・アイコン・バナー・称号・バッジ'],['shoot','撮影','撮り方・投げる手'],['ball','ボールとオイル','使うボール・オイル・テープの位置'],['rec','記録とスコア','上空図を残すか・スコアに入れるか'],['look','見た目','文字の大きさ・テーマ・ホームの形'],['snd','音と振動','効果音・声・振動'],['lang','言語','いまは日本語だけです'],['data','データ','バックアップ・ホーム画面に追加'],['plan','有料版・テスター','値段・無料版とのちがい・感想を送る']];
+const SETS=[['prof','プロフィール',Cloud.on?'名前・アイコン・バナー・称号・バッジ・ログイン':'名前・アイコン・バナー・称号・バッジ'],['shoot','撮影','撮り方・投げる手'],['ball','ボールとオイル','使うボール・オイル・テープの位置'],['rec','記録とスコア','上空図を残すか・スコアに入れるか'],['look','見た目','文字の大きさ・テーマ・ホームの形'],['snd','音と振動','効果音・声・振動'],['data','データ','バックアップ・ホーム画面に追加'],['plan','プラン・テスター','いまの状態・値段']];
 let planSig='';
 function paintSet(){
   const L=$('setList'),y=L.scrollTop,k=ST.v==='set'&&ST.k||'',A=[],save1=(key,v)=>{S[key]=v;save()},seg=(t,key,def,o,f)=>{A.push(el('p','lab',t),segOf(o,S[key]||def,v=>{save1(key,v);if(f)f(v);paintSet()},t))};
   const btn=(t,f,c='sub')=>{const b=el('button',c,t);if(f)b.onclick=f;A.push(b);return b},sel=(t,O,v,f)=>{const l=el('label','lab',t),s=el('select');for(const[v,x]of[['','選ばない'],...O]){const o=el('option','',x);o.value=v;s.append(o)}s.value=O.some(x=>x[0]===v)?v:'';s.onchange=()=>f(s.value);l.append(s);A.push(l)};
-  const c=k==='tst'?['tst','テスター管理']:SETS.find(x=>x[0]===k);
+  const c=k==='tst'?['tst','テスター管理']:k==='lang'?['lang','言語']:SETS.find(x=>x[0]===k);
   if(!c){A.push(el('h2','','設定'));for(const[id,t,d]of SETS){const b=btn('',()=>id==='prof'?goProf('ic'):go('set',{k:id}),'setb'),q=el('div');q.append(el('b','',t),el('span','',d));b.replaceChildren(q,el('i','','›'))}A.push(el('p','note',`STRIKON v${VERSION}`));L.replaceChildren(...A);L.scrollTop=y;return}
   A.push(backBtn());if(k!=='prof')A.push(el('h2','',c[1]));
   Cloud.paint=null;if(k==='plan'){planSet(A,btn);if(Cloud.on){Cloud.paint=()=>{if(ST.v==='set'&&ST.k==='plan'&&!Cloud.busy&&Cloud.sig()!==planSig&&!L.querySelector('textarea:focus'))paintSet()};planSig=Cloud.sig();if(Cloud.was())Cloud.load()}}if(k==='tst')paintTst(A);
@@ -1626,13 +1628,14 @@ function toast(t,ms=2200){let o=$('toast');if(o)o.remove();o=el('div','',t);o.id
 let used=false;                                                          // カメラを一度でも使ったか
 function home(){job++;feed=null;closeClip();$('bar').hidden=$('cancel').hidden=true;if(used)return camOn();state='off';$('cam').classList.add('full');$('panel').hidden=true;$('msg').hidden=false;$('msgText').textContent='レーンを映すために、カメラを使います。';$('camOn').hidden=$('pickFile').hidden=false;draw()}
 function render(y){
-  ST=planGate(ST)||ST;const v=ST.v;plTop();for(const k in BOX)$(k).hidden=k!==v;if(v!=='cam'){stopCam();dropCards($('prev'));prevKey=''}if(v!=='top')dropCards($('topList'));cancelAnimationFrame(cmpA);
+  ST=planGate(ST)||ST;const v=ST.v;plTop();$('bkBtn').hidden=v==='home';$('ver').hidden=v!=='home';for(const k in BOX)$(k).hidden=k!==v;if(v!=='cam'){stopCam();dropCards($('prev'));prevKey=''}if(v!=='top')dropCards($('topList'));cancelAnimationFrame(cmpA);
   document.querySelectorAll('#menu [data-g]').forEach(b=>b.setAttribute('aria-current',b.dataset.g===(v==='set'&&ST.k==='lang'?'lang':v)));
   if(v==='top')paintTop();if(v==='log'){logV=ST.lv||'shots';dayK=ST.k||'';per=ST.per||'all';statTo=ST.to||'';paintLog()}if(v==='score'){gv=ST.g||(DB.games[0]?DB.games[0].id:'');gs=null;paintScore()}
   if(v==='oil'&&!ST.n)paintOil();if(v==='oil'&&ST.n&&!$('oilList').querySelector('form'))paintOil();if(v==='cmp')paintCmp();if(v==='set')paintSet();if(v==='tape')paintTape();if(v==='ms')paintMission();if(v==='tgt')paintTgt();if(v==='lane')paintLane();cancelAnimationFrame(simA);if(v==='sim')paintSim();else{simStop();SM=null}if(v==='vs')paintVs();if(v==='plan')paintPlan();if(v==='rep')paintRep();if(v==='help')paintHelp();if(v==='ref')paintRef();if(v==='rank')paintRank();if(v==='shop')paintShop();if(v==='ask')paintAsk();if(v==='mo')paintMo();else moStop();if(v==='home')paintHome();bgm();
   if(v==='cam'){if(state==='ready'||state==='done')setState(state);if(state!=='off'&&state!=='open'&&state!=='busy'&&!stream&&clip.hidden)camOn()}else syncRes();
   $(BOX[v]).scrollTop=y;tnPaint();f2Paint();btPaint();if(v==='vs')setTimeout(vsIntro,250);
 }
+$('bkBtn').onclick=()=>history.back();
 $('logo').onclick=()=>{if(OVL.length||$('menuBtn').disabled||ST.v==='home')return;camOff();go('home')};
 $('plBtn').onclick=()=>{if(OVL.length||$('menuBtn').disabled)return;go('plan')};
 $('menuBtn').onclick=()=>{if(OVL.length)return;$('menu').hidden=false;ovl(()=>$('menu').hidden=true)};
@@ -1640,7 +1643,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!
 
 /* ---------- ホーム画面に入れる ---------- */
 $('ver').textContent=`v${VERSION}`;
-if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=162','rpm.js?v=133','logo.png','art/vs.webp','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=163','rpm.js?v=133','logo.png','art/vs.webp','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage({type:'keep',v:VERSION,urls})).catch(()=>{})});
 let ask4=null;const alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const paintInst=()=>document.querySelectorAll('.inst').forEach(b=>b.hidden=alone()||!(ask4||IOS));
@@ -1843,7 +1846,7 @@ function paintDay(L){
   if(d.n||d.v){L.append(el('h2','',[d.n?`測った投球 ${d.n}投`:'',d.v?`過去の動画 ${d.v}投`:''].filter(Boolean).join('・')),el('p','note','数字は、スパット → 一番外 → ピン手前 の枚数です。押すと図と動画で見られます。'+(d.v?'過去の動画は、成績とバッジに数えません。':'')));for(const[i,s]of DB.shots.entries())if(s.v!==2&&day(s.t)===dayK)L.append(shotRow(i,s))}
 }
 let per='all',pinM='p1',statTo='';
-const backBtn=()=>{const b=el('button','sub','‹ 戻る');b.onclick=()=>history.back();return b};
+const backBtn=()=>{const b=el('i');b.hidden=true;return b};   // 戻るボタンは、画面の一番上（bkBtn）にまとめた
 const segOf=(o,v,f,t)=>{const s=el('div','seg');s.setAttribute('role','group');s.setAttribute('aria-label',t);for(const[k,x]of o){const b=el('button','',x);b.setAttribute('aria-pressed',k===v);b.onclick=()=>f(k);s.append(b)}return s};
 function paintStat(L){
   const cut=Plan.cut();if(cut&&per!=='day')per='mon';

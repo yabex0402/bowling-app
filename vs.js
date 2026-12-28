@@ -92,7 +92,9 @@ const vsList=()=>Object.keys(DB.vl||{}).sort().reverse().map(k=>({t:+k,...DB.vl[
 function paintVs(){
   const L=$('vsList'),y=L.scrollTop,A=S.vs?[el('h2','','対戦')]:[],bt=(t,f,c='sub')=>{const b=el('button',c,t);b.onclick=f;A.push(b);return b},err=()=>{if(vsErr){const e=el('p','err',vsErr);e.setAttribute('role','alert');A.push(e)}};
   if(!S.vs){const r=ST.f2&&(DB.f2||[]).find(x=>x.id===ST.f2);if(r){f2Detail(A,bt,r);L.replaceChildren(...A);return}if(f2On()&&f2Now(A,bt)){L.replaceChildren(...A);L.scrollTop=y;return}}
-  if(!Cloud.user){f2Lobby(A,bt);A.push(el('h2','','はなれた人との対戦'));A.push(el('p','','別々のボウリング場にいても、1対1で対戦できます。'),el('p','note','対戦には、ログインが必要です。'));bt(Cloud.ready||!Cloud.was()?'ログインする':'つないでいます…',()=>goProf('ac'),'big');if(Cloud.was()&&!Cloud.ready)Cloud.load().then(()=>{if(ST.v==='vs')paintVs()});err();f2Hist(A);L.replaceChildren(...A);return}
+  const md=ST.c?'f':ST.m||'';if(!S.vs&&!MQ&&!md){A.push(el('h2','','対戦'));for(const[k,t,x,c,i]of VSM){const b=el('button','mdc'),d=el('div');b.innerHTML=ico(i);d.append(el('b','',t),el('span','',x));b.append(d,el('u','','›'));b.style.setProperty('--c',c);b.onclick=()=>go('vs',{m:k});A.push(b)}vsHist(A);f2Hist(A);L.replaceChildren(...A);L.scrollTop=y;return}
+  if(!S.vs&&!MQ&&md==='t'){f2Lobby(A,bt);L.replaceChildren(...A);L.scrollTop=y;return}
+  if(!Cloud.user){A.push(el('h2','',md==='m'?'ランク戦':'フレンド対戦'));A.push(el('p','','別々のボウリング場にいても、1対1で対戦できます。'),el('p','note','対戦には、ログインが必要です。'));bt(Cloud.ready||!Cloud.was()?'ログインする':'つないでいます…',()=>goProf('ac'),'big');if(Cloud.was()&&!Cloud.ready)Cloud.load().then(()=>{if(ST.v==='vs')paintVs()});err();L.replaceChildren(...A);return}
   if(S.vs&&S.vs.res)vsPaintRes(A,bt);
   else if(S.vs){
     const V=vsView();if(!V){A.push(el('p','note',vsErr?'':'部屋につないでいます…'));err();if(vsErr||!vsUn)bt('もう一度つなぐ',()=>vsRun(vsListen),'big');bt('部屋を出る',vsLeave);L.replaceChildren(...A);return}
@@ -109,11 +111,13 @@ function paintVs(){
       if(S.vs.k==='f'&&V.g&&V.og&&V.og.t&&Date.now()-V.og.t>9e5&&!V.od){A.push(el('p','note','相手から、15分以上反応がありません。'));bt('引き分けなしで終わる（記録しない）',()=>{if(confirm('この対戦を、勝ち負けなしで終わりますか？')){vsQuitLocal();paintVs()}})}
       bt('対戦をやめる',vsLeave)}}
   else{
-    vsLobby(A,bt);if(MQ){err();L.replaceChildren(...A);return}A.push(el('h2','','フレンド対戦'),el('p','note','合言葉で、友だちと1対1で対戦します。別々のボウリング場でもできます。'));err();
+    if(MQ||md==='m'){vsLobby(A,bt);err();L.replaceChildren(...A);L.scrollTop=y;return}A.push(el('h2','','フレンド対戦'),el('p','note','合言葉で、友だちと1対1で対戦します。別々のボウリング場でもできます。'));err();
     A.push(el('p','lab','ハンデ（部屋を作る人が決めます）'),segOf([['on','あり'],['off','なし']],S.vh==='off'?'off':'on',v=>{S.vh=v;save();paintVs()},'ハンデ'));bt(vsBusy?'つないでいます…':'部屋を作る',()=>Plan.paid()?vsMake():planAsk('vs'),'big').disabled=vsBusy;
     const f=el('form','vsj'),l=el('label','','合言葉（6けた）'),i=el('input'),b=el('button','sub','入る');i.inputMode='numeric';i.maxLength=7;i.autocomplete='off';i.value=ST.c||'';l.append(i);f.append(l,b);b.disabled=vsBusy;f.onsubmit=e=>{e.preventDefault();const c=i.value.normalize('NFKC').replace(/\D/g,'');if(c.length!==6){toast('6けたの数字を入れてください');return}if(!Plan.paid()&&plDone()){planAsk('play');return}i.blur();vsJoin(c)};A.push(f);if(!Plan.paid())A.push(el('p','note','無料版では、部屋を作れません。友だちの部屋には入れます（1日1ゲームに数え、記録には残りません）。'));
-    f2Lobby(A,bt);const R=vsList();if(R.length){const w=R.filter(x=>x.r==='w').length,l=R.filter(x=>x.r==='l').length;A.push(el('h2','','対戦の記録'),el('p','note',`${w}勝${l}敗${R.length-w-l?`${R.length-w-l}分け`:''}`));for(const x of R.slice(0,30)){const d=el('div','item vsi '+x.r);d.append(iconEl(ICONS.find(i=>i[0]===x.ic)||ICONS[0]),el('b','',x.r==='w'?'勝ち':x.r==='l'?'負け':'分け'),el('span','',`${x.m} − ${x.o}　${x.n}さん`),el('small','',when(x.t).split(' ')[0]));A.push(d)}}f2Hist(A)}
+    }
   L.replaceChildren(...A);L.scrollTop=y}
+const VSM=[['m','ランク戦','近い強さの人と対戦して、ランクを上げる','#ff7adf','vs'],['f','フレンド対戦','合言葉で、はなれた友だちと対戦','#35a2ff','prof'],['t','対面対戦','このスマホ1台で、となりの人と対戦','#2fdc8a','balls']];
+function vsHist(A){const R=vsList();if(R.length){const w=R.filter(x=>x.r==='w').length,l=R.filter(x=>x.r==='l').length;A.push(el('h2','','対戦の記録'),el('p','note',`${w}勝${l}敗${R.length-w-l?`${R.length-w-l}分け`:''}`));for(const x of R.slice(0,30)){const d=el('div','item vsi '+x.r);d.append(iconEl(ICONS.find(i=>i[0]===x.ic)||ICONS[0]),el('b','',x.r==='w'?'勝ち':x.r==='l'?'負け':'分け'),el('span','',`${x.m} − ${x.o}　${x.n}さん`),el('small','',when(x.t).split(' ')[0]));A.push(d)}}}
 function f2Hist(A){const R=DB.f2||[];if(!R.length)return;A.push(el('h2','','対面対戦の記録'));for(const x of R.slice(0,30)){const d=el('button','item vsi '+x.r);d.append(el('b','',x.r==='w'?'勝ち':x.r==='l'?'負け':'分け'),el('span','',`${x.m} − ${x.o}　${x.n}さん`),el('small','',when(x.t).split(' ')[0]+' ›'));d.onclick=()=>go('vs',{f2:x.id});A.push(d)}}
 function vsPaintRes(A,bt){
   const r=S.vs.res,g=x=>({f:x}),op=vsP(r.op),c=el('div','card vcd '+r.r);c.append(el('small','',`${op.n}さんとの対戦`),el('b','',r.r==='w'?'勝ち！':r.r==='l'?'負け':r.r==='n'?'勝負なし':'引き分け'),el('p','',r.out?vsOut(r.r,r.out):`${r.mt} − ${r.ot}${r.ha||r.hb?`（ハンデ あなた＋${r.ha}・相手＋${r.hb}）`:''}`));if(r.dr)c.append(el('p','note',r.dr));A.push(c);if(r.pn)A.push(el('p','err',r.pn));if(r.k==='m'){const q=rkNow();if(q){const d=el('p','rkl');d.append('いまのランク　',rkEl(q));A.push(d)}}
