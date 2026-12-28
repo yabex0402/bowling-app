@@ -41,7 +41,7 @@ class Analyzer{
     const ln=(a,b)=>y=>a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]),lv=(a,b)=>x=>a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
     this.xl=ln(g.fl,g.bl);this.xr=ln(g.fr,g.br);this.farAt=lv(g.bl,g.br);this.nearAt=lv(g.fl,g.fr);
     this.farY=(g.bl[1]+g.br[1])/2;this.nearY=Math.max(g.fl[1],g.fr[1]);this.farW=g.br[0]-g.bl[0];
-    this.ref=null;this.gain=1;this.occ=0;this.cal=null;this.still=null;this.moved=-9;this.dirty=false;this.shift=[0,0];this.keep=[];this.queue=[];this.ring=[];this.lastS=-9;this.bgY=null;this.build=null;this.H=[];this.M=[];this.pend=null;this.quiet=-9;this.last=null;this.n=0;this.dt=1;this.tp=null;
+    this.ref=null;this.gain=1;this.occ=0;this.cal=null;this.still=null;this.moved=-9;this.dirty=false;this.shift=[0,0];this.gw=null;this.pl=null;this.on=-9;this.keep=[];this.queue=[];this.ring=[];this.lastS=-9;this.bgY=null;this.build=null;this.H=[];this.M=[];this.pend=null;this.quiet=-9;this.last=null;this.n=0;this.dt=1;this.tp=null;
     this.fx=null;if(FAST&&!c.slow)try{this.fx=new Fast(c.w,c.h)}catch(e){}
     this.full=null;this.pw=null;this.seed=false;if(c.mem){this.cal=c.mem.cal||null;this.seed=!!this.cal;this.full=c.mem.full||null}   // mem＝同じ位置で撮った、前の投球で分かったこと
   }
@@ -73,7 +73,7 @@ class Analyzer{
     return ev;
   }
   flush(){const ev=[];if(!this.bgY){if(this.ring.length<6)return[{type:'short'}];this.background()}
-    while(this.queue.length)this.step(this.queue.shift(),ev);if(this.pend)this.finish(ev,true);if(this.pw)this.count(null,ev,true);return ev}
+    while(this.queue.length)this.step(this.queue.shift(),ev);if(this.pend)this.finish(ev,true);if(this.gw)this.gutEnd(ev);if(this.pw)this.count(null,ev,true);return ev}
   /* 手ぶれ：ピンより上の壁の模様で、最初のコマからのずれを測る */
   align(F){
     const{w,h}=this,S=20,Y=F.Y;
@@ -162,6 +162,7 @@ class Analyzer{
     return up.map((u,i)=>{if(!u||i<2||i>4||!k[i])return null;const r=rb[i];if(!g||!(r>.3&&r<.86))return'?';const t=Math.log(k[i]/g)/Math.log(r);return t<.38?'f':t>.62?'b':'?'})}
   /* 投げる前に立っていたピンの列を調べ、数え始める */
   watch(hit){
+    this.pl=null;
     const m=new Uint8Array(this.w*this.h);for(let i=0;i<m.length;i++)m[i]=(this.bgY.lo[i]+this.bgY.hi[i])>>1;
     let bk=null,ref=this.heads(m),top=Math.max(...ref.map(c=>c.z)),be=ref.map((c,i)=>c.z>Math.max(14,top*[.22,.3,.4,.45,.4,.3,.22][i]));
     if(this.full){const rb=this.dark(this.full),H=this.heads(m,this.full),f=H.map((c,i)=>c.cc>.72&&c.k>Math.min(.5,rb[i]?.72*rb[i]:.5)&&c.k<2);bk=this.backs(f,H.map(c=>c.k),rb);if(f.filter(Boolean).length<be.filter(Boolean).length){this.full=null;bk=null}else be=f}   // 10本そろっていた時と比べる。合わなければ、カメラが動いたとみなす
@@ -180,7 +181,24 @@ class Analyzer{
     // カメラの明るさが変わった時は、明るさだけでは決めない
     const Z=P.st.filter(z=>z[0]>1),lz=median(Z.map(z=>z[1])),steady=Z.length>2&&P.lu>0&&[2,3,4].every(i=>!cols[i]||P.ref[i].k0)&&Math.abs(Math.log(lz/P.lu))<.09;
     const kk=cols.map((u,i)=>{if(!u)return 0;const v=Q.filter(a=>a[1][i][0]).map(a=>a[1][i][2]).sort((a,b)=>a-b);return+v[v.length>>1].toFixed(2)});
-    ev.push({type:'pins',before:P.be,bb:P.bk,cols,bk:this.backs(cols,kk,P.rb,steady),kk,sure,hit:P.hit});
+    const e={type:'pins',before:P.be,bb:P.bk,cols,bk:this.backs(cols,kk,P.rb,steady),kk,sure,hit:P.hit};ev.push(e);
+    if(!force&&F&&cols.some(Boolean))this.pl={e,ref:P.ref,rb:P.rb,L:[],sky:null,S:[],up:cols.slice()};
+  }
+  /* ピンの頭のすぐ上の明るさ。片づけの機械が上から下りてくると変わる */
+  sky(Y,ref){const{w,h}=this;return ref.map(c=>{let s=0,n=0;for(let j=0;j<4;j++)for(let i=-3;i<=3;i++){const x=Math.round(c.x+i*c.W*.022),y=Math.round(c.py-c.W*(.44+j*.03));if(x>=0&&x<w&&y>=0&&y<h){s+=Y[y*w+x];n++}}return n?s/n:0})}
+  /* 数えたあとも、残ったピンをしばらく見続ける。転がってきたピンで、あとから倒れることがある */
+  late(F,ev){
+    const P=this.pl,d=F.t-P.e.hit;if(d>4.2){this.pl=null;return}
+    const H=this.heads(F.Y,P.ref),z=this.sky(F.Y,P.ref),on=H.map((c,i)=>P.e.before[i]&&c.cc>.66&&c.k/(P.ref[i].k0||1.19)>Math.min(.45,P.rb[i]?.62*P.rb[i]:.45));
+    if(!P.sky){P.S.push(z);if(P.S.length>=5)P.sky=z.map((_,i)=>median(P.S.map(q=>q[i])));}
+    else if(z.filter((v,i)=>Math.abs(v-P.sky[i])>16).length>=4){this.pl=null;return}   // 機械が下りてきた。ここから先は、ピンが持ち上げられて消える
+    P.L.push([d,on]);const Q=P.L.filter(q=>q[0]>d-.34);if(d<2.3||Q.length<4||Q[Q.length-1][0]-Q[0][0]<.22)return;
+    const gone=P.up.map((u,i)=>u&&Q.every(q=>!q[1][i])),still=P.up.map((u,i)=>u&&!gone[i]&&Q.filter(q=>q[1][i]).length*2>Q.length);
+    // 数えた時に「？」だった分は、落ち着いてからもう一度見て、同じならはっきりさせる
+    if(!gone.some(Boolean)){if(!P.e.sure&&P.sky&&d>2.9&&P.up.every((u,i)=>u?still[i]:Q.every(q=>!q[1][i]))){P.e={...P.e,sure:true,late:true,d:+d.toFixed(2)};ev.push(P.e)}return}
+    if(P.up.some((u,i)=>u&&!gone[i]&&!still[i]))return;                      // 見え方がまだ落ち着いていない
+    if(!still.some(Boolean)&&gone.filter(Boolean).length>1){const T=gone.map((g,i)=>g?(P.L.filter(q=>q[1][i]).at(-1)||[1.95])[0]:null).filter(v=>v!=null);if(Math.max(...T)-Math.min(...T)<.2){this.pl=null;return}}   // 全部いっぺんに消えた時は、倒れたのではない
+    P.up=still;const e=P.e;P.e={...e,cols:still,bk:e.bk&&e.bk.map((b,i)=>still[i]?b:null),kk:e.kk.map((k,i)=>still[i]?k:0),late:true,d:+d.toFixed(2)};ev.push(P.e);if(!still.some(Boolean))this.pl=null;
   }
   /* 奥ほど強く効く補正（手前は線のまま） */
   fix(b,ft){if(!this.cal)return b;const W=f=>{const[x,y]=this.inv(19.5,f);return[y,this.xr(y)-this.xl(y)]},[y,wd]=W(Math.min(ft,62)),[yf,wf]=W(60),[y0]=W(0),k=clamp((y0-y)/(y0-yf)*wf/wd,0,1.05);return b+k*(poly(this.cal,b-19.5)-b)}
@@ -222,7 +240,7 @@ class Analyzer{
         for(const dr of[.25,.65,1.05])for(const dx of[-.5,-.25,0,.25,.5]){const X=x+dx*R,c=y-R+dr*R,q=R*.62,i0=box(X-q,c-q,X+q,c+q*.8);if(i0==null)continue;
           const up=box(X-R*.5,c-R*1.6,X+R*.5,c-R*1.15)??0,l=box(X-R*1.6,c-R*.5,X-R*1.15,c+R*.3)??0,q2=box(X+R*1.15,c-R*.5,X+R*1.6,c+R*.3)??0,v=i0-Math.max(up,(l+q2)/2,Math.min(l,q2))-.06*Math.abs(dx);if(!m||v>m.s)m={x:X,y,c,r:R,s:v}}
         if(m&&m.s>.22){m.ft=this.map(x,y)[1];m.g=g;m.n=Math.abs(this.map(x,y-1)[1]-m.ft)*1.6+.5;L.push(m)}y+=Math.max(1,R/6)}
-      L.sort((a,b)=>b.s-a.s);let k=0;for(const c of L){if(k>=5)break;if(!K.some(z=>z.g===g&&Math.abs(z.y-c.y)<z.r*.8)){K.push(c);k++}}}
+      L.sort((a,b)=>b.s-a.s);let k=0;for(const c of L){if(k>=5)break;if(!K.some(z=>z.g===g&&Math.abs(z.y-c.y)<z.r*.8)){c.bg=box(Math.max(0,c.x-4*c.r),c.y-7*c.r,Math.min(w,c.x+4*c.r),c.y+c.r)??0;K.push(c);k++}}}
     return K;
   }
   gutter(F,ev){
@@ -237,7 +255,7 @@ class Analyzer{
     const no=()=>{this.gp=null;return false};if(!q||q[1]<8||q[1]>42)return t>G.t+.6?no():false;
     const est=A[0].t+(60-q[0])/q[1];if(t<est+.45)return false;
     const e=median(A.map(p=>Math.abs(poly(q,p.t-A[0].t)-p.ft))),sc=A.reduce((a,p)=>a+p.s,0)/A.length,fill=A.length/Math.max(1,this.GH.filter(z=>z.t>=A[0].t&&z.t<=A.at(-1).t).length);this.gdbg={e,sc,fill,n:A.length,f0:A[0].ft,f1:A.at(-1).ft,v:q[1],ln:!!G.c.ln};
-    if((this.rdy!=null&&A[0].t-this.rdy<(this.lag?.4:2.5)&&(!this.lag||!G.c.ln))||(!G.c.ln&&A[0].ft<9)||e>4.2||sc<.42||fill<.55||this.impact(est,0)!=null||this.impact(est,39)!=null)return no();
+    if((this.rdy!=null&&A[0].t-this.rdy<(this.lag?.4:2.5)&&(!this.lag||!G.c.ln))||(!G.c.ln&&A[0].ft<9)||e>4.2||sc<.42||fill<.55||median(A.map(p=>p.bg))>.27||this.impact(est,0)!=null||this.impact(est,39)!=null)return no();
     // 落ちる前にレーンの上を転がった分が、ボールらしい速さで、溝の中の速さとつながっているか（人の動きや、隣のレーンを拾わない）
     if(q[1]<11)return no();if(G.c.ln){const Y=[];for(let c=G.c.ln;c;c=c.p)Y.unshift(c);const y=Y.filter(p=>p.t>Y.at(-1).t-.6),g=y.length>3?polyfit(y.map(p=>p.t-y[0].t),y.map(p=>p.ft),y.map(()=>1),1):null,rs=g&&median(y.map(p=>Math.abs(poly(g,p.t-y[0].t)-p.ft)));if(!g||g[1]<13||g[1]>42||rs>1.6||q[1]/g[1]<.5||q[1]/g[1]>1.7||y.at(-1).ft-y[0].ft<3)return no()}
     const Z=[];for(let c=G.c.ln;c;c=c.p)Z.unshift(c);while(Z.length&&Z[0].ft<10.5)Z.shift();const sd=G.c.g?40.6:-1.6,fell=Z.length?(Z.at(-1).ft+A[0].ft)/2:A[0].ft<16?null:A[0].ft,P=[];
@@ -246,9 +264,15 @@ class Analyzer{
     const ts=P[0].t,out=[],px=[];let fm=0;for(const z of P){if(z.ft<fm)continue;fm=z.ft;out.push([+(z.t-ts).toFixed(3),+z.ft.toFixed(2),+z.b.toFixed(2)]);px.push([+z.t.toFixed(3),+z.x.toFixed(1),+z.y.toFixed(1)])}
     while(out.length>95)for(let i=out.length-2;i>0;i-=2){out.splice(i,1);px.splice(i,1)}
     const a15=Z.length&&Z[0].ft<17.5&&Z.at(-1).ft>15?Z.reduce((a,z)=>Math.abs(z.ft-15)<Math.abs(a.ft-15)?z:a):null;
-    this.gp=null;this.pend=null;this.H=[];this.GH=[];this.quiet=this.gq=t+1.2;if(this.pw)this.pw=null;if(out.length<6)return false;
-    ev.push({type:'shot',ok:true,gutter:G.c.g?2:1,fell:fell==null?null:+fell.toFixed(1),speed:clamp(q[1]*1.09728,6,48),arrowB:a15?clamp(this.fix(bL(a15),15),0,39):0,arrowOk:!!a15,entryB:G.c.g?39:0,impact:false,ruler:!!this.cal,p:out,px,start:ts,hit:est,mem:{cal:this.cal,full:this.full}});return true;
+    this.gp=null;this.GH=[];this.gq=t+1.2;if(out.length<6)return false;
+    // すぐには決めない。投げる前の動きを拾っただけなら、このあと本当の球が転がってくる
+    this.gw={t:Math.max(est,t)+(this.lag?1.2:1.3),e:{type:'shot',ok:true,gutter:G.c.g?2:1,fell:fell==null?null:+fell.toFixed(1),speed:clamp(q[1]*1.09728,6,48),arrowB:a15?clamp(this.fix(bL(a15),15),0,39):0,arrowOk:!!a15,entryB:G.c.g?39:0,impact:false,ruler:!!this.cal,p:out,px,start:ts,hit:est,mem:{cal:this.cal,full:this.full}}};return false;
   }
+  gutEnd(ev){const G=this.gw;this.gw=this.gp=this.pend=this.pw=null;this.H=[];this.GH=[];this.quiet=this.gq=this.tp+1.2;ev.push(G.e);return true}
+  /* 溝の動きが終わったあとも、レーンの上を7フィート以上進んだか */
+  after(c,t){let a=c;while(a.p&&a.p.t>t)a=a.p;return a.t>t&&a.ft<26&&c.ft-a.ft>7}
+  /* レーンの上を、奥へ転がり続けている球か */
+  rolls(c){let a=c;while(a.p&&(c.t-a.t<.3||c.ft-a.ft<5)&&c.t-a.t<.9)a=a.p;const d=c.t-a.t,v=(c.ft-a.ft)/(d||1);if(d<.12||c.ft-a.ft<5||v<13||v>44)return false;let e=0,n=0;for(let p=c;p!==a;p=p.p){e+=Math.abs(a.ft+v*(p.t-a.t)-p.ft);n++}return e/n<1.1+c.ft*.02}
   /* 1コマ進める：候補をつなぎ、奥へ進む一番自然な道すじを育てる */
   step(F,ev){
     this.tone(F);const t=F.t,K=this.candidates(F),H=this.H;
@@ -262,18 +286,19 @@ class Analyzer{
     }
     if(this.tp!=null)this.dt=.8*this.dt+.2*clamp((t-this.tp)*30,.3,1.5);this.tp=t;
     H.push({t,K});while(H.length&&H[0].t<t-5)H.shift();
-    if(this.pw)this.count(F,ev,false);
-    if(this.gutter(F,ev))return;
+    if(this.pw)this.count(F,ev,false);else if(this.pl)this.late(F,ev);
+    this.gutter(F,ev);
+    if(this.gw){if(K.some(c=>c.v>1.2&&c.len>=8&&c.ft>14&&c.b>4&&c.b<35&&this.rolls(c)&&this.after(c,this.gw.e.px.at(-1)[0])))this.gw=null;else if(t>this.gw.t){this.gutEnd(ev);return}}
     if(t<this.quiet)return;
     // 転がっている途中の位置を知らせる
     let live=null;for(const c of K)if(c.v>1.2&&c.len>=6&&(!live||c.v>live.v))live=c;
-    if(live){let a=live,k=0;while(a.p&&k<40&&live.t-a.t<.25){a=a.p;k++}const sp=(live.ft-a.ft)/(live.t-a.t||1);if(sp>10&&sp<45&&live.ft<58&&!(this.pend&&this.pend.hit)){this.last={t,c:live};ev.push({type:'ball',t,ft:+live.ft.toFixed(2),b:+this.fix(live.b,live.ft).toFixed(2)})}}
+    if(live){let a=live,k=0;while(a.p&&k<40&&live.t-a.t<.25){a=a.p;k++}const sp=(live.ft-a.ft)/(live.t-a.t||1);if(sp>10&&sp<45&&live.ft<58&&(live.ft>45?this.on>t-.4:live.b>.5&&live.b<35.8&&this.rolls(live)&&(this.on=t))&&!(this.pend&&this.pend.hit)){this.last={t,c:live};ev.push({type:'ball',t,ft:+live.ft.toFixed(2),b:+this.fix(live.b,live.ft).toFixed(2)})}}
     for(const c of K)if(c.ft>44&&c.v>1.5&&(!this.pend||c.v>this.pend.c.v)){let a=c;while(a.p)a=a.p;if(a.ft<24&&c.t-a.t>.6){this.pend=this.pend||{};this.pend.c=c}}
     if(this.pend)this.finish(ev,false);
   }
   /* 奥まで来た投球をまとめる。ピンに当たるのを待つ */
   finish(ev,force){
-    const P=[];for(let c=this.pend.c;c;c=c.p)P.unshift(c);const now=this.tp,end=(e)=>{this.pend=null;this.H=[];this.quiet=now+1.2;ev.push(e);if(e.type==='shot'){this.gp=null;this.GH=[];this.gq=e.hit+7;if(this.pw)this.count(null,ev,true);this.watch(e.hit);e.mem={cal:this.cal,full:this.full}}};
+    const P=[];for(let c=this.pend.c;c;c=c.p)P.unshift(c);const now=this.tp,end=(e)=>{this.pend=null;this.H=[];this.quiet=now+1.2;if(this.gw&&!(e.type==='shot'&&!e.gutter&&e.impact&&e.entryB>3&&e.entryB<36))return;ev.push(e);if(e.type==='shot'){this.gp=this.gw=null;this.GH=[];this.gq=e.hit+7;if(this.pw)this.count(null,ev,true);this.watch(e.hit);e.mem={cal:this.cal,full:this.full}}};
     let pt=P.map(c=>({t:c.t,ft:c.ft,b:c.b,s:c.s,x:c.x,y:c.y,r:c.r})).filter(p=>p.ft>10.5);
     // 一直線に進む点だけを残す（投げた人の手足などを、はじめに拾った分を捨てる）
     const line=(A)=>{let bst=null;for(let i=0;i<A.length;i+=2)for(let j=i+4;j<A.length;j+=3){const dt=A[j].t-A[i].t;if(dt<.35)continue;const v=(A[j].ft-A[i].ft)/dt;if(v<13||v>42)continue;let n=0;for(const p of A)if(Math.abs(A[i].ft+v*(p.t-A[i].t)-p.ft)<1.4+p.ft*.05)n++;if(!bst||n>bst.n)bst={n,v,t:A[i].t,f:A[i].ft}}return bst};
@@ -399,13 +424,15 @@ class Analyzer{
     out.reverse();while(out.length>2&&out[1].ft<out[0].ft)out.shift();return out.length>=3?out:[];
   }
   /* ピンが動き出したコマ（ボールと反対側のピンで見る） */
+  /* コマが抜けた間に当たった時は、ピンの動きの大きさから、いつ当たったかを見積もる */
+  early(i){const m=this.M[i],a=this.M[i-1];if(!a)return m[0];const g=m[0]-a[0];return g<.045?m[0]:m[0]-clamp(.0026*(Math.max(m[1],m[2])-5),.25*g,Math.min(.12,.9*g))}
   impact(est,b){
     const k=b<19.5?1:2,M0=this.M.filter(m=>m[1]+m[2]>.4),M=M0.length>this.M.length*.5?M0:this.M,pre=M.filter(m=>m[0]>est-1.3&&m[0]<est-.35).map(m=>m[k]);if(pre.length<5)return null;
     const base=median(pre),sd=1.5*median(pre.map(v=>Math.abs(v-base))),th=base+Math.max(2.5,6*sd,.3*base);
-    for(let i=0;i<M.length-2;i++)if(M[i][0]>est-.3&&M[i][0]<est+.9&&M[i][k]>th&&M[i+1][k]>th&&M[i+2][k]>th)return M[i][0];
+    for(let i=0;i<M.length-2;i++)if(M[i][0]>est-.3&&M[i][0]<est+.9&&M[i][k]>th&&M[i+1][k]>th&&M[i+2][k]>th)return this.early(this.M.indexOf(M[i]));
     // 見つからない時は、当たる直前だけの静けさとくらべて、はっきり大きい動きをさがす
     const q=M.filter(m=>m[0]>est-.75&&m[0]<est-.12);if(q.length<6)return null;
-    for(const j of[k,3-k]){const v=q.map(m=>m[j]),b0=median(v),s0=1.5*median(v.map(x=>Math.abs(x-b0))),t0=b0+Math.max(8,5*s0,.8*b0);for(let i=0;i<M.length-2;i++)if(M[i][0]>est-.15&&M[i][0]<est+.5&&M[i][j]>t0&&M[i+1][j]>t0*.8&&M[i+2][j]>t0*.6)return M[i][0]}
+    for(const j of[k,3-k]){const v=q.map(m=>m[j]),b0=median(v),s0=1.5*median(v.map(x=>Math.abs(x-b0))),t0=b0+Math.max(8,5*s0,.8*b0);for(let i=0;i<M.length-2;i++)if(M[i][0]>est-.15&&M[i][0]<est+.5&&M[i][j]>t0&&M[i+1][j]>t0*.8&&M[i+2][j]>t0*.6)return this.early(this.M.indexOf(M[i]))}
     return null;
   }
 }

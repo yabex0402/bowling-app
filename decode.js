@@ -55,6 +55,6 @@ async function findThrows(M,P,alive){
   await decodeRun(M,K,(f,t)=>{drawFrame(x,f,M,B,48,20);const d=x.getImageData(0,0,48,20).data,g=new Uint8Array(960);for(let i=0;i<960;i++)g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;A.push([t,g])},async()=>{},alive);
   if(A.length<6)return all;A.sort((a,b)=>a[0]-b[0]);const D=[];for(let i=1;i<A.length;i++){let s=0;for(let k=0;k<960;k++)s+=Math.abs(A[i][1][k]-A[i-1][1][k]);D.push([A[i-1][0],A[i][0],s/960])}
   const v=D.map(d=>d[2]).sort((a,b)=>a-b),th=Math.max(5,v[v.length>>2]*2.6),R=[];
-  for(let i=0;i<D.length;i++){if(D[i][2]<th||(i&&D[i-1][2]>=th))continue;const a=Math.max(0,D[i][0]-4.4),b=D[i][1]+3;/* 静かな所から動き始めた所 */const l=R.at(-1);if(l&&a<l[1]+.8)l[1]=Math.max(l[1],b);else R.push([a,b])}
+  for(let i=0;i<D.length;i++){if(D[i][2]<th||(i&&D[i-1][2]>=th))continue;const a=Math.max(0,D[i][0]-4.4),b=D[i][1]+4.4;/* 静かな所から動き始めた所 */const l=R.at(-1);if(l&&a<l[1]+.8)l[1]=Math.max(l[1],b);else R.push([a,b])}
   if(!R.length)return all;const n=R.reduce((s,r)=>s+Math.min(M.dur,r[1])-r[0],0);return n>M.dur*.8?all:R;
 }
