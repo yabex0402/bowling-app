@@ -208,6 +208,7 @@ body{line-break:strict;word-break:auto-phrase}.note,.jp,.ja li,.wm,.wone,.wn,#ti
 @media (max-width:350px){.nums dd{font-size:calc(20px*var(--fs))}.nums dt{font-size:calc(12px*var(--fs))}}
 [style*='--fs: 1.3'] .rows td,[style*='--fs:1.3'] .rows td{white-space:normal}.rows td{overflow-wrap:anywhere}.rows th{overflow-wrap:anywhere}@media(max-width:350px){.rows td{white-space:normal}}.ths{grid-template-columns:repeat(2,minmax(0,1fr))!important}.th span{min-width:0;overflow-wrap:anywhere}.bg b{word-break:break-word}.hl .pcL{--z:calc(var(--d)*.86)!important}
 /* 文字の大きさを変えても、形をくずせない所 */
+.oil2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.oil2 .opv{width:100%;height:auto;max-width:220px;margin:0 auto;display:block;border-radius:8px}.olt{display:flex;flex-direction:column;gap:6px;margin:8px 0}.olr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 40px;gap:5px;align-items:center}.olr input{padding:0 4px;text-align:center;min-height:46px;font-size:17px}.olr span{text-align:center;font-size:14px;color:var(--mute)}.olr .del{color:var(--del);min-height:44px;font-size:22px}
 #homeBox{--fs:1}#cam:not(.full) .nums,#zoom,#recmark,#info{--fs:1}.pt,.fr,.medal,.vst{--fs:1}
 .hpc>b{font-size:calc(20px*var(--fs))}.hpc svg{display:block;width:100%;max-width:420px;margin:6px auto}.hpc ul{margin:6px 0 2px;padding-left:1.2em}.hpc li{margin:6px 0;line-height:1.5}.hpc p{margin:4px 0}
 .pcL .nn{white-space:normal!important;font-size:14px!important;line-height:1.2}#help,#shop,#ask{flex-direction:column;padding:8px 14px 0}#sheet.fsa{z-index:20;align-items:center;padding:14px}#sheet.fsa>div{border-radius:18px;border:2px solid var(--vio)}#sheet.fsa .sub{min-height:66px}
@@ -268,24 +269,25 @@ body{line-break:strict;word-break:auto-phrase}.note,.jp,.ja li,.wm,.wone,.wn,#ti
 </div>
 
 <div id="work" hidden><p id="workText"></p><canvas id="workCv"></canvas><progress id="workBar" max="1" value="0"></progress><button class="sub" id="workNo">中止</button></div>
-<script src="kit.js?v=158"></script>
-<script src="mp4fix.js?v=158"></script>
-<script src="clip.js?v=158"></script>
-<script src="snd.js?v=158"></script>
-<script src="decode.js?v=158"></script>
-<script src="sim.js?v=158"></script>
-<script src="simse.js?v=158"></script>
-<script src="sim3d.js?v=158"></script>
-<script src="cloud.js?v=158"></script>
-<script src="prof.js?v=158"></script>
-<script src="moshi.js?v=158"></script>
-<script src="rep.js?v=158"></script>
-<script src="plan.js?v=158"></script>
-<script src="vs.js?v=158"></script>
-<script src="lv.js?v=158"></script>
+<script src="kit.js?v=159"></script>
+<script src="mp4fix.js?v=159"></script>
+<script src="clip.js?v=159"></script>
+<script src="snd.js?v=159"></script>
+<script src="decode.js?v=159"></script>
+<script src="sim.js?v=159"></script>
+<script src="simse.js?v=159"></script>
+<script src="sim3d.js?v=159"></script>
+<script src="oil.js?v=159"></script>
+<script src="cloud.js?v=159"></script>
+<script src="prof.js?v=159"></script>
+<script src="moshi.js?v=159"></script>
+<script src="rep.js?v=159"></script>
+<script src="plan.js?v=159"></script>
+<script src="vs.js?v=159"></script>
+<script src="lv.js?v=159"></script>
 <script>
 'use strict';
-const VERSION='1.5.8';
+const VERSION='1.5.9';
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
 const DEF={fl:[.22,.68],fr:[.78,.68],bl:[.43,.50],br:[.57,.50]};   // 手前左右・奥左右（映像に対する割合）
@@ -299,7 +301,7 @@ function clean(o){ // 読み込んだものは、形が正しいものだけを�
   for(const s of Array.isArray(o.shots)?o.shots:[])if(s&&num(s.t,1e12,1e14)&&num(s.speed,5,70)&&num(s.arrowB,-2,42)&&num(s.entryB,-2,42)&&Array.isArray(s.p)&&(s.p.length>4||!s.p.length&&num(s.ob,-2,42))&&s.p.length<200&&s.p.every(q=>Array.isArray(q)&&num(q[0],0,20)&&num(q[1],0,70)&&num(q[2],-2,42)))
     d.shots.push({id:txt(s.id,40)||String(s.t),n:num(s.n,1,1e6)?s.n:0,t:s.t,speed:s.speed,arrowB:s.arrowB,arrowOk:s.arrowOk!==false,entryB:s.entryB,impact:!!s.impact,ruler:s.ruler!==false,p:s.p.map(q=>q.slice(0,3)),v:s.v?1:0,o:s.o?1:0,rpm:num(s.rpm,0,700)?Math.round(s.rpm):null,gt:s.gt===1||s.gt===2?s.gt:0,bk:Array.isArray(s.bk)&&s.bk.length===2&&s.bk.every(v=>num(v,1,39))?s.bk:null,gf:num(s.gf,0,62)?s.gf:null,ld:num(s.ld,0,30)?s.ld:null,tk:Array.isArray(s.tk)&&s.tk.length===3&&s.tk.every(v=>num(v,1,39))?s.tk:null,oil:txt(s.oil,40),ob:num(s.ob,-2,42)?s.ob:null,an:num(s.an,0,90)?s.an:null,pd:num(s.pd,0,10)?s.pd:null,pq:!!s.pq,hand:s.hand==='left'?'left':'right',ball:txt(s.ball,40),bn:txt(s.bn)});
   for(const b of Array.isArray(o.balls)?o.balls:[])if(b&&txt(b.id,40)&&txt(b.name)){const x={id:txt(b.id,40)};for(const[k]of BF)x[k]=txt(b[k]);if(typeof b.img==='string'&&b.img.length<80000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.img))x.img=b.img;if(x.img&&typeof b.org==='string'&&b.org.length<160000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.org))x.org=b.org;if(x.org&&Array.isArray(b.cr)&&b.cr.length===3&&b.cr.every(v=>num(v,0,1)))x.cr=b.cr.slice();d.balls.push(x)}
-  d.oils=(Array.isArray(o.oils)?o.oils:[]).filter(q=>q&&txt(q.id,40)&&typeof q.g==='string'&&/^[0-9a-f]{2340}$/.test(q.g)).slice(0,40).map(q=>({id:txt(q.id,40),name:txt(q.name,40)||'オイル',g:q.g}));
+  d.oils=(Array.isArray(o.oils)?o.oils:[]).filter(q=>q&&txt(q.id,40)&&typeof q.g==='string'&&/^[0-9a-f]{2340}$/.test(q.g)).slice(0,40).map(q=>({id:txt(q.id,40),name:txt(q.name,40)||'オイル',g:q.g,...(num(q.len,15,60)?{len:q.len}:{}),...(num(q.vol,3,80)?{vol:q.vol}:{}),...(Array.isArray(q.tb)&&q.tb.length&&q.tb.length<40&&q.tb.every(r=>Array.isArray(r)&&r.length===6&&/^[fr]$/.test(r[0])&&r.slice(1).every(v=>num(v,0,60)))?{tb:q.tb.map(r=>r.slice()),ub:num(q.ub,5,200)?q.ub:50}:{})}));
   for(const g of Array.isArray(o.games)?o.games.slice(0,6000):[])if(g&&num(g.t,1e12,1e14)&&Array.isArray(g.f)&&g.f.length===10&&g.f.every(F=>Array.isArray(F)&&F.length<4&&F.every(b=>b&&num(b.l,0,1023)&&b.l%1===0)))
     d.games.push({id:txt(g.id,40)||`g${g.t}`,t:g.t,u:num(g.u,1e12,1e14)?g.u:g.t,...(/^[\w-]{4,24}$/.test(g.vs||'')?{vs:g.vs}:{}),...(g.m&&cleanM(g.m)?{m:cleanM(g.m)}:{}),f:g.f.map(F=>F.map(b=>({l:b.l,...(b.q?{q:true}:{}),...(b.u?{u:true}:{}),...(b.m?{m:true}:{}),...(b.g?{g:true}:{}),...(b.h?{h:1}:{}),id:txt(b.id,40),...(Array.isArray(b.c)&&b.c.length<5&&b.c.every(v=>num(v,1,1023)&&v%1===0)?{c:b.c.slice()}:{})})))});
   d.days={};if(o.days&&typeof o.days==='object')for(const k of Object.keys(o.days).slice(0,4000)){const v=o.days[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object'){const q={p:txt(v.p,60),e:txt(v.e,60),m:txt(v.m,400)};if(q.p||q.e||q.m)d.days[k]=q}}
@@ -489,7 +491,7 @@ async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;se
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=158');
+  if(worker)return worker;worker=new Worker('analyze.js?v=159');
   worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
@@ -581,7 +583,7 @@ function feedBox(W,H,g,max){
   const fw=P.br[0]-P.bl[0];let x0=Math.max(0,Math.floor(Math.min(P.fl[0],P.bl[0])-fw*.35)),x1=Math.min(W,Math.ceil(Math.max(P.fr[0],P.br[0])+fw*.35));const y0=Math.max(0,Math.floor(Math.min(P.bl[1],P.br[1])-fw*1.7)),y1=Math.min(H,Math.ceil(Math.max(P.fl[1],P.fr[1])+4)),s=Math.min(1,Math.sqrt(max/((x1-x0)*(y1-y0)))),hm=solve8([[39,0],[0,0],[39,58],[0,58]],[P.fl,P.fr,P.bl,P.br]);
   if(hm){x0=Math.max(0,Math.floor(Math.min(x0,hm(48,14)[0])));x1=Math.min(W,Math.ceil(Math.max(x1,hm(-9,14)[0])))}   // ガターも見る
   const w=Math.round((x1-x0)*s),h=Math.round((y1-y0)*s),q=p=>[(p[0]-x0)*w/(x1-x0),(p[1]-y0)*h/(y1-y0)],k=(x1-x0)/w;
-  return{P,x0,y0,x1,y1,w,h,k,W,H,guide:{fl:q(P.fl),fr:q(P.fr),bl:q(P.bl),br:q(P.br)},over:(e,sh)=>({rg:new Map(),g:{yb:(P.bl[1]+P.br[1])/2/H,yf:(P.fl[1]+P.fr[1])/2/H,wb:(P.br[0]-P.bl[0])/W,wf:(P.fr[0]-P.fl[0])/W,xb:(P.bl[0]+P.br[0])/2/W},path:e.px.map(q=>[q[0],(x0+q[1]*k)/W,(y0+q[2]*k)/H]),sh,start:e.start,hit:e.hit,base:0,src:null})};
+  return{P,x0,y0,x1,y1,w,h,k,W,H,guide:{fl:q(P.fl),fr:q(P.fr),bl:q(P.bl),br:q(P.br)},over:(e,sh)=>({rg:new Map(),lq:(()=>{const N=q=>[q[0]/W,q[1]/H],A=e.p.map((q,i)=>[q[1],e.px[i]&&(y0+e.px[i][2]*k)/H]).filter(q=>num(q[1],-1,2)&&q[0]<59),a=A.find(q=>q[0]>=1.5),c=A.at(-1),b=a&&A.find(q=>q[0]>=a[0]+(c[0]-a[0])*.35);return{fl:N(P.fl),fr:N(P.fr),bl:N(P.bl),br:N(P.br),y3:b&&c&&c[0]-b[0]>5&&b[0]-a[0]>5?[a,b,c]:null}})(),g:{yb:(P.bl[1]+P.br[1])/2/H,yf:(P.fl[1]+P.fr[1])/2/H,wb:(P.br[0]-P.bl[0])/W,wf:(P.fr[0]-P.fl[0])/W,xb:(P.bl[0]+P.br[0])/2/W},path:e.px.map(q=>[q[0],(x0+q[1]*k)/W,(y0+q[2]*k)/H]),sh,start:e.start,hit:e.hit,base:0,src:null})};
 }
 function openFeed(V,g,max,lag,on,live=false){
   const B=feedBox(V.videoWidth,V.videoHeight,g,max),{x0,y0,x1,y1,w,h,W,H}=B;
@@ -595,7 +597,7 @@ function openFeed(V,g,max,lag,on,live=false){
    長い動画は、先にとびとびに見て、投げた所の前後だけをくわしく見る。使えない時は false を返す */
 async function runFile(blob,g,o){
   const alive=o.alive||(()=>true),M=await openMp4(blob);if(!M||!alive())return false;const B=feedBox(M.W,M.H,g,125000),{w,h}=B,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
-  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=158');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
+  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=159');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
   W.onmessage=({data:m})=>{if(m.type==='can'){yuv=m.yuv;can&&can()}else if(m.type==='did'){pend--;if(m.s)sh.push([m.t,m.s[0]*B.k/M.W,m.s[1]*B.k/M.H]);for(const e of m.ev)emit(e)}else if(m.type==='ended'){for(const e of m.ev)emit(e);ended&&ended()}else if(m.type==='error')bad=new Error(m.message)};W.onerror=()=>bad=new Error('worker');
   await Promise.race([new Promise(r=>can=r),pause(3000)]);   // 途中で絵の取り出し方が変わらないようにする
   const emit=e=>{if(e.type==='shot'){got++;if(e.mem)mem=e.mem;e.ov=B.over(e,sh)}if(alive())o.on(e)},run=async segs=>{const all=segs.reduce((s,q)=>s+Math.min(M.dur,q[1])-q[0],0);let past=0;
@@ -878,8 +880,9 @@ const canSend=(()=>{try{return!!navigator.canShare&&navigator.canShare({files:[n
 async function sendPic(s){const b=await picture(s);if(!b)return;try{await navigator.share({files:[new File([b],`strikon_${stamp(s)}.png`,{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')alert('送る画面を開けませんでした。「画像で保存」を使ってください。')}}
 let wk=0;$('workNo').onclick=()=>{wk++;$('work').hidden=true};
 /* ボールの通り道を、W×Hの映像に重ねる（t＝動画の時刻） */
-function ovPath(x,o,t,W,H){
+function ovPath(x,o,t,W,H,s){
       const T=t+o.base,u=Math.min(W,H)/720;let sh=[0,0,0];for(const q of o.sh){if(q[0]>T+.02)break;sh=q}
+      if(s){x.save();x.translate(sh[1]*W,sh[2]*H);ovOil(x,o,s,W,H);x.restore()}
       const P=o.path.filter(q=>q[0]<=T).map(q=>[(q[1]+sh[1])*W,(q[2]+sh[2])*H]);
       if(P.length>1){const y0=o.path[0][2]*H,y1=o.path.at(-1)[2]*H;x.lineCap=x.lineJoin='round';for(const[col,ex]of[[TL.l0,5],[TL.l1,0]]){x.strokeStyle=col;for(let i=1;i<P.length;i++){const f=Math.min(1,Math.max(0,(P[i][1]-y1)/((y0-y1)||1)));x.lineWidth=(3+7*f+ex*(.5+.5*f))*u;x.beginPath();x.moveTo(...P[i-1]);x.lineTo(...P[i]);x.stroke()}}}
 }
@@ -894,7 +897,7 @@ function pip(x,o,s,T,W,H,u){
 }
 /* 線・ロゴ・数字を重ねた1コマ。見る時も、保存する時も同じ絵にする */
 function ovPaint(x,v,o,s,t,W,H,n,J){
-  x.drawImage(v,0,0,W,H);ovPath(x,o,t,W,H);const T=t+o.base,u=Math.min(W,H)/720;
+  x.drawImage(v,0,0,W,H);ovPath(x,o,t,W,H,s);const T=t+o.base,u=Math.min(W,H)/720;
       if(logo.naturalWidth&&vLogo()){const w=230*u;x.drawImage(logoNow(),pipOf()==='tl'?W-w-16*u:16*u,16*u,w,w*logo.naturalHeight/logo.naturalWidth)}
       pip(x,o,s,T,W,H,u);
       if(T>o.hit+.15){const h=186*u,y=H-h;x.globalAlpha=.93;x.fillStyle=TC.panel;x.fillRect(0,y,W,h);x.globalAlpha=1;x.fillStyle=TC.blue;x.fillRect(0,y,W,3*u);if(J){const g=66*u;jBox(x,0,y-g,W,g,0,J.k,12*u);x.fillStyle=TC.ink;x.textAlign='center';x.font=`800 ${36*u}px system-ui,sans-serif`;x.fillText(J.t,W/2,y-g/2+13*u,W-20)}NUMS.forEach(([t,k],i)=>{const X=(i%4+.5)*W/4,Y=y+(i>3?88*u:0),z=plain(n[k]).replace('（目安）','');x.textAlign='center';x.fillStyle=TC.mute;x.font=`600 ${19*u}px system-ui,sans-serif`;x.fillText(t,X,Y+30*u,W/4-8);x.fillStyle=TC.ink;x.font=`800 ${31*u}px system-ui,sans-serif`;x.fillText(z,X,Y+68*u,W/4-10)})}
@@ -910,7 +913,7 @@ function ovWide(x,v,o,s,t,W,H,n,J){
   x.fillStyle=TC.bg;x.fillRect(0,0,W,H);{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,TC.b1+'40');g.addColorStop(.5,TC.b1+'00');g.addColorStop(1,TC.b2+'40');x.fillStyle=g;x.fillRect(0,0,W,H)}
   // 真ん中：投げる姿からピンまで
   const mw=Math.round(760*u),mx=Math.round(320*u),VW=v.videoWidth,VH=v.videoHeight,ar=mw/H,P=o.path,yb=P[0][2]*VH,xs=P.map(q=>q[1]*VW),cx=(Math.min(...xs)+Math.max(...xs))/2;let h=Math.min(VH,VW/ar),w=h*ar;const X0=Math.min(VW-w,Math.max(0,cx-w*.46)),Y0=Math.min(VH-h,Math.max(0,yb+h*.2-h)),k=H/h;
-  x.save();x.beginPath();x.rect(mx,0,mw,H);x.clip();x.translate(mx-X0*k,-Y0*k);x.scale(k,k);x.drawImage(v,0,0,VW,VH);ovPath(x,o,t,VW,VH);x.restore();x.fillStyle=TL.edge;x.fillRect(mx-2*u,0,2*u,H);x.fillRect(mx+mw,0,2*u,H);
+  x.save();x.beginPath();x.rect(mx,0,mw,H);x.clip();x.translate(mx-X0*k,-Y0*k);x.scale(k,k);x.drawImage(v,0,0,VW,VH);ovPath(x,o,t,VW,VH,s);x.restore();x.fillStyle=TL.edge;x.fillRect(mx-2*u,0,2*u,H);x.fillRect(mx+mw,0,2*u,H);
   // 左：上空図
   const lw=296*u,lh=lw*2.62,ly=H-lh-10*u;if(logo.naturalWidth&&vLogo()){const g=284*u,q=g*logo.naturalHeight/logo.naturalWidth;x.drawImage(logoNow(),18*u,15*u,g,q)}
   const tt=Math.min(T-o.start,s.p.length?s.p.at(-1)[0]+.01:0),key=[s.id,S.theme,Math.max(-1,tt).toFixed(3),W].join();if(wideCv.key!==key){wideCv.key=key;wideCv.w0=200;wideCv.h0=524;wideCv.r0=lw/200;wideCv.r1=.86;drawLane(tt,wideCv,s.p,false,s.hand,null,s)}x.drawImage(wideCv,12*u,ly,lw,lh);
@@ -941,7 +944,7 @@ function ovPlay(cv,s,crop,lane2,opt={}){
       const mx=(Math.min(...P.map(q=>q[1]))+Math.max(...P.map(q=>q[1])))/2*VW;R=[Math.min(VW-w,Math.max(0,mx-w/2)),Math.min(VH-h,Math.max(0,y1-L*.35)),W/w]}
     else{const k=Math.min(1,1280/Math.max(VW,VH));W=Math.round(VW*k);H=Math.round(VH*k)}
     cv.width=W;cv.height=H;const x=cv.getContext('2d');
-    const paint=t=>{if(R){x.setTransform(R[2],0,0,R[2],-R[0]*R[2],-R[1]*R[2]);x.drawImage(v,0,0,VW,VH);ovPath(x,o,t,VW,VH);x.setTransform(1,0,0,1,0,0);if(lane2){const T=t+o.base-o.start,z=T<0||T>o.hit-o.start?99:T;if(z!==me.z){me.z=z;lane2(z)}}}else if(crop==='wide')ovWide(x,v,o,s,t,W,H,n,J);else ovPaint(x,v,o,s,t,W,H,n,J)};
+    const paint=t=>{if(R){x.setTransform(R[2],0,0,R[2],-R[0]*R[2],-R[1]*R[2]);x.drawImage(v,0,0,VW,VH);ovPath(x,o,t,VW,VH,s);x.setTransform(1,0,0,1,0,0);if(lane2){const T=t+o.base-o.start,z=T<0||T>o.hit-o.start?99:T;if(z!==me.z){me.z=z;lane2(z)}}}else if(crop==='wide')ovWide(x,v,o,s,t,W,H,n,J);else ovPaint(x,v,o,s,t,W,H,n,J)};
     const again=()=>{if(!me.on)return;if(me.hush)me.hush();me.hush=null;me.sd=false;v.currentTime=a0();v.play().catch(()=>{if(!v.muted){v.muted=true;v.play().catch(()=>{})}})};
     const step=(_,m)=>{if(!me.on)return;const t=m?m.mediaTime:v.currentTime;paint(t);if(sm==='se'&&!me.sd&&t+o.base>=o.start-.06&&t+o.base<o.hit&&acMake()){me.sd=true;me.hush=clipSound(AC,acOut,s,o,AC.currentTime+Math.max(0,o.start-o.base-t))}if(!o.rd)try{rgGrab(v,o,t)}catch(e){}if(!me.r&&t+o.base>o.hit){me.r=true;rpmEnd(s.id,o)}if(t+o.base<o.start)me.r=false;if(t>=b-.03){v.pause();setTimeout(again,500)}next()},next=()=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(step):requestAnimationFrame(()=>step());
     v.onended=()=>{if(!me.r){me.r=true;rpmEnd(s.id,o)}setTimeout(again,500)};next();again();
@@ -1089,38 +1092,15 @@ function solve8(P,Q){ // 四角形 P → Q の変換
   for(let i=0;i<8;i++){let p=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];if(Math.abs(A[i][i])<1e-9)return null;for(let r=0;r<8;r++)if(r!==i){const f=A[r][i]/A[i][i];for(let c=i;c<9;c++)A[r][c]-=f*A[i][c]}}
   const h=A.map((r,i)=>r[8]/r[i]);return(x,y)=>{const w=h[6]*x+h[7]*y+1;return[(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w]};
 }
-/* 写真の四角の中を、板39枚×60フィートのマスに直す。紙の色から離れているほど、オイルが多いとみなす */
-function oilRead(img,q,end,inv,flip){
-  const f=solve8([[0,0],[1,0],[0,1],[1,1]],[q.fl,q.fr,q.bl,q.br]);if(!f)return null;const{width:W,height:H,data:D}=img,at=(x,y)=>{const X=Math.min(W-1,Math.max(0,Math.round(x*W))),Y=Math.min(H-1,Math.max(0,Math.round(y*H))),p=(Y*W+X)*4;return[D[p],D[p+1],D[p+2]]};
-  const C=[],md=a=>a.sort((x,y)=>x-y)[a.length>>1];for(let j=0;j<OH;j++)for(let i=0;i<OW;i++){const s=[[],[],[]],ft=OH-j-.5;if(ft>end){C.push(null);continue}for(let b=0;b<5;b++)for(let a=0;a<5;a++){const[x,y]=f((flip?OW-i-(a+.5)/5:i+(a+.5)/5)/OW,(OH-j-(b+.5)/5)/end),c=at(x,y);for(let k=0;k<3;k++)s[k].push(c[k])}C.push(s.map(md))}
-  const V=C.filter(Boolean),L=V.map(c=>c[0]+c[1]+c[2]).sort((a,b)=>a-b),t=L[Math.floor(L.length*(inv?.06:.94))],pp=V.filter(c=>Math.abs(c[0]+c[1]+c[2]-t)<30),pap=[0,1,2].map(k=>md(pp.map(c=>c[k]))),dd=C.map(c=>c?Math.hypot(...c.map((v,k)=>v-pap[k])):0),S9=dd.filter(v=>v>0).sort((a,b)=>a-b),hi=Math.max(30,S9[Math.floor(S9.length*.97)]||30);
-  let g='';for(let j=0;j<OH;j++)for(let i=0;i<OW;i++){let s=0,w=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const y=j+b,x=i+a;if(y<0||x<0||y>=OH||x>=OW)continue;const k=a||b?1:3;s+=dd[y*OW+x]*k;w+=k}const v=Math.max(0,s/w/hi-.08)/.92;g+=Math.round(Math.min(1,v)*15).toString(16)}return g;
-}
 function paintOil(){
-  const L=$('oilList'),O=DB.oils||[];const n=el('button','big','オイル表をカメラで撮る'),n2=el('button','sub','写真から選ぶ');n.onclick=()=>{oilFor='cam';$('oilCam').click()};n2.onclick=()=>{oilFor='cam';$('oilFile').click()};const A=[el('h2','','オイル'),n,n2,el('p','note','オイル表のレーンの図を、上空図の下に重ねます。使うものを選ぶと、これからの投球に付きます。')];
-  for(const o of O){const r=el('div','item'),a=el('button'),c=el('canvas','oth'),t=el('div'),x=el('button','del','消す'),on=S.oil===o.id;a.className='wp';t.append(el('b','',o.name),el('span','',on?'使用中':'押すと使う'));a.append(c,t);a.setAttribute('aria-pressed',on);a.onclick=()=>{S.oil=on?'':o.id;save();paintOil()};x.onclick=()=>{if(!confirm(`「${o.name}」を消しますか？`))return;DB.oils=DB.oils.filter(q=>q!==o);if(on){S.oil='';save()}saveDB();paintOil()};r.append(a,x);A.push(r);c.w0=60;c.h0=118;requestAnimationFrame(()=>drawLane(99,c,[],true,'right',null,null,o))}
+  const L=$('oilList'),O=DB.oils||[];const n=el('button','big','オイル表をカメラで撮る'),n2=el('button','sub','写真から選ぶ');n.onclick=()=>{oilFor='cam';$('oilCam').click()};n2.onclick=()=>{oilFor='cam';$('oilFile').click()};const A=[el('h2','','オイル'),n,n2,el('p','note','オイル表の写真を撮ると、アプリの図に作り直します。使うものを選ぶと、これからの投球に付きます。')];const n3=el('button','sub','写真なしで、表の数字だけで作る');n3.onclick=()=>{oilFor='cam';go('oil',{n:1});oilEdit(null)};A.splice(3,0,n3);
+  for(const o of O){const r=el('div','item'),a=el('button'),c=el('canvas','oth'),t=el('div'),x=el('button','del','消す'),on=S.oil===o.id;a.className='wp';t.append(el('b','',o.name),el('span','',on?'使用中':'押すと使う'),el('span','',[oilLv(o),o.len&&`${o.len}フィート`,o.vol&&`${o.vol}mL`].filter(Boolean).join('・')));a.append(c,t);a.setAttribute('aria-pressed',on);a.onclick=()=>{S.oil=on?'':o.id;save();paintOil()};x.onclick=()=>{if(!confirm(`「${o.name}」を消しますか？`))return;DB.oils=DB.oils.filter(q=>q!==o);if(on){S.oil='';save()}saveDB();paintOil()};const ed=el('button','del','直す');ed.style.color='var(--cyan)';ed.onclick=()=>{go('oil',{n:1});oilEdit(null,o)};r.append(a,ed,x);A.push(r);c.w0=60;c.h0=118;requestAnimationFrame(()=>drawLane(99,c,[],true,'right',null,null,o))}
   L.replaceChildren(...A);
 }
 $('oilFile').onchange=$('oilCam').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;let b;try{b=await createImageBitmap(f)}catch(x){alert('この写真は開けませんでした。');return}
   go('oil',{n:1});oilEdit(b);
 };
-function oilEdit(bmp){
-  const L=$('oilList'),cv=el('canvas','ocv'),pv=el('canvas','opv'),src=document.createElement('canvas');let rot=0,inv=false,flip=false,Q,img;
-  const load=()=>{const k=Math.min(3,1100/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*k),h=Math.round(bmp.height*k),s=rot%2;src.width=s?h:w;src.height=s?w:h;const x=src.getContext('2d',{willReadFrequently:true});x.translate(src.width/2,src.height/2);x.rotate(rot*Math.PI/2);x.drawImage(bmp,-w/2,-h/2,w,h);img=x.getImageData(0,0,src.width,src.height);cv.width=src.width;cv.height=src.height;Q={bl:[.25,.12],br:[.75,.12],fl:[.25,.88],fr:[.75,.88]}};
-  const nm=el('input'),en=el('input');nm.maxLength=40;nm.placeholder='例：らくいち 12月';en.inputMode='numeric';en.value='60';
-  const N={bl:'ピン側 左',br:'ピン側 右',fl:'手前 左',fr:'手前 右'};let dr=null;
-  const paint=()=>{const c=cv.getContext('2d'),W=cv.width,H=cv.height,u=W/Math.max(1,cv.clientWidth||W);c.drawImage(src,0,0);const P=k=>[Q[k][0]*W,Q[k][1]*H];c.lineWidth=3*u;c.strokeStyle='#e0245e';c.fillStyle='rgba(53,162,255,.16)';c.beginPath();for(const k of['fl','bl','br','fr'])c.lineTo(...P(k));c.closePath();c.fill();c.stroke();c.font=`700 ${15*u}px system-ui`;c.textAlign='center';for(const k in Q){const p=P(k);c.beginPath();c.arc(...p,15*u,0,7);c.fillStyle='#fff';c.fill();c.stroke();c.lineWidth=4*u;c.strokeStyle='#fff';c.strokeText(N[k],p[0],p[1]+(k[0]==='b'?-22:34)*u);c.fillStyle='#111';c.fillText(N[k],p[0],p[1]+(k[0]==='b'?-22:34)*u);c.strokeStyle='#e0245e';c.lineWidth=3*u}
-    const e=Math.min(60,Math.max(20,+en.value||60)),g=oilRead(img,Q,e,inv,flip);pv.w0=150;pv.h0=290;if(g){pv.g=g;oilCv.clear();drawLane(99,pv,[],false,'right',null,null,{id:'new',g})}};
-  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
-  cv.onpointerdown=e=>{const p=at(e),r=cv.getBoundingClientRect();let b=null,d=46;for(const k in Q){const z=Math.hypot((Q[k][0]-p[0])*r.width,(Q[k][1]-p[1])*r.height);if(z<d){d=z;b=k}}if(b){dr=b;cv.setPointerCapture(e.pointerId);e.preventDefault()}};let raf=0;cv.onpointermove=e=>{if(!dr)return;const p=at(e);Q[dr]=[Math.min(1,Math.max(0,p[0])),Math.min(1,Math.max(0,p[1]))];cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)};cv.onpointerup=cv.onpointercancel=()=>dr=null;
-  const bt=(t,f)=>{const b=el('button','sub',t);b.type='button';b.onclick=()=>{f();paint()};return b},r1=el('div','row');r1.append(bt('写真を回す',()=>{rot=(rot+1)%4;load()}),bt('左右を逆に',()=>flip=!flip),bt('濃淡を逆に',()=>inv=!inv));
-  const l1=el('label','','名前'),l2=el('label','','図の奥の端は何フィート？（分からなければ60）'),ok=el('button','big','保存して使う'),no=el('button','sub','やめる'),f=el('form');l1.append(nm);l2.append(en);en.oninput=paint;no.type='button';no.onclick=()=>history.back();
-  f.append(el('p','note','4つの丸を、オイル表の「レーンの図」の四すみに合わせてください。手前＝ファウルライン側が下になるように回します。'),cv,r1,el('p','note','できあがり（上がピン側）'),pv,l1,l2,ok,no);
-  f.onsubmit=e=>{e.preventDefault();if(!pv.g)return;const o={id:`o${Date.now()}`,name:nm.value.trim()||`オイル ${new Date().getMonth()+1}/${new Date().getDate()}`,g:pv.g};DB.oils=[o,...(DB.oils||[])].slice(0,40);if(!saveDB()){DB.oils.shift();return}putOil(o.id,oilFor);oilCv.clear();history.back()};
-  L.replaceChildren(f);L.scrollTop=0;load();requestAnimationFrame(paint);
-}
-
 /* ---------- 目標ライン ----------
    n＝投げる手の側から数えた枚数。スパット（15フィート）と一番外の2か所で合っているかを見る */
 const tgt=()=>{const g=S.tgt;return g&&num(g.a,1,39)&&num(g.b,1,39)?g:null},tgtOn=()=>{const g=tgt();return g&&(g.h||S.hand)===S.hand?g:null},TW=[['3','やさしい'],['2','ふつう'],['1','むずかしい']],tw=()=>+(S.tw||2);
@@ -1212,7 +1192,7 @@ const R1=v=>Math.round(v*10)/10;
 /* 戻り値 {key, one:一言, more:[理由…], next:次にどうするか, good} */
 function why(s){
   const f=feat(s),r=refOf(s),L=s.hand==='left',out=L?'左':'右',inn=L?'右':'左',C=[],D=k=>f[k]==null||r[k]==null?null:f[k]-r[k],dA=D('a'),dO=D('o'),dS=D('sp'),dR=D('rp'),dB=D('bf'),dH=D('hk'),base=r.t||'いつもの良い球',add=(key,w,one,more,next)=>C.push({key,w,one,more,next});
-  const dry=()=>{if(s.v||day(s.t)!==today())return false;const T=laneTrend(laneShots());return T.z!=null&&T.z<=-.8};
+  const dry=()=>{if(s.v||day(s.t)!==today()||!oilOf(S.oil)||!Plan.paid())return false;return oilNow().say<0};
   const nn=f.e==null?null:Math.floor(f.e)+1,light=nn!=null&&nn<16,heavy=nn!=null&&nn>18,aim=n=>Math.min(4,Math.max(1,Math.round(n)));
   if(s.gt){const outer1=(s.gt===2)===L;if(dA!=null&&(outer1?dA<=-1:dA>=1))add(outer1?'out':'in',3,outer1?`外ミスです。スパットで${aim(-dA)}枚外でした`:`内ミスです。スパットで${aim(dA)}枚内でした`,`${base}とくらべて、スパットで${R1(Math.abs(dA))}枚ずれていました。`,'手をまっすぐ、ねらったスパットへ伸ばして投げてみましょう。');
     else add('gut',1,outer1?'外へ出る向きが強すぎました':'反対側のガターへ流れました','スパットを通った後の向きが、外へ開きすぎた可能性があります。',`ねらいを${outer1?inn:out}へ2〜3枚。`)}
@@ -1248,39 +1228,12 @@ function whySheet(s){
   if(w.f&&!w.f.gt){const f=w.f,r=w.r;row('スパット',f.a,r.a,'枚目');row('一番外',f.o,r.o,'枚目');row('曲がり始め',f.bf==null?null:f.bf*.3048,r.bf==null?null:r.bf*.3048,'m',1);row('球速',f.sp,r.sp,'km/h',1);if(f.rp)row('回転',f.rp-1,r.rp==null?null:r.rp-1,'rpm');row('入射角',f.an,r.an,'度',1)}
   if(num(s.ld,0,30)){const r=el('tr');r.append(el('th','','着地した所'),el('td','',s.ld<.6?'ファウルライン':wLen(s.ld)),el('td','',''));T.append(r)}
   if(T.children.length>1)d.append(T);d.append(el('p','note','オイルは映像に映らないので、ボールの動きからの推定です。'));
-  const b=el('button','sub','閉じる');b.onclick=()=>history.back();if(!s.v){const l=el('button','sub','オイル状況を見る');l.onclick=()=>go('lane');d.append(l)}d.append(b);o.append(d);o.onclick=e=>{if(e.target===o)history.back()};document.body.append(o);ovl(()=>o.remove())}
+  const b=el('button','sub','閉じる');b.onclick=()=>history.back();if(!s.v){const l=el('button','sub','いまのオイルを見る');l.onclick=()=>go('lane');d.append(l)}d.append(b);o.append(d);o.onclick=e=>{if(e.target===o)history.back()};document.body.append(o);ovl(()=>o.remove())}
 
-/* ---------- オイル状況（推定） ---------- */
+/* ---------- 今のレーンに合うボール用 ---------- */
 const HOUSE=(()=>{let g='';for(let j=0;j<60;j++){const ft=59.5-j;for(let i=0;i<39;i++){const e=Math.min(i,38-i),len=ft<30?1:ft<42?1-(ft-30)/16:0;g+=Math.round(15*len*(ft<42?.12+.88*Math.min(1,Math.max(0,(e-3)/7)):0)).toString(16)}}return g})();
-const today=()=>day(Date.now()),oth=()=>S.oth!=='off';
+const today=()=>day(Date.now());
 function laneShots(){const L=DB.shots.filter(s=>!s.v&&!s.gt&&s.p.length>5&&day(s.t)===today());return L.length?L.filter(s=>s.hand===L[0].hand).reverse():[]}
-/* 曲がり始めと戻りが、投げ始めとくらべてどう変わったか。＋＝伸び、−＝削れ */
-function laneTrend(L){
-  const F=L.map(s=>({s,f:feat(s)})).filter(x=>x.f.hk!=null&&x.f.a!=null);if(F.length<6)return{n:F.length};
-  const a=mid(F.map(x=>x.f.a)),v=mid(F.map(x=>x.f.sp)),G=F.filter(x=>Math.abs(x.f.a-a)<=3&&Math.abs(x.f.sp-v)<=2.5);if(G.length<6)return{n:G.length};
-  const k=Math.max(3,Math.round(G.length/3)),A=G.slice(0,k),B=G.slice(-k),m=(X,q)=>mid(X.map(x=>x.f[q])),dv=m(B,'sp')-m(A,'sp'),da=m(B,'a')-m(A,'a'),db=m(B,'bf')-m(A,'bf')-dv*1.2,dh=m(B,'hk')-m(A,'hk')+dv*.7+da*.3;return{n:G.length,db,dh,z:db/2.2-dh/1.6}}
-function laneMap(){ // 削れ（−）と伸び（＋）の量
-  const L=laneShots(),o=oilOf(S.oil),g=o?o.g:HOUSE,W=new Float32Array(OW*OH),T=laneTrend(L),z=T.z==null?0:Math.max(-1.5,Math.min(1.5,T.z)),kw=.0085*(1-z*.3),kc=.0045*(1+z*.45);
-  const ball=(P,n,sg=1.6)=>{for(let j=0;j<OH;j++){const ft=OH-j-.5;if(ft<P[0][1]||ft>P.at(-1)[1])continue;let k=1;while(k<P.length-1&&P[k][1]<ft)k++;const a=P[k-1],b=P[k],x=a[2]+(b[2]-a[2])*Math.min(1,Math.max(0,(ft-a[1])/(b[1]-a[1]||1)));
-      let end=0;const c=Math.min(38,Math.max(0,38-Math.floor(x)));for(let q=0;q<OH;q++)if(parseInt(g[q*OW+c],16)>1){end=OH-q-.5;break}
-      for(let i=Math.max(0,c-9);i<=Math.min(38,c+9);i++){const w=Math.exp(-(((38.5-i-x)/sg)**2)),v=parseInt(g[j*OW+i],16)/15;if(v>.06)W[j*OW+i]-=n*kw*w*(.35+.65*v);else if(ft>end&&ft<end+13)W[j*OW+i]+=n*kc*w*(1-(ft-end)/14)}}};
-  for(const s of L)ball(s.p,1);let ex=0;
-  if(oth()){const N=+(S.ppl||1),G=+(S.gms||1);ex=Math.max(0,N-1)*G*16;const h=S.hand,b=n=>n2b(n,h),b2=n=>n2b(n,h==='left'?'right':'left');for(const[a,o2,e,w]of[[10,7,17.5,.34],[14,9,17.5,.28],[18,12,17.5,.16],[8,8,16,.1]])ball(tgtPath({a,b:o2},h).map(q=>[0,...q]),ex*w*.5,3.4);ball(tgtPath({a:11,b:8},h==='left'?'right':'left').map(q=>[0,...q]),ex*.06,3.4)}
-  return{W,g,T,o,n:L.length,ex,L}}
-function laneDraw(cv,m){
-  drawLane(99,cv,[],false,S.hand,null,null,{id:m.o?m.o.id:'house',g:m.g});const c=cv.getContext('2d'),t=document.createElement('canvas');t.width=OW;t.height=OH;const x=t.getContext('2d'),I=x.createImageData(OW,OH);
-  for(let i=0;i<OW*OH;i++){const v=m.W[i],a=Math.min(1,Math.abs(v)*(v<0?3.2:7));I.data.set(v<0?[255,92,40,a*215]:[60,150,255,a*235],i*4)}x.putImageData(I,0,0);const q=cv.box;c.imageSmoothingEnabled=true;c.drawImage(t,q.L,q.Y(60),q.R-q.L,q.Y(0)-q.Y(60))}
-function laneWord(T){const L=S.hand==='left',out=L?'左':'右',inn=L?'右':'左';if(T.z==null)return['まだ分かりません',`同じようなねらいの球が6投以上たまると、傾向を出せます（いま${T.n||0}投）。`,''];
-  const d=[];if(Math.abs(T.db)>=.8)d.push(`曲がり始めが約${wLen(Math.abs(T.db))}${T.db>0?'奥':'手前'}に`);if(Math.abs(T.dh)>=.7)d.push(`戻りが約${R1(Math.abs(T.dh))}枚${T.dh>0?'多く':'少なく'}`);const x=d.length?`投げ始めとくらべて、${d.join('、')}なっています。`:'投げ始めと、ほとんど変わっていません。';
-  return T.z>=.8?['オイルが伸び気味',x,`${out}へ1〜2枚動くか、球速を少し落としてみましょう。`]:T.z<=-.8?['オイルが削れ気味',x,`立つ位置とねらいを、${inn}へ2枚ずつ動かしてみましょう。`]:['大きな変化なし',x,'いまの立つ位置とねらいを続けましょう。']}
-function paintLane(){
-  const L=$('laneList'),y=L.scrollTop,m=laneMap(),[t,x,nx]=laneWord(m.T),A=[el('h2','','オイル状況（推定）')],c=el('div','card lw');c.append(el('b','',t),el('p','',x));const pv=pickView();if(nx&&!(pkSwap&&Math.abs(m.T.z)<.8))c.append(el('p','wn',nx));A.push(c,...pv);
-  A.push(el('h2','','オイルの図'));const cv=el('canvas','tgc');cv.setAttribute('role','img');cv.setAttribute('aria-label',`オイル状況の図。${t}`);A.push(cv);const lg=el('p','lg');for(const[k,t]of[['a','元のオイル'],['b','削れた所'],['c','伸びた所']]){const s=el('span',k,t);lg.append(s)}A.push(lg);
-  A.push(el('p','note',`きょう測った${m.n}投${m.ex?`と、ほかの人の約${m.ex}投`:''}から考えた図です。${m.o?`「${m.o.name}」をもとにしています。`:'オイル表がないので、よくあるハウス用の形で描いています。'}実際のオイルを測ったものではありません。`));
-  const ob=el('button','sub',m.o?'オイル表を変える':'オイル表を登録する');ob.onclick=()=>go('oil');ob.classList.add('big2');A.push(ob,el('p','lab','ほかの人の投球'),segOf([['on','入れる'],['off','自分だけ']],oth()?'on':'off',v=>{S.oth=v;save();paintLane()},'ほかの人の投球'));
-  if(oth()){const two=el('div','two');for(const[k,t,n,u]of[['ppl','このレーンの人数',10,'人'],['gms','いま何ゲーム目',12,'ゲーム目']]){const l=el('label','lab',t),s=el('select');for(let i=1;i<=n;i++){const o=el('option','',i+u);o.value=i;s.append(o)}s.value=S[k]||1;s.onchange=()=>{S[k]=+s.value;save();paintLane()};l.append(s);two.append(l)}A.push(two,el('p','note','人数は、自分も入れて数えます。ほかの人は、よくあるラインで投げたとみなします。'))}
-  L.replaceChildren(...A);L.scrollTop=y;requestAnimationFrame(()=>laneDraw(cv,m))}
-
 /* ---------- 今のレーンに合うボール ----------
    いつもの投球を計算で再現して、ボールだけを替えた時に何枚目へ入るかを出す。過去のポケット率も少し足す。結果は目安 */
 const spareB=b=>/スペア|spare/i.test(b.name||'')||/ポリエステル|プラスチ|polyester|plastic/i.test(b.cover||''),infoB=b=>num(parseFloat(b.rg),2.2,3)&&num(parseFloat(b.drg),0,.12)&&!!(b.cover||'').trim();
@@ -1291,10 +1244,10 @@ function pickRef(L){ // 計算のもとにする投球
   A=A.filter(s=>s.ball===A[0].ball).slice(0,8);const e=mid(A.map(s=>s.entryB)),a=mid(A.map(s=>s.arrowB)),s=A.slice().sort((x,y)=>Math.abs(x.entryB-e)+Math.abs(x.arrowB-a)-Math.abs(y.entryB-e)-Math.abs(y.arrowB-a))[0];
   return{s,e,td,rpm:s.rpm||mid(A.map(x=>x.rpm||null))||300,ball:DB.balls.find(b=>b.id===s.ball)}}
 function pickBalls(L){
-  const h=S.hand,m=laneMap(),now=Float32Array.from(m.W,(v,i)=>Math.min(1,Math.max(0,parseInt(m.g[i],16)/15+v))),R=pickRef(L),ent=r=>r.gut?null:inB(r.entry,h);let q,off=0;
-  if(R){const s=R.s,P=s.p.filter(z=>z[1]<=20),a=P[0],b=P.at(-1),sl=P.length>1?(b[2]-a[2])/((b[1]-a[1])||1):0,o0=oilOf(s.oil),old=R.td?now:oilHex(o0?o0.g:HOUSE),B=R.ball?ballNums(R.ball):BALLS.mid;q={speed:s.speed,rpm:R.rpm,lay:Math.min(39,Math.max(0,a[1]<3?a[2]:s.arrowB-sl*15)),spat:s.arrowB,hand:h};
+  const h=S.hand,now=oilNow().g,R=pickRef(L),ent=r=>r.gut?null:inB(r.entry,h);let q,off=0;
+  if(R){const s=R.s,P=s.p.filter(z=>z[1]<=20),a=P[0],b=P.at(-1),sl=P.length>1?(b[2]-a[2])/((b[1]-a[1])||1):0,o0=oilOf(s.oil),old=R.td&&s.oil===(S.oil||'')?now:oilGrid(o0),B=R.ball?ballNums(R.ball):BALLS.mid;q={speed:s.speed,rpm:R.rpm,lay:Math.min(39,Math.max(0,a[1]<3?a[2]:s.arrowB-sl*15)),spat:s.arrowB,hand:h};
     const F=fitShot({...q,speed:q.speed*1.045,ball:B,oil:old},s.p);q.rot=F.rot;q.k=F.k;const x=ent(throwBall({...q,ball:B,oil:old}));if(x!=null)off=Math.max(-4,Math.min(4,inB(R.e,h)-x))}
-  else{q={speed:25,rpm:300,lay:inB(18.5,h),spat:inB(12.5,h),hand:h,rot:45,k:1};let b=99;for(let k=.4;k<=1.8;k+=.05){const x=ent(throwBall({...q,k,ball:BALLS.mid,oil:oilHex(HOUSE)})),d=x==null?98:Math.abs(x-17);if(d<b){b=d;q.k=k}}}   // 投球がまだない時：ふつうのボールが、ハウスでポケットに入る投げ方
+  else{q={speed:25,rpm:300,lay:inB(18.5,h),spat:inB(12.5,h),hand:h,rot:45,k:1};let b=99;for(let k=.4;k<=1.8;k+=.05){const x=ent(throwBall({...q,k,ball:BALLS.mid,oil:oilGrid(null)})),d=x==null?98:Math.abs(x-17);if(d<b){b=d;q.k=k}}}   // 投球がまだない時：ふつうのボールが、ハウスでポケットに入る投げ方
   const F=first1(DB.shots.filter(s=>!s.v&&s.hand===h)).filter(s=>known(s)||s.gt),p0=F.length?F.filter(PK).length/F.length:.4,A=[],no=[],sp=[];
   for(const b of DB.balls){if(spareB(b)){sp.push(b);continue}if(!infoB(b)){no.push(b);continue}const x0=ent(throwBall({...q,ball:ballNums(b),oil:now})),x=x0==null?null:x0+off,H=F.filter(s=>s.ball===b.id),n=H.length,pk=H.filter(PK).length,ad=(pk+p0*8)/(n+8)-p0,d=x==null?-20:x-17,ef=Math.abs(d)-ad*6;A.push({b,x,d,n,pk,ef,mk:ef<=1.5?'◎':ef<=3.5?'○':'△'})}
   A.sort((a,b)=>a.ef-b.ef);return{A,no,sp,R}}
@@ -1333,7 +1286,7 @@ function daySum(k){
   if(!W.length){c.append(el('p','note','ピンに当たる所まで測れた投球がありません。'));return c}
   tx.push(ms.length?`ポケットは${W.length}投中${pk}投。外れた${ms.length}投では、${top.slice(0,2).map(([k,n])=>`「${WN[k]||'その他'}」が${n}投`).join('、')}でした。`:`${W.length}投すべてポケットでした。`);
   if(W.length>=8){const h=W.length>>1,a=W.slice(0,h).filter(x=>x.pk).length/h,b=W.slice(h).filter(x=>x.pk).length/(W.length-h);if(Math.abs(a-b)>=.2)tx.push(b>a?'後半の方が、ポケットに入っています。':'後半は、ポケットに入りにくくなりました。')}
-  const T=laneTrend(L.filter(s=>s.p.length>5&&!s.gt));if(T.z!=null&&Math.abs(T.z)>=.8)tx.push(T.z>0?'後半は、オイルが伸び気味だったようです。':'後半は、オイルが削れ気味だったようです。');
+  if(k===today()&&Plan.paid()){const R=oilNow();if(R.say)tx.push(R.say>0?'オイル表より、曲がりが足りなくなってきています。':'オイル表より、早く曲がるようになってきています。')}
   const g=mid(W.filter(x=>x.pk&&x.s.arrowOk!==false).map(x=>boardNo(x.s.arrowB,x.s.hand)));if(g!=null&&pk>=3)tx.push(`よく入ったのは、スパット${Math.round(g)}枚目あたりを通した球です。`);
   for(const t of tx)c.append(el('p','',t));if(top.length&&ms.length>=2){const nx=ms.find(x=>x.w.key===top[0][0]).w.next;if(nx)c.append(el('p','wn',`次は：${nx}`))}
   if(ms.length){const B=el('div','bars');for(const[k,n]of top.slice(0,5)){const r=el('div'),i=el('i');i.style.width=`${n/ms.length*100}%`;r.append(el('span','',WN[k]||'その他'),i,el('em','',`${n}`));B.append(r)}c.append(B)}
@@ -1382,7 +1335,7 @@ const simOwn=()=>DB.balls.find(b=>b.id===sim().bid)||DB.balls.find(b=>b.id===S.b
 /* 登録したボール → 計算に使う数字。入っていない所は「ふつう」で補う */
 function ballNums(b){const f=(v,a,z)=>{const n=parseFloat(v);return isFinite(n)&&n>=a&&n<=z?n:null},c=`${b.cover||''} ${b.finish||''}`,rg=f(b.rg,2.2,3),drg=f(b.drg,0,.12),mb=f(b.mb,0,.08),ty=/ポリエステル|プラスチ|polyester|plastic/i.test(c)?.1:/ウレタン|urethane/i.test(c)&&!/リアク|react/i.test(c)?.45:/ハイブリ|hybrid/i.test(c)?.52:/パール|pearl/i.test(c)?.36:/ソリッド|solid/i.test(c)?.68:c.trim()?.5:null,dl=/つや消|アブラ|サンド|sand|abralon|(^|[^\d.])(360|500|800|1000|1500|2000|3000|4000)(?!\d)/i.test(b.finish||''),po=/ポリッシュ|つや出|艶出|polish|コンパウンド|compound/i.test(b.finish||''),cv=ty==null?null:Math.min(.9,Math.max(.08,ty+(po?-.18:dl?.18:0)));return{rg:Math.min(2.85,Math.max(2.4,rg??BALLS.mid.rg)),drg:Math.min(.08,drg??BALLS.mid.drg),mb:Math.min(.05,mb??BALLS.mid.mb),cov:cv??.5,no:[rg==null&&'RG',drg==null&&'ΔRG',cv==null&&'表面の仕上げ'].filter(Boolean)}}
 function simBall(m){const b=BALLS[m.lv]||BALLS.mid;if(m.lv==='my'){const q=simOwn();return q?ballNums(q):BALLS.mid}return m.lv==='own'&&m.own?{rg:Math.min(2.85,Math.max(2.4,m.own.rg||2.53)),drg:Math.min(.08,Math.max(0,m.own.drg||0)),mb:Math.min(.05,Math.max(0,m.own.mb||0)),cov:Math.min(1,Math.max(0,m.own.cov??.5))}:b}
-function simOil(m){if(m.oil==='now'){const q=laneMap();return Float32Array.from(q.W,(v,i)=>Math.min(1,Math.max(0,parseInt(q.g[i],16)/15+v)))}const o=oilOf(m.oil);return o?oilHex(o.g):oilType(m.oil)}
+function simOil(m){if(m.oil==='now')return oilNow().g;const o=oilOf(m.oil);return o?oilGrid(o):oilType(m.oil)}
 function simRun(){const m=sim(),L=S.hand==='left',b=n=>L?39.5-n:n-.5,p={speed:m.speed,rpm:m.rpm,lay:b(m.lay),spat:b(m.spat),rot:m.rot,k:m.k,hand:S.hand,ball:simBall(m),oil:simOil(m)},r=throwBall(p),q=pins(r),pd=r.gut?0:q.n,e=Math.min(39,Math.max(0,r.entry));
   const fx=r.gut?(r.p.find(z=>z[1]>=r.fell)||r.p.at(-1))[0]:null,slow=8,hold=r.gut?0:pd===10?3.4:2.4;   // 大迫力：スローで見せる長さ（実際の秒）
   return SM={m,p,r,q,fx,slow,hold,s:{id:'sim',t:Date.now(),v:1,hand:S.hand,speed:r.avg||m.speed,rpm:m.rpm,arrowB:b(m.spat),arrowOk:!r.gut||r.fell>16,entryB:r.gut?r.gut===1?0:39:e,impact:!r.gut,ruler:true,p:r.p,gt:r.gut||0,gf:r.fell??null,ld:0,pd,pq:false,tk:null,bk:null,oil:'',bn:''}}}
@@ -1426,7 +1379,7 @@ function paintSim(){
   A.push(segOf([['right','右投げ'],['left','左投げ']],S.hand,v=>{S.hand=v;save();paintSim()},'投げる手'));
   const sl=(k,t,a,b,st,f,note)=>A.push(slider(t,m[k],a,b,st,f,v=>{simSet({[k]:v,from:''});if(k==='rot')simSet({k:1})},idle,note));
   sl('speed','球速',14,38,.5,v=>`${v}km/h`);sl('rpm','RPM',60,600,10,v=>`${v}rpm`);sl('lay','立つ位置（ボールを置く枚数）',1,39,.5,v=>`${v}枚目`);sl('spat','ねらうスパット',1,39,.5,v=>`${v}枚目`);sl('rot','回転の向き',0,88,1,v=>v<15?`${v}度（ほぼまっすぐ）`:v<40?`${v}度（少し横）`:v<65?`${v}度（ななめ）`:`${v}度（強く横）`,'0度＝まっすぐ前、90度＝真横の回転');
-  A.push(el('h2','','オイル'));const o=el('select');for(const[v,t]of[...OILS.map(o=>[o[0],`${o[1]}（${o[2]}フィート）`]),['now','いまのオイル状況（推定）'],...(DB.oils||[]).map(o=>[o.id,o.name])]){const x=el('option','',t);x.value=v;o.append(x)}o.value=m.oil;if(o.selectedIndex<0)o.value='house';o.setAttribute('aria-label','オイル');o.onchange=()=>{simSet({oil:o.value});idle()};A.push(o);
+  A.push(el('h2','','オイル'));const o=el('select');for(const[v,t]of[...OILS.map(o=>[o[0],`${o[1]}（${o[2]}フィート）`]),['now','いまのオイル（推定）'],...(DB.oils||[]).map(o=>[o.id,o.name])]){const x=el('option','',t);x.value=v;o.append(x)}o.value=m.oil;if(o.selectedIndex<0)o.value='house';o.setAttribute('aria-label','オイル');o.onchange=()=>{simSet({oil:o.value});idle()};A.push(o);
   const sb=segOf([['weak','弱め'],['mid','ふつう'],['strong','強め'],['my','マイボール']],m.lv==='own'?'':m.lv,v=>{simSet({lv:v});simMore=false;paintSim()},'ボールの曲がりやすさ');sb.classList.add('s4');A.push(el('h2','','ボール（曲がりやすさ）'),sb);
   if(m.lv==='my'){if(!DB.balls.length)A.push(el('p','note','ボールがまだ登録されていません。登録するまでは「ふつう」で計算します。'),bt('sub','マイボールを登録する',()=>go('log',{lv:'balls'})));
     else{const s=el('select'),q=simOwn();for(const b of DB.balls){const x=el('option','',b.name);x.value=b.id;s.append(x)}s.value=q.id;s.setAttribute('aria-label','マイボール');s.onchange=()=>{simSet({bid:s.value});paintSim()};const n=ballNums(q),r=el('div','myb');if(q.img){const i=el('img','bim');i.src=q.img;i.alt='';r.append(i)}r.append(el('p','note',`RG ${n.rg}・ΔRG ${n.drg}・MB ${n.mb}${n.no.length?`（${n.no.join('・')}は未入力なので「ふつう」の数字）`:''}`));A.push(s,r)}}
@@ -1613,10 +1566,10 @@ function paintSet(){
       else{const c=el('div','card');c.append(el('b','',U.name||'ログイン中'),el('p','note',U.mail),el('p','',Cloud.busy?`保存しています…${Cloud.prog}`:Cloud.last?`✓ 保存しました（${when(Cloud.last)}）`:Cloud.err?'まだ保存できていません':'確かめています…'));O.push(c);er();bt('いま保存する',()=>Cloud.sync()).disabled=Cloud.busy;O.push(el('p','note','ふだんは自動で保存します。圏外で測った記録は、つながった時に保存します。'));bt('ログアウト',()=>Cloud.logout()).disabled=Cloud.busy;O.push(el('p','note','ログアウトしても、スマホの記録は残ります。'));const w=bt('ネットの記録とアカウントを消す',()=>Cloud.wipe());w.classList.add('del2');w.disabled=Cloud.busy}
       b.replaceChildren(...O);if(Cloud.head)Cloud.head()};Cloud.paint=draw;draw();Cloud.load()}
   if(k==='shoot'){seg('撮り方','mode','manual',[['manual','毎回押す'],['auto','自動']]);A.push(el('p','note','自動は、1回押すと、終了を押すまで何投でも続けて測ります。'));seg('投げる手','hand','right',[['right','右投げ'],['left','左投げ']])}
-  if(k==='ball'){sel('使うボール',DB.balls.map(b=>[b.id,b.name]),S.ball,v=>save1('ball',v));btn('マイボールを見る・登録する',()=>go('log',{lv:'balls'}));sel(isFile()?'オイル（いま開いている動画）':'オイル',(DB.oils||[]).map(o=>[o.id,o.name]),curOil(),v=>putOil(v));btn('オイル表を登録する',()=>go('oil'));btn('オイル状況を見る',()=>go('lane'));seg('オイル状況に、ほかの人の投球を','oth','on',[['on','入れる'],['off','入れない']]);A.push(el('p','lab','RPM（回転数）'));btn('テープを貼る位置',()=>go('tape'));btn('RPMの測り方',rpmHelp)}
+  if(k==='ball'){sel('使うボール',DB.balls.map(b=>[b.id,b.name]),S.ball,v=>save1('ball',v));btn('マイボールを見る・登録する',()=>go('log',{lv:'balls'}));sel(isFile()?'オイル（いま開いている動画）':'オイル',(DB.oils||[]).map(o=>[o.id,o.name]),curOil(),v=>putOil(v));btn('オイル表を登録する',()=>go('oil'));btn('いまのオイルとボールの提案',()=>go('lane'));A.push(el('p','lab','RPM（回転数）'));btn('テープを貼る位置',()=>go('tape'));btn('RPMの測り方',rpmHelp)}
   if(k==='rec'){seg('上空図を保存','keep','on',[['on','全部残す'],['off','新しい3投だけ']],()=>{trimLane();saveDB();refresh()});A.push(el('p','note','「新しい3投だけ」にすると、それより前の線は消えます（元に戻せません）。球速や枚数、判定は残ります。'));seg('カメラで測った投球','count','on',[['on','スコアに入れる'],['off','入れない']]);seg('本数に自信がない時','ask','go',[['go','「？」で進む'],['stop','止まって聞く']])}
   if(k==='lang'){A.push(segOf([['ja','日本語']],'ja',()=>{},'言語'),el('p','note','いまは日本語だけです。ほかの言語は、あとから増やします。'))}
-  if(k==='look'){seg('文字の大きさ','fs','1',FS,fsSet);seg('ホーム画面の並べ方','home','pin',[['pin','ピン型'],['tile','タイル型']]);A.push(el('p','lab','テーマ'));const g=el('div','ths');for(const[k,n,c,l]of THEMES){const b=el('button','th'),i=el('i');i.style.cssText=`background:linear-gradient(90deg,${c.bg} 0 34%,${l.m} 34% 60%,${c.panel} 60%);border-color:${c.blue}`;const u=el('u');u.style.background=l.l1;i.append(u);b.append(i,el('span','',n));b.setAttribute('aria-pressed',(S.theme||'neon')===k);b.onclick=()=>{S.theme=k;save();theme();paintSet()};g.append(b)}A.push(g,el('p','lab','動画に入れる上空図の位置'),segOf(PIPS,pipOf(),v=>{S.pip=v;save();paintSet()},'上空図の位置'));if(Plan.paid())seg('動画のロゴ','vlogo','on',[['on','入れる'],['off','入れない']])}
+  if(k==='look'){seg('文字の大きさ','fs','1',FS,fsSet);seg('ホーム画面の並べ方','home','pin',[['pin','ピン型'],['tile','タイル型']]);A.push(el('p','lab','テーマ'));const g=el('div','ths');for(const[k,n,c,l]of THEMES){const b=el('button','th'),i=el('i');i.style.cssText=`background:linear-gradient(90deg,${c.bg} 0 34%,${l.m} 34% 60%,${c.panel} 60%);border-color:${c.blue}`;const u=el('u');u.style.background=l.l1;i.append(u);b.append(i,el('span','',n));b.setAttribute('aria-pressed',(S.theme||'neon')===k);b.onclick=()=>{S.theme=k;save();theme();paintSet()};g.append(b)}A.push(g,el('p','lab','動画に入れる上空図の位置'),segOf(PIPS,pipOf(),v=>{S.pip=v;save();paintSet()},'上空図の位置'));seg('動画のレーンに、オイルを重ねる','vo2','on',[['on','重ねる'],['off','重ねない']]);if(Plan.paid())seg('動画のロゴ','vlogo','on',[['on','入れる'],['off','入れない']])}
   if(k==='snd'){seg('効果音','snd','neon',[['neon','電子音'],['real','本物風'],['off','なし']],v=>{acOn();if(v!=='off')setTimeout(()=>se('strike'),180)});if(S.snd!=='off'){const g=el('div','row');for(const[n,t]of[['result','結果'],['strike','ストライク'],['spare','スペア']]){const b=el('button','sub',t);b.dataset.snd=1;b.onclick=()=>se(n);g.append(b)}A.push(el('p','lab','ためしに聞く'),g)}seg('動画の音','aud','mic',AUDS,v=>micOn());A.push(el('p','note','「本物の音」は、カメラで測る時にマイクで録ります（まわりの人の声も入ります）。過去の動画は、元の動画の音を使います。「効果音」は、転がる音とピンの音をアプリが付けます。'));if(SF.bgm&&S.snd!=='off')seg('BGM','bgm','on',[['on','あり'],['off','なし']],bgm);if(canSay)seg('結果を声で伝える','say','on',[['on','あり'],['off','なし']],v=>{if(v!=='off')say('内ミスです。9本。25キロ')});if(navigator.vibrate)seg('振動','vib','on',[['on','あり'],['off','なし']],()=>se('result'));A.push(el('p','note','スマホがマナーモードの時は、音が出ないことがあります。'))}
   if(k==='data'){A.push(el('p','lab','バックアップ'),el('p','note',Cloud.user?'記録は、ネットにも保存しています。念のため、ファイルにも書き出せます。':'記録は、このスマホのブラウザの中だけにあります。機種変更や、ブラウザのデータを消す前に書き出してください。'));btn('バックアップを書き出す',backup);btn('バックアップを読み込む',()=>$('restore').click());if(!alone()&&(ask4||IOS)){A.push(el('p','lab','アプリ'));btn('ホーム画面に入れる',null,'sub inst')}}
   L.replaceChildren(...A);paintInst();L.scrollTop=y;
@@ -1660,7 +1613,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!
 
 /* ---------- ホーム画面に入れる ---------- */
 $('ver').textContent=`v${VERSION}`;
-if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=158','rpm.js?v=133','logo.png','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=159','rpm.js?v=133','logo.png','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage({type:'keep',v:VERSION,urls})).catch(()=>{})});
 let ask4=null;const alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const paintInst=()=>document.querySelectorAll('.inst').forEach(b=>b.hidden=alone()||!(ask4||IOS));
@@ -1719,7 +1672,7 @@ function autoBall(e,id){
 }
 /* 本数が分かった時（分からなかった時は e＝null） */
 let PN=null;
-function gotGut(id){if(S.mode!=='auto')stopLive();if(S.count!=='off')gutBall(id);saveDB();refresh();sayShot(byId(id));checkBadges(true,0);msShot(id);kaeCheck(id);plEnd()}
+function gotGut(id){if(S.mode!=='auto')stopLive();if(S.count!=='off')gutBall(id);saveDB();refresh();sayShot(byId(id));checkBadges(true,0);msShot(id);setTimeout(()=>{oilCheck(id)||kaeCheck(id)},700);plEnd()}
 function waitPins(id){PN={id,k:setTimeout(()=>gotPins(null),3200)}}
 function justCount(s,e){ // スコアに入れない時は、本数だけ残す
   if(!e||!e.cols||!s)return;const b=e.before.every(Boolean)?{m:ALL}:left(e.before,ALL,e.bb),z=left(e.cols,b.m,e.bk,entOf(s.id));s.pd=pop(b.m)-pop(z.m);s.pq=!e.sure||z.q}
@@ -1729,7 +1682,7 @@ function gotPins(e){
   if(S.count!=='off')r=autoBall(e,s.id);else justCount(s,e);
   for(const v of[SHOTS.find(x=>x.id===s.id),shotNow])if(v&&v.id===s.id){v.pd=s.pd;v.pq=s.pq}
   saveDB();paintP();if(!$('score').hidden)paintScore();
-  if(state==='rec'||ST.v==='cam')sayShot(s);msShot(s.id);kaeCheck(s.id);checkBadges(true,r&&r.x?2300:0);if(r&&r.x)strikeFx();else if(r&&r.sp)se('spare');if(r&&!r.x&&r.q&&(S.ask==='stop'||vsOn(r.g)))sheet(r.g,r.i,r.n);plEnd();
+  if(state==='rec'||ST.v==='cam')sayShot(s);msShot(s.id);setTimeout(()=>{oilCheck(s.id)||kaeCheck(s.id)},700);checkBadges(true,r&&r.x?2300:0);if(r&&r.x)strikeFx();else if(r&&r.sp)se('spare');if(r&&!r.x&&r.q&&(S.ask==='stop'||vsOn(r.g)))sheet(r.g,r.i,r.n);plEnd();
 }
 /* 無料版：1ゲーム終わったら、最後の動画を残してから止める */
 function plEnd(){if(!plDone())return;const k=recTok;setTimeout(()=>{if(state==='rec'&&S.mode==='auto'&&plDone())stopRec();if(ST.v==='cam')planAsk('play')},TAIL+1600)}
@@ -1953,7 +1906,7 @@ function paintLog(){
   if(logV==='shots'){
     const cb=el('button','sub','2投をくらべる');cb.onclick=()=>go('cmp');L.append(cb);paintDays(L);
   }else{
-    const n=el('button','big','ボールを登録');n.onclick=()=>ballForm();L.append(n);
+    const n=el('button','big','ボールを登録');n.onclick=()=>ballForm();L.append(n);{const b=el('button','sub mob','いまのオイルとボールの提案');b.append(el('i','',Plan.paid()?'›':'🔒'));b.onclick=()=>go('lane');L.append(b)}
     if(!DB.balls.length)L.append(el('p','note','登録すると、撮影の前に使うボールを選べます。どのボールで投げたかが、記録に残ります。'));
     for(const b of DB.balls){const r=el('div','item'),a=el('button'),x=el('button','del','消す'),c=DB.shots.filter(s=>s.ball===b.id).length;
       a.append(el('b','',b.name),el('span','',`${c}投`),el('span','',[b.weight&&`${b.weight}ポンド`,b.rg&&`RG ${b.rg}`,b.drg&&`ΔRG ${b.drg}`,b.mb&&`MB ${b.mb}`,b.cover,b.finish].filter(Boolean).join('・')||'くわしい情報なし'));a.firstChild.style.whiteSpace='normal';if(b.img){const i=el('img','bim');i.src=b.img;i.alt='';a.classList.add('wp');const t=el('div');t.append(...a.childNodes);a.append(i,t)}

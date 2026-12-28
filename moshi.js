@@ -8,7 +8,7 @@ let moC=null;
 function moBase(s){
   const live=!s.v&&day(s.t)===today(),key=[s.id,s.rpm,s.ball,s.speed,s.entryB,live?DB.shots.length:0,JSON.stringify(DB.balls.find(b=>b.id===s.ball)||'').length].join('|');if(moC&&moC.key===key)return moC;
   const P=s.p.filter(z=>z[1]<=20),a=P[0]||s.p[0],b=P.at(-1)||a,sl=(b[2]-a[2])/((b[1]-a[1])||1),b0=DB.balls.find(x=>x.id===s.ball),info=!!b0&&infoB(b0),o=oilOf(s.oil);let oil;
-  if(live){const m=laneMap();oil=Float32Array.from(m.W,(v,i)=>Math.min(1,Math.max(0,parseInt(m.g[i],16)/15+v)))}else oil=oilHex(o?o.g:HOUSE);
+  oil=live&&s.oil===(S.oil||'')?oilNow().g:oilGrid(o);
   const q={speed:s.speed*1.045,rpm:s.rpm||300,lay:Math.min(39,Math.max(0,a[1]<3?a[2]:s.arrowB-sl*15)),spat:s.arrowB,hand:s.hand,ball:info?ballNums(b0):BALLS.mid,oil},F=fitShot(q,s.p);q.rot=F.rot;q.k=F.k;const r=roll(q);
   return moC={key,q,r,ok:!r.gut&&F.e<=2.6,info,b0,d:s.entryB-r.entry}}
 /* c＝{l:立つ位置,a:ねらい,v:球速,b:ボール} */
