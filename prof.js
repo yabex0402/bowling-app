@@ -19,7 +19,7 @@ const PKIND={ic:['アイコン',ICONS],bn:['バナー',BANS],tt:['称号',TITLES
 function condOf(c,a){let m;if(c==='tst')return['テスターとして参加した人だけの物です',0,1];if(m=/^m(\d+)$/.exec(c))return[`ミッションの★を${m[1]}個集める`,msAll(),+m[1]];if(m=/^b(\d+)$/.exec(c))return[`バッジを${m[1]}個集める`,Object.keys(DB.bd||{}).length,+m[1]];const b=BADGES.find(b=>b[0]===c);if(!b)return['',0,1];const[v,g]=b[4](a||badgeData());return[b[3],v,g]}
 function hasC(c){if(!c)return true;if(c==='tst')return!!S.tst;let m;if(m=/^m(\d+)$/.exec(c))return msAll()>=+m[1];if(m=/^b(\d+)$/.exec(c))return Object.keys(DB.bd||{}).length>=+m[1];return!!(DB.bd||{})[c]}
 const howTo=(c,a)=>{const[t,v,g]=condOf(c,a);return`${t}${g>1?`（いま ${v}/${g}）`:''}${pfTab!=='bz'&&LVU[c]?`、またはレベル${LVU[c]}`:''}`};
-const myPick=k=>{const L=PKIND[k][1],x=L.find(i=>i[0]===S[k]);return x&&(typeof hasI==='function'?hasI:hasC)(x[3])?x:L[0]};
+const myPick=k=>{if(k==='tt'){const z=myTitles().find(x=>x[0]===S.tt);if(z)return z}const L=PKIND[k][1],x=L.find(i=>i[0]===S[k]);return x&&(typeof hasI==='function'?hasI:hasC)(x[3])?x:L[0]};
 const myBadges=()=>[...new Set(Array.isArray(S.bz)?S.bz:[])].map(id=>BADGES.find(b=>b[0]===id)).filter(b=>b&&(DB.bd||{})[b[0]]).slice(0,3);
 const myName=()=>typeof S.name==='string'?[...S.name.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069]/g,'').trim()].slice(0,12).join(''):'';
 const accOn=()=>!!Cloud.user||!Cloud.ready&&Cloud.was();
@@ -44,15 +44,15 @@ function homeAcc(){if(ST.v!=='home')return;const o=document.querySelector('.pcR 
 /* プロフィールの画面 */
 function profView(){
   checkBadges(false);const A=[],pf=el('div','pfc'),L=$('setList');
-  const head=()=>{pf.replaceChildren();pf.className='pfc';pf.style.backgroundImage='';banOn(pf,myPick('bn'));const n=myName(),t=el('div','pft');t.append(el('b','',n||'名前なし'),el('span','',myPick('tt')[1]));pf.append(iconEl(myPick('ic')),t,bz3())};
+  const head=()=>{pf.replaceChildren();pf.className='pfc';pf.style.backgroundImage='';banOn(pf,myPick('bn'));const n=myName(),t=el('div','pft');t.append(el('b','',n||'名前なし'),el('span','',myPick('tt')[1]));{const r=rkNow(),w=el('div','vis');if(r&&Plan.paid())w.append(rkEl(r));if(ctOk(S.ct))w.append(el('span','',homeTxt(S.ct,pfOk(S.ct,S.pf))));if(w.children.length)t.append(w)};pf.append(iconEl(myPick('ic')),t,bz3())};
   head();A.push(pf);Cloud.head=()=>{if(pf.isConnected)head()};
   const ed=el('div','pfe'),r=el('div','row'),nb=el('button','sub',myName()?'名前を変える':'名前を決める');r.append(nb);
   if(Cloud.on){const b=el('button','sub',accOn()?'アカウント ✓':'ログイン');b.setAttribute('aria-pressed',pfTab==='ac');if(pfTab==='ac')b.classList.add('cur');b.onclick=()=>{pfTab=pfTab==='ac'?'ic':'ac';paintSet();L.scrollTop=0};r.append(b)}
   const close=()=>ed.replaceChildren(r);
-  nb.onclick=()=>{const f=el('form'),l=el('label','','ニックネーム（12文字まで）'),i=el('input'),w=el('div','row'),ok=el('button','big','決定'),no=el('button','sub','やめる');i.maxLength=24;i.value=myName();i.autocomplete='off';i.enterKeyHint='done';l.append(i);no.type='button';no.onclick=close;w.append(ok,no);f.append(l,w,el('p','note','トップ画面に出る名前です。本名や電話番号は入れないでください。'));f.onsubmit=e=>{e.preventDefault();S.name=i.value;S.name=myName();save();head();nb.textContent=S.name?'名前を変える':'名前を決める';close()};ed.replaceChildren(f);i.focus()};
-  close();A.push(ed);if(pfTab==='ac')return A;A.push(lvBox());
+  nb.onclick=()=>{const f=el('form'),l=el('label','','ニックネーム（12文字まで）'),i=el('input'),w=el('div','row'),ok=el('button','big','決定'),no=el('button','sub','やめる');i.maxLength=24;i.value=myName();i.autocomplete='off';i.enterKeyHint='done';l.append(i);no.type='button';no.onclick=close;w.append(ok,no);f.append(l,w,el('p','note','トップ画面に出る名前です。本名や電話番号は入れないでください。'));f.onsubmit=e=>{e.preventDefault();{const b=nameBad(i.value);if(b){toast(b,3500);return}}S.name=i.value;S.name=myName();save();head();nb.textContent=S.name?'名前を変える':'名前を決める';close()};ed.replaceChildren(f);i.focus()};
+  close();A.push(ed);if(pfTab==='ac')return A;A.push(lvBox());{const d=el('details','card'),s=el('summary','','投げ方・ホーム');d.append(s,...homeForm());d.open=!!ST.hm;d.ontoggle=()=>{ST.hm=d.open?1:0};A.push(d)}
   const sg=segOf([['ic','アイコン'],['bn','バナー'],['tt','称号'],['bz','バッジ']],pfTab,v=>{pfTab=v;paintSet()},'選ぶ物');sg.classList.add('s4');A.push(sg);
-  const a=badgeData(),bz=pfTab==='bz',LS=bz?BADGES.map(b=>[b[0],b[3],b,b[0]]):PKIND[pfTab][1],hv=x=>bz?hasC(x[3]):hasI(x[3]),own=LS.filter(hv),no=LS.filter(x=>!hv(x)),cur=bz?myBadges().map(b=>b[0]):[myPick(pfTab)[0]];
+  const a=badgeData(),bz=pfTab==='bz',LS=bz?BADGES.map(b=>[b[0],b[3],b,b[0]]):pfTab==='tt'?[...myTitles(),...PKIND.tt[1]]:PKIND[pfTab][1],hv=x=>bz?hasC(x[3]):hasI(x[3]),own=LS.filter(hv),no=LS.filter(x=>!hv(x)),cur=bz?myBadges().map(b=>b[0]):[myPick(pfTab)[0]];
   const pick=x=>{if(bz){let B=cur.slice();if(B.includes(x[0]))B=B.filter(y=>y!==x[0]);else if(B.length>=3){toast('飾れるのは3つまでです。先に、外したいバッジを押してください',3500);return}else B.push(x[0]);S.bz=B}else S[pfTab]=x[0];save();paintSet()};
   const grid=(X,on)=>{const g=el('div','pg pg-'+pfTab);for(const x of X){const b=el('button',on?'':'lk'),c=cur.includes(x[0]);if(pfTab==='ic')b.append(iconEl(x));else if(pfTab==='bn'){const s=el('span','bnv');banOn(s,x);b.append(s)}else if(bz)b.append(medal(x[2],on));b.append(el('b','',x[1]));if(!on){b.append(el('u','','🔒'));b.setAttribute('aria-label',`${x[1]}（まだ持っていません）`)}else b.setAttribute('aria-pressed',c);b.onclick=()=>on?pick(x):toast(`取り方：${howTo(x[3],a)}`,4200);g.append(b)}return g};
   if(bz)A.push(el('p','note',`飾るバッジを、3つまで選べます（いま${cur.length}つ）。`));if(own.length)A.push(grid(own,true));else A.push(el('p','note','まだバッジがありません。カメラで投球を測ると取れます。'));

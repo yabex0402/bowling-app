@@ -14,7 +14,7 @@ const plDone=()=>!Plan.paid()&&!vsLock()&&(S.vd===today()||plFrames()>=FREE.fr),
 /* 有料版の案内。k＝どこから来たか */
 const PLF={sim:['シミュレーター','投げ方やボール、オイルを変えて、3Dで試せます。'],lane:['オイル分析とボールの提案','オイル表と実際の線をくらべて、オイルの変わり方と、合うボールが分かります。'],mo:['もしもリプレイ','無料版は1日1投です。有料版なら、何投でも試せます。'],
   play:['きょうの1ゲームが終わりました','無料版は1日1ゲームです。また明日投げられます。有料版なら、何ゲームでも投げられます。'],ball:['マイボールは2個までです','有料版なら、何個でも登録できます。'],vid:['過去の動画は、月3投までです','来月になると、また使えます。有料版なら、何投でも分析できます。'],
-  vsm:['だれかと対戦','有料版なら、強さの近い人をさがして対戦できます。無料版でも、友だちの部屋には入れます。'],lv:['レベル','投げるほど経験値がたまって、アイコンや称号が増えます。有料版にすると、今までの分もさかのぼって入ります。'],
+  vsm:['ランク戦','有料版なら、強さの近い人と対戦して、ランクを上げられます。無料版でも、友だちの部屋には入れます。'],lv:['レベル','投げるほど経験値がたまって、アイコンや称号が増えます。有料版にすると、今までの分もさかのぼって入ります。'],
   vs:['対戦の部屋を作る','有料版なら、フレンド対戦の部屋を作れます。無料版でも、友だちの部屋には入れます。'],adv:['アドバイスの続き','有料版なら、2つ目からのアドバイスも見られます。'],old:['2週間より前の記録','記録は消えていません。有料版にすると、全部見られます。'],rep:['レポートの続き','7つの数字を先月とくらべて、課題に合う練習メニューも出します。']};
 function planAsk(k){
   if($('sheet')||OVL.length)return;const[t,x]=PLF[k],o=el('div'),d=el('div'),a=el('button','big','有料版を見る'),b=el('button','sub','閉じる');o.id='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-label',t);
@@ -30,7 +30,7 @@ function planGate(q){
   if(Plan.paid())return null;if(q.v==='sim'||q.v==='lane')return{v:'plan',f:q.v};
   if(q.v==='mo'&&S.mq&&S.mq.d===today()&&S.mq.id!==q.id)return{v:'plan',f:'mo'};return null}
 const plUseMo=id=>{if(!Plan.paid()&&!(S.mq&&S.mq.d===today())){S.mq={d:today(),id};save()}};
-const PLT=[['PLAY','1日1ゲーム','無制限'],['アドバイス','1つ','全部'],['成績と記録','直近2週間','全期間'],['マイボール','2個','無制限'],['過去の動画','月3投','無制限'],['もしもリプレイ','1日1投','無制限'],['上達レポート','ひとこと','全部'],['ボールの提案','－','あり'],['オイル分析','－','あり'],['シミュレーター','－','あり'],['対戦','招待されたら入れる','だれとでも'],['レベル','－','あり'],['線つき動画','ロゴ入り','ロゴなしも可'],['広告','あり','なし']];
+const PLT=[['PLAY','1日1ゲーム','無制限'],['アドバイス','1つ','全部'],['成績と記録','直近2週間','全期間'],['マイボール','2個','無制限'],['過去の動画','月3投','無制限'],['もしもリプレイ','1日1投','無制限'],['上達レポート','ひとこと','全部'],['ボールの提案','－','あり'],['オイル分析','－','あり'],['シミュレーター','－','あり'],['フレンド対戦','招待されたら入れる','部屋を作れる'],['ランク戦','－','あり'],['レベル','－','あり'],['線つき動画','ロゴ入り','ロゴなしも可'],['広告','あり','なし']];
 const plTest=()=>{const t=Cloud.tester;return t&&Cloud.testing()?t.until?`テスター：${day(t.until)}まで、有料版が無料です`:'テスター：有料版がずっと無料です':''};
 const yen=n=>n.toLocaleString('ja-JP')+'円';
 function paintPlan(){
@@ -56,4 +56,4 @@ function paintTst(A){
   const load=async()=>{B.replaceChildren(el('p','note','読み込んでいます…'));const r=await Cloud.testers();if(typeof r==='string'){B.replaceChildren(err(r));return}B.replaceChildren(...(r.length?[]:[el('p','note','まだいません。')]),...r.map(t=>{const d=el('div','item'),x=el('div','tsi'),b=el('button','del','外す'),end=t.until&&t.until<Date.now();x.append(el('b','',t.id),el('span','',t.until?`${day(t.until)}まで${end?'（終わりました）':''}`:'ずっと無料'));b.setAttribute('aria-label',`${t.id}を外す`);b.onclick=async()=>{if(!confirm(`${t.id} をテスターから外しますか？`))return;const z=await Cloud.testerDel(t.id);z?toast(z,4000):load()};d.append(x,b);return d}))};
   const loadV=async()=>{V.replaceChildren(el('p','note','読み込んでいます…'));const r=await Cloud.askAll();if(typeof r==='string'){V.replaceChildren(err(r));return}V.replaceChildren(...(r.length?[]:[el('p','note','まだ届いていません。')]),...r.map(t=>{const d=el('div','card voi'),z=el('textarea'),s=el('button','sub',t.re?'返事を直す':'返事を送る'),b=el('button','sub','消す'),w=el('div','row');z.rows=2;z.maxLength=1000;z.value=t.re;z.setAttribute('aria-label','返事');w.append(s,b);d.append(el('small','',`${when(t.at)}・${(ASKK.find(k=>k[0]===t.k)||ASKK[3])[1]}・${t.n}`),el('p','',t.text),el('small','',`v${t.ver}・${t.ua}`),z,w);s.onclick=async()=>{const x=z.value.trim();if(!x){toast('返事を入れてください');return}const e=await Cloud.askRe(t.id,x);toast(e||'返事を送りました',3000);if(!e)loadV()};b.onclick=async()=>{if(!confirm('この問い合わせを消しますか？'))return;const e=await Cloud.askDel(t.id);e?toast(e,4000):loadV()};return d}))};
   f.onsubmit=async e=>{e.preventDefault();const m=i.value.trim().toLowerCase();if(!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(m)){toast('メールアドレスを確かめてください');return}ok.disabled=true;let u=0;if(+tsP){const d=new Date(),k=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+ +tsP);d.setDate(Math.min(k,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));d.setHours(23,59,59,0);u=d.getTime()}const z=await Cloud.testerAdd(m,u);ok.disabled=false;if(z){toast(z,4000);return}i.value='';toast('登録しました');load()};
-  A.push(f,el('h2','','テスター'),B,el('h2','','届いた問い合わせ'),V);load();loadV()}
+  A.push(f,el('h2','','テスター'),B,el('h2','','届いた問い合わせ'),V);admView(A);load();loadV()}
