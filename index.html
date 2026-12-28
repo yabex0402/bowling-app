@@ -100,7 +100,7 @@ form{display:flex;flex-direction:column;gap:12px}form label{font-weight:700;disp
 .card .seg{margin:8px 0}.pins{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}.pins>div{display:flex;justify-content:center;gap:4px}.pinb text{fill:#fff;font-size:calc(12px*var(--fs));font-weight:800;paint-order:stroke;stroke:#07070f;stroke-width:3px}.sticky{position:sticky;top:-2px;z-index:2;background:var(--panel)!important}.pinb{flex:0 1 74px;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.2}.pinb svg{width:30px;height:76px;filter:drop-shadow(0 0 5px #35a2ff80)}.pinb b{font-size:calc(19px*var(--fs))}.pinb span{font-size:calc(15px*var(--fs));color:var(--mute)}
 .chart>p:first-child{margin:0;display:flex;align-items:baseline;gap:12px}.chart>p b{font-size:calc(28px*var(--fs))}.chart>p span{color:var(--mute);font-size:calc(16px*var(--fs))}.chart svg{width:100%;display:block;touch-action:pan-y}.chart text{fill:var(--mute);font-size:calc(14px*var(--fs))}
 .mp{width:37px;height:30px;display:block}
-.bg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bg>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:var(--panel);border:1px solid var(--edge);border-radius:var(--rad);padding:10px 4px}.bg b{font-size:calc(15px*var(--fs));line-height:1.25;overflow-wrap:anywhere;color:var(--mute)}.bg .on b{color:var(--ink)}.bg span{font-size:calc(14px*var(--fs));color:var(--mute)}
+.bg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bg>*{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:var(--panel);border:1px solid var(--edge);border-radius:var(--rad);padding:10px 4px}.bg b{font-size:calc(15px*var(--fs));line-height:1.25;overflow-wrap:anywhere;color:var(--mute)}.bg .on b{color:var(--ink)}.bg span{font-size:calc(14px*var(--fs));color:var(--mute)}
 .medal{--c:#35a2ff;font-style:normal;font-weight:900;font-size:calc(17px*var(--fs));width:62px;height:62px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px dashed #59629c;color:#8a93c4}.medal.on{color:#fff;border:3px solid var(--c);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 55%,var(--panel)),var(--panel) 75%);box-shadow:0 0 16px var(--c),inset 0 0 12px var(--c)}
 .m1{--c:#a45bff}.m2{--c:#ffb93d}.m3{--c:#2fdc8a}.m4{--c:#ff6a6a}.m5{--c:#ff6ad5}
 #bfx{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:10;display:flex;align-items:center;gap:14px;text-align:left;background:var(--panel);border:2px solid var(--vio);border-radius:16px;padding:12px 14px;box-shadow:0 0 34px #a45bffb3;animation:bin .45s cubic-bezier(.2,1.4,.4,1) both}#bfx span{display:block;color:var(--mute);font-size:calc(16px*var(--fs))}#bfx b{font-size:calc(20px*var(--fs));line-height:1.25;display:block}
@@ -217,14 +217,16 @@ body{line-break:strict;word-break:auto-phrase}.note,.jp,.ja li,.wm,.wone,.wn,#ti
 #turn{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;min-height:36%;border-radius:18px;border:3px solid #fff;color:#fff;background:linear-gradient(120deg,#0b8f55e8,#12b56de8);box-shadow:0 0 26px #12b56d99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px}#turn[hidden]{display:none}#turn b{font-size:clamp(22px,7vw,34px);line-height:1.2}#turn span{font-size:14px;font-weight:700}#turn.on{min-height:52px;background:#0a0b1cd0;border-color:#5df0a6;box-shadow:none}#turn.on b{font-size:18px;color:#5df0a6}#turn.on span{font-size:13px}.full #turn{display:none}
 #bub{position:fixed;left:50%;bottom:34%;transform:translateX(-50%);z-index:12;background:#fff;color:#1b1030;border:3px solid #c04dff;border-radius:18px;padding:8px 18px;font-weight:800;font-size:20px;box-shadow:0 6px 26px #0009;max-width:92vw;text-align:center;animation:psh .3s}#bub small{display:block;font-size:13px;color:#6b4a90}
 body:has(#cam.bt:not(.full):not([hidden])) #toast{bottom:auto;top:calc(62px + env(safe-area-inset-top))}.chg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.chg .sub{margin:0!important;min-height:58px;font-size:16px;padding:4px}
-.rkb{--rk:#8f9ab8;display:inline-block;border:2px solid var(--rk);border-radius:8px;padding:0 8px;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--rk) 30%,#0b0c1a);color:#fff;white-space:nowrap}.rkc{display:flex;align-items:center;gap:14px;border:2px solid var(--rk)}.rkc small,.rkc span{display:block;color:var(--mute);font-size:15px}.rkc b{font-size:28px;line-height:1.25}.rkm{--rk:#8f9ab8;flex:none;width:64px;height:74px;clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);background:radial-gradient(circle at 50% 38%,#fff 0 12%,transparent 13%),linear-gradient(160deg,color-mix(in srgb,var(--rk) 60%,#fff),var(--rk) 45%,color-mix(in srgb,var(--rk) 45%,#000))}.rkl{margin:0;text-align:center;font-weight:700}.rkfx div{border-color:var(--rk)!important;box-shadow:0 0 60px var(--rk)!important;display:flex;flex-direction:column;align-items:center;gap:8px}.rkfx b{color:var(--rk)!important}.rkfx .rkm{width:110px;height:128px;animation:rkp .8s cubic-bezier(.2,1.6,.4,1) both}@keyframes rkp{from{transform:scale(0) rotate(-40deg)}to{transform:none}}.vhm{font-size:13px!important}.btl2{margin:0;text-align:center;font-weight:800;font-size:22px;color:var(--cyan)}details summary{font-weight:700;min-height:40px;display:flex;align-items:center;cursor:pointer}
+.rkb{--rk:#8f9ab8;display:inline-block;border:2px solid var(--rk);border-radius:8px;padding:0 8px;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--rk) 30%,#0b0c1a);color:#fff;white-space:nowrap}.rkc{display:flex;align-items:center;gap:14px;border:2px solid var(--rk)}.rkc small,.rkc span{display:block;color:var(--mute);font-size:15px}.rkc b{font-size:28px;line-height:1.25}.rkm{flex:none;width:64px;height:74px;clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);background:radial-gradient(circle at 50% 38%,#fff 0 12%,transparent 13%),linear-gradient(160deg,color-mix(in srgb,var(--rk) 60%,#fff),var(--rk) 45%,color-mix(in srgb,var(--rk) 45%,#000))}.rkl{margin:0;text-align:center;font-weight:700}.rkfx div{border-color:var(--rk)!important;box-shadow:0 0 60px var(--rk)!important;display:flex;flex-direction:column;align-items:center;gap:8px}.rkfx b{color:var(--rk)!important}.rkfx .rkm{width:110px;height:128px;animation:rkp .8s cubic-bezier(.2,1.6,.4,1) both}@keyframes rkp{from{transform:scale(0) rotate(-40deg)}to{transform:none}}.vhm{font-size:13px!important}.btl2{margin:0;text-align:center;font-weight:800;font-size:22px;color:var(--cyan)}details summary{font-weight:700;min-height:40px;display:flex;align-items:center;cursor:pointer}
 #vsi{position:fixed;inset:0;z-index:11;background:#05040c url(art/vs.webp) center/cover;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,.86fr) minmax(0,1fr);padding:calc(10px + env(safe-area-inset-top)) 8px calc(10px + env(safe-area-inset-bottom));overflow:hidden}.vic{--c:#21b4ff;filter:drop-shadow(0 0 12px var(--c));min-height:0;padding:3px;background:linear-gradient(120deg,#7fe6ff,var(--c));clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);animation:via .55s cubic-bezier(.2,1.1,.4,1) both}.vic.b{--c:#c02cff;background:linear-gradient(120deg,var(--c),#ff9af5);animation-name:vib}@keyframes via{from{transform:translateX(-110%)}}@keyframes vib{from{transform:translateX(110%)}}
 .vin{position:relative;height:100%;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);background-size:cover;color:#fff;padding:8px 11%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-content:center;gap:5px 8px;text-shadow:0 1px 4px #000}.vin:after{content:"";position:absolute;inset:0;background:#05061699;z-index:0}.vin>*{z-index:1}.vin .bne{z-index:0;opacity:.5}.vit{display:flex;align-items:center;gap:9px;--z:clamp(44px,8.4dvh,70px);min-width:0}.vih{min-width:0}.vih b{display:block;font-size:clamp(20px,6vw,28px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vih span{font-size:14px;color:#dfe6ff}.via{text-align:center;align-self:center}.via small{display:block;font-size:13px}.via strong{font-size:clamp(34px,11vw,54px);line-height:1;font-style:italic}.vis{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:center;font-size:14px;font-weight:700}.vin .bz3{grid-column:1/-1;--m:clamp(28px,5dvh,40px)}
 .viv{display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}.viv .big{width:62%;min-height:54px}@media (prefers-reduced-motion:reduce){.vic,.rkfx .rkm{animation:none}}@media (max-height:600px){.vin .bz3{display:none}}
 #turn2{position:absolute;left:6px;right:6px;bottom:6px;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:6px}#turn2[hidden],.full #turn2{display:none}#turn2 button{min-height:74px;border-radius:14px;border:2px solid #ffffff88;background:#0a0b1cd8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;min-width:0}#turn2 .on{background:linear-gradient(120deg,#0b8f55f0,#12b56df0);border-color:#fff;box-shadow:0 0 18px #12b56d99}#turn2 b{font-size:20px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}#turn2 span{font-size:13px;font-weight:700}#turn2 button:disabled{opacity:.55}
+button.shb{display:flex;align-items:center;justify-content:center;gap:9px}.shb svg{width:24px;height:24px;flex:none}.shp{display:block;margin:10px auto;max-width:100%;max-height:46dvh;border-radius:12px;border:1px solid var(--edge)}
+.rkl2{display:flex;flex-direction:column;gap:8px;flex:none}.rkr{position:relative;display:grid;grid-template-columns:34px auto minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:62px;padding:5px 10px 5px 6px;border-radius:12px;border:2px solid var(--edge);color:#fff;overflow:hidden;--z:42px;background-size:cover;text-shadow:0 1px 3px #000}.rkr:before{content:"";position:absolute;inset:0;background:#06071899}.rkr>*{z-index:1}.rkr>.bne{z-index:0;opacity:.35}.rkr>i:first-of-type{font-style:normal;font-weight:900;font-size:19px;text-align:center}.rkr b{display:block;font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkr div span{display:block;font-size:13px;color:#dfe6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkr strong{font-size:20px;font-variant-numeric:tabular-nums}.rkr .rkb{font-size:12px;padding:0 5px}.rkr.me{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan)}.rkr.t1{border-color:#ffd257}.rkr.t2{border-color:#d5dcea}.rkr.t3{border-color:#d99a63}.rkm2{text-align:center}.rkm2 b{font-size:26px}.rkm2 p{margin:2px 0 0}@media(max-width:350px){.rkr .rkb{display:none}}
 #homeBox{--fs:1}#cam:not(.full) .nums,#zoom,#recmark,#info{--fs:1}.pt,.fr,.medal,.vst{--fs:1}
 .hpc>b{font-size:calc(20px*var(--fs))}.hpc svg{display:block;width:100%;max-width:420px;margin:6px auto}.hpc ul{margin:6px 0 2px;padding-left:1.2em}.hpc li{margin:6px 0;line-height:1.5}.hpc p{margin:4px 0}
-.pcL .nn{white-space:normal!important;font-size:14px!important;line-height:1.2}#help,#shop,#ask{flex-direction:column;padding:8px 14px 0}#sheet.fsa{z-index:20;align-items:center;padding:14px}#sheet.fsa>div{border-radius:18px;border:2px solid var(--vio)}#sheet.fsa .sub{min-height:66px}
+.pcL .nn{white-space:normal!important;font-size:14px!important;line-height:1.2}#help,#shop,#ask,#ref,#rank{flex-direction:column;padding:8px 14px 0}#sheet.fsa{z-index:20;align-items:center;padding:14px}#sheet.fsa>div{border-radius:18px;border:2px solid var(--vio)}#sheet.fsa .sub{min-height:66px}
 .dot{position:relative}.dot:after{content:"";position:absolute;right:4px;top:4px;width:13px;height:13px;border-radius:50%;background:#ff3b5c;border:2px solid #fff}.are{border-left:4px solid var(--up);padding:2px 0 2px 10px;margin:8px 0}.are p{margin:2px 0;white-space:pre-wrap}
 .pcand .sub{display:flex;flex-direction:column;align-items:center;padding:6px 2px}.pcand svg{width:100%;max-width:132px}.lgt{flex:none}
 </style>
@@ -277,6 +279,8 @@ body:has(#cam.bt:not(.full):not([hidden])) #toast{bottom:auto;top:calc(62px + en
 <section id="help" class="view" hidden><div class="list" id="helpList"></div></section>
 <section id="shop" class="view" hidden><div class="list" id="shopList"></div></section>
 <section id="ask" class="view" hidden><div class="list" id="askList"></div></section>
+<section id="ref" class="view" hidden><div class="list" id="refList"></div></section>
+<section id="rank" class="view" hidden><div class="list" id="rankList"></div></section>
 <section id="mo" class="view" hidden><div class="list" id="moList"></div></section>
 <section id="home" class="view"><div id="homeBox"></div></section>
 <section id="tape" class="view" hidden><div class="list" id="tapeList"></div></section>
@@ -284,28 +288,29 @@ body:has(#cam.bt:not(.full):not([hidden])) #toast{bottom:auto;top:calc(62px + en
 </div>
 
 <div id="work" hidden><p id="workText"></p><canvas id="workCv"></canvas><progress id="workBar" max="1" value="0"></progress><button class="sub" id="workNo">中止</button></div>
-<script src="kit.js?v=161"></script>
-<script src="mp4fix.js?v=161"></script>
-<script src="clip.js?v=161"></script>
-<script src="snd.js?v=161"></script>
-<script src="decode.js?v=161"></script>
-<script src="sim.js?v=161"></script>
-<script src="simse.js?v=161"></script>
-<script src="sim3d.js?v=161"></script>
-<script src="oil.js?v=161"></script>
-<script src="cloud.js?v=161"></script>
-<script src="prof.js?v=161"></script>
-<script src="moshi.js?v=161"></script>
-<script src="rep.js?v=161"></script>
-<script src="plan.js?v=161"></script>
-<script src="vs.js?v=161"></script>
-<script src="lv.js?v=161"></script>
-<script src="rank.js?v=161"></script>
-<script src="btl.js?v=161"></script>
-<script src="f2.js?v=161"></script>
+<script src="kit.js?v=162"></script>
+<script src="mp4fix.js?v=162"></script>
+<script src="clip.js?v=162"></script>
+<script src="snd.js?v=162"></script>
+<script src="decode.js?v=162"></script>
+<script src="sim.js?v=162"></script>
+<script src="simse.js?v=162"></script>
+<script src="sim3d.js?v=162"></script>
+<script src="oil.js?v=162"></script>
+<script src="cloud.js?v=162"></script>
+<script src="prof.js?v=162"></script>
+<script src="moshi.js?v=162"></script>
+<script src="rep.js?v=162"></script>
+<script src="plan.js?v=162"></script>
+<script src="vs.js?v=162"></script>
+<script src="lv.js?v=162"></script>
+<script src="rank.js?v=162"></script>
+<script src="btl.js?v=162"></script>
+<script src="f2.js?v=162"></script>
+<script src="share.js?v=162"></script>
 <script>
 'use strict';
-const VERSION='1.6.1';
+const VERSION='1.6.2';
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
 const DEF={fl:[.22,.68],fr:[.78,.68],bl:[.43,.50],br:[.57,.50]};   // 手前左右・奥左右（映像に対する割合）
@@ -510,7 +515,7 @@ async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;se
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=161');
+  if(worker)return worker;worker=new Worker('analyze.js?v=162');
   worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
@@ -616,7 +621,7 @@ function openFeed(V,g,max,lag,on,live=false){
    長い動画は、先にとびとびに見て、投げた所の前後だけをくわしく見る。使えない時は false を返す */
 async function runFile(blob,g,o){
   const alive=o.alive||(()=>true),M=await openMp4(blob);if(!M||!alive())return false;const B=feedBox(M.W,M.H,g,125000),{w,h}=B,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
-  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=161');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
+  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=162');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
   W.onmessage=({data:m})=>{if(m.type==='can'){yuv=m.yuv;can&&can()}else if(m.type==='did'){pend--;if(m.s)sh.push([m.t,m.s[0]*B.k/M.W,m.s[1]*B.k/M.H]);for(const e of m.ev)emit(e)}else if(m.type==='ended'){for(const e of m.ev)emit(e);ended&&ended()}else if(m.type==='error')bad=new Error(m.message)};W.onerror=()=>bad=new Error('worker');
   await Promise.race([new Promise(r=>can=r),pause(3000)]);   // 途中で絵の取り出し方が変わらないようにする
   const emit=e=>{if(e.type==='shot'){got++;if(e.mem)mem=e.mem;e.ov=B.over(e,sh)}if(alive())o.on(e)},run=async segs=>{const all=segs.reduce((s,q)=>s+Math.min(M.dur,q[1])-q[0],0);let past=0;
@@ -899,7 +904,7 @@ async function picture(s){
 /* 送る：スマホの共有画面を開く。使えない機種ではボタンを出さない */
 const canSend=(()=>{try{return!!navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'a.png',{type:'image/png'})]})}catch(e){return false}})();
 async function sendPic(s){const b=await picture(s);if(!b)return;try{await navigator.share({files:[new File([b],`strikon_${stamp(s)}.png`,{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')alert('送る画面を開けませんでした。「画像で保存」を使ってください。')}}
-let wk=0;$('workNo').onclick=()=>{wk++;$('work').hidden=true};
+let SHV=false,wk=0;$('workNo').onclick=()=>{wk++;SHV=false;$('work').hidden=true};
 /* ボールの通り道を、W×Hの映像に重ねる（t＝動画の時刻） */
 function ovPath(x,o,t,W,H,s){
       const T=t+o.base,u=Math.min(W,H)/720;let sh=[0,0,0];for(const q of o.sh){if(q[0]>T+.02)break;sh=q}
@@ -983,15 +988,15 @@ document.addEventListener('visibilitychange',()=>{syncRes();playCards(!document.
 $('resClip').onclick=()=>{if(state!=='rec'&&shotNow)openPv(byId(shotNow.id)||shotNow)};
 /* 線つき動画を大きく見る。ダウンロードは「保存」を押した時だけ */
 function openPv(s){
-  const o=OV.get(s.id);if(!o||!o.src||PV)return;const d=el('div'),c=el('canvas'),row=el('div','row'),a=el('button','sub','保存'),z=el('button','sub','閉じる');d.id='pv';d.setAttribute('role','dialog');d.setAttribute('aria-label','線つき動画');row.append(z,a);const sg=el('div','seg');sg.setAttribute('role','group');sg.setAttribute('aria-label','上空図の位置');for(const[k,t]of PIPS){const b=el('button','',t);b.setAttribute('aria-pressed',k===pipOf());b.onclick=()=>{S.pip=k;save();for(const x of sg.children)x.setAttribute('aria-pressed',x===b)};sg.append(b)}
+  const o=OV.get(s.id);if(!o||!o.src||PV)return;const d=el('div'),c=el('canvas'),row=el('div','row'),a=el('button','sub','保存'),z=el('button','sub','閉じる');d.id='pv';d.setAttribute('role','dialog');d.setAttribute('aria-label','線つき動画');row.append(z,a);if(canSend){const y=shBtn('シェア',()=>{SHV=true;a.click()});row.append(y)}const sg=el('div','seg');sg.setAttribute('role','group');sg.setAttribute('aria-label','上空図の位置');for(const[k,t]of PIPS){const b=el('button','',t);b.setAttribute('aria-pressed',k===pipOf());b.onclick=()=>{S.pip=k;save();for(const x of sg.children)x.setAttribute('aria-pressed',x===b)};sg.append(b)}
   const pt=el('p','','動画に入れる上空図'),os=el('div','seg');os.setAttribute('role','group');os.setAttribute('aria-label','動画の向き');for(const[k,t]of[['tall','縦画面'],['wide','横画面（16:9）']]){const b=el('button','',t);b.dataset.o=k;b.onclick=()=>{if(k===oriOf())return;S.ori=k;save();if(PV)PV.stop();ori();start()};os.append(b)}const ori=()=>{const w=oriOf()==='wide';for(const x of os.children)x.setAttribute('aria-pressed',x.dataset.o===oriOf());pt.hidden=sg.hidden=w;d.classList.toggle('wide',w)};ori();
   const as=segOf(AUDS,audOf(),v=>{if(v===audOf())return;S.aud=v;save();for(const x of as.children)x.setAttribute('aria-pressed',x.textContent===AUDS.find(q=>q[0]===v)[1]);if(PV)PV.stop();start()},'動画の音');as.classList.add('s4');d.append(os,c,pt,sg,el('p','','動画の音'),as,row);document.body.append(d);
-  const start=()=>{PV=ovPlay(c,s,oriOf()==='wide'?'wide':false,null,{snd:1});PV.fail=()=>alert('この動画は再生できませんでした。')};start();syncRes();playCards(false);ovl(()=>{wk++;$('work').hidden=true;if(PV)PV.stop();PV=null;d.remove();syncRes();playCards(true)});
+  const start=()=>{PV=ovPlay(c,s,oriOf()==='wide'?'wide':false,null,{snd:1});PV.fail=()=>alert('この動画は再生できませんでした。')};start();syncRes();playCards(false);ovl(()=>{wk++;SHV=false;$('work').hidden=true;if(PV)PV.stop();PV=null;d.remove();syncRes();playCards(true)});
   z.onclick=()=>history.back();a.onclick=async()=>{if(PV)PV.stop();await makeClip(s,o);if(d.isConnected)start()};
 }
 /* 線つき動画をファイルにして保存する。一度作ったものは、とっておく */
 async function makeClip(s,o){
-  const wide=oriOf()==='wide',sm=audOf(),ok0=[wide?'wide':pipOf(),S.theme,sm,s.rpm,s.pd].join();if(o.out&&o.out.k===ok0)return saveFile(o.out.z,o.out.n);const me=++wk;$('work').hidden=false;$('workBar').value=0;$('workText').textContent='線つきの動画を作っています。このまま待ってください。';
+  const wide=oriOf()==='wide',sm=audOf(),ok0=[wide?'wide':pipOf(),S.theme,sm,s.rpm,s.pd].join();if(o.out&&o.out.k===ok0){if(SHV){SHV=false;if(confirm('周りの人が映っていませんか？ このままシェアしますか？'))shGo(o.out.z,o.out.n,'ボウリングの投球を分析しました');return}return saveFile(o.out.z,o.out.n)}const me=++wk;$('work').hidden=false;$('workBar').value=0;$('workText').textContent='線つきの動画を作っています。このまま待ってください。';
   if(sm==='se'){acMake();await sfDecode()}try{await logo.decode()}catch(e){}
   let R=null,out=null;const alive=()=>me===wk,n0=numbers(s),J0=judge(s),v=ovVideo(o.src);
   try{ // まず、1コマずつ作る方法をためす
@@ -1014,8 +1019,9 @@ async function makeClip(s,o){
   }catch(e){if(me===wk)alert('線つきの動画を作れませんでした。もう一度試してください。')}
   }
   if(R&&R.state!=='inactive')R.stop();v.end();if(me!==wk)return;
-  if(!out){$('work').hidden=true;return}out.k=ok0;o.out=out;
-  if(IOS){$('workText').textContent='できました。';$('workBar').value=1;const b=$('workNo');b.textContent='保存する';await new Promise(ok=>b.onclick=async()=>{await saveFile(out.z,out.n);ok()});b.textContent='中止';b.onclick=()=>{wk++;$('work').hidden=true}}   // iPhoneは、押した直後でないと共有画面を開けない
+  if(!out){SHV=false;$('work').hidden=true;return}out.k=ok0;o.out=out;
+  if(SHV){SHV=false;$('workText').textContent='できました。周りの人が映っていませんか？ 確かめてからシェアしてください。';$('workBar').value=1;const b=$('workNo');b.textContent='シェアする';await new Promise(ok=>b.onclick=async()=>{await shGo(out.z,out.n,'ボウリングの投球を分析しました');ok()});b.textContent='中止';b.onclick=()=>{wk++;SHV=false;$('work').hidden=true};$('work').hidden=true;return}
+  if(IOS){$('workText').textContent='できました。';$('workBar').value=1;const b=$('workNo');b.textContent='保存する';await new Promise(ok=>b.onclick=async()=>{await saveFile(out.z,out.n);ok()});b.textContent='中止';b.onclick=()=>{wk++;SHV=false;$('work').hidden=true}}   // iPhoneは、押した直後でないと共有画面を開けない
   else await saveFile(out.z,out.n);
   $('work').hidden=true;
 }
@@ -1047,7 +1053,7 @@ function card(s,box){
   if(hasVid(s)){vb.append(vc);vc.setAttribute('role','img');vc.setAttribute('aria-label','線つき動画。押すと大きく見られます');vc.onclick=()=>openPv(byId(s.id));duo.append(vb)}else duo.classList.add('one');
   const a=el('button','sub','画像で保存'),b=el('button','sub','送る'),c=el('button','sub','くらべる');
   a.onclick=async()=>{const q=byId(s.id),z=await picture(q);if(z)saveFile(z,`strikon_${stamp(q)}.png`)};b.onclick=()=>sendPic(byId(s.id));b.hidden=!canSend;c.onclick=()=>go('cmp',{a:s.id});c.hidden=!!s.v;row.append(a,b,c);
-  const o=oilOf(s.oil);const mb=moOk(s)?[moBtn(s)]:[];e.append(el('p','when',`${when(s.t)}${s.v===2?'・対面の相手':s.v===2?'・対面の相手':s.v?'・過去の動画':''}${s.bn?`・${s.bn}`:''}${o?`・${o.name}`:''}`),duo,nd,j,...mb,row);if(!s.p.length)lb.append(el('p','nolane','上空図は保存していません'));
+  const o=oilOf(s.oil);const mb=moOk(s)?[moBtn(s)]:[];e.append(el('p','when',`${when(s.t)}${s.v===2?'・対面の相手':s.v?'・過去の動画':''}${s.bn?`・${s.bn}`:''}${o?`・${o.name}`:''}`),duo,nd,j,...mb,row);if(!s.p.length)lb.append(el('p','nolane','上空図は保存していません'));
   box.append(e);CARDS.add(C);C.fill();IO.observe(e);RO.observe(lc);return C;
 }
 function refill(id){for(const c of CARDS)if(c.id===id)c.fill();if(shotNow&&shotNow.id===id&&!$('cam').hidden)fillCur()}
@@ -1194,7 +1200,7 @@ function paintTgt(){
   A.push(segOf([['num','枚数で決める'],['shot','お手本から選ぶ']],md,v=>{tgM=v;paintTgt()},'決め方'));
   if(md==='num'){const two=el('div','two'),sel=(t,k)=>{const l=el('label','lab',t),s=el('select');for(let n=1;n<=39;n++){const o=el('option','',`${n}枚目`);o.value=n;s.append(o)}s.value=d[k];s.onchange=()=>set({[k]:+s.value});l.append(s);two.append(l)};sel('▲スパット','a');sel('●一番外','b');A.push(two);if(!g){const b=el('button','big','この目標にする');b.onclick=()=>set({});A.push(b)}A.push(el('p','note','ピンの手前は、ポケット（17〜18枚目）に入る形で描いています。'))}
   else{const Q=DB.shots.filter(s=>s.p.length&&!s.gt&&s.hand===h&&s.arrowOk!==false&&PK(s)).slice(0,20);if(!Q.length)A.push(el('p','note','ポケットに入った投球が記録されると、ここから選べます。過去の動画の投球も使えます。'));
-    for(const s of Q){const b=el('button','item tgi'),x=boardNo(s.arrowB,h),z=boardNo(outer(s),h),on=g&&g.id===s.id;b.setAttribute('aria-pressed',!!on);b.append(el('b','',`${x} → ${z} → ${boardNo(s.entryB,h)}`),el('span','',`${when(s.t)}・${Math.round(s.speed)}km/h・${judge(s).t}${s.pd===10?'・10本':''}${s.v===2?'・対面の相手':s.v===2?'・対面の相手':s.v?'・過去の動画':''}${on?'　使用中':''}`));b.onclick=()=>set({a:x,b:z,id:s.id,p:s.p.filter((_,i)=>i%2===0||i===s.p.length-1).map(q=>[q[1],q[2]])});A.push(b)}}
+    for(const s of Q){const b=el('button','item tgi'),x=boardNo(s.arrowB,h),z=boardNo(outer(s),h),on=g&&g.id===s.id;b.setAttribute('aria-pressed',!!on);b.append(el('b','',`${x} → ${z} → ${boardNo(s.entryB,h)}`),el('span','',`${when(s.t)}・${Math.round(s.speed)}km/h・${judge(s).t}${s.pd===10?'・10本':''}${s.v===2?'・対面の相手':s.v?'・過去の動画':''}${on?'　使用中':''}`));b.onclick=()=>set({a:x,b:z,id:s.id,p:s.p.filter((_,i)=>i%2===0||i===s.p.length-1).map(q=>[q[1],q[2]])});A.push(b)}}
   const m=el('button','sub','ミッションに挑戦する ›');m.onclick=()=>go('ms');A.push(m);L.replaceChildren(...A);L.scrollTop=y;requestAnimationFrame(()=>drawLane(99,c,[],false,h))}
 
 /* ---------- 投球の分析：いつもの良い球（または目標）とくらべて、理由を考える ----------
@@ -1598,7 +1604,7 @@ function paintSet(){
 
 /* ---------- 画面の移動と、戻るボタン ----------
    画面を開くたびに履歴を1つ足す。戻ると、1つ前の画面（重ねた画面があれば、それを閉じる） */
-let ST={v:'home'},DEP=-1,byeT=0;const OVL=[],BOX={help:'helpList',shop:'shopList',ask:'askList',vs:'vsList',plan:'planList',rep:'repList',mo:'moList',home:'homeBox',cam:'flow',top:'topList',score:'scoreList',log:'list',oil:'oilList',cmp:'cmpList',set:'setList',tape:'tapeList',ms:'msList',tgt:'tgtList',lane:'laneList',sim:'simList'};
+let ST={v:'home'},DEP=-1,byeT=0;const OVL=[],BOX={ref:'refList',rank:'rankList',help:'helpList',shop:'shopList',ask:'askList',vs:'vsList',plan:'planList',rep:'repList',mo:'moList',home:'homeBox',cam:'flow',top:'topList',score:'scoreList',log:'list',oil:'oilList',cmp:'cmpList',set:'setList',tape:'tapeList',ms:'msList',tgt:'tgtList',lane:'laneList',sim:'simList'};
 history.replaceState({v:'home',d:-1},'');
 addEventListener('pointerdown',()=>{if(DEP<0){DEP=0;history.pushState({...ST,d:0},'')}},true);
 function ovl(close){DEP++;history.pushState({...ST,d:DEP,ov:1},'');OVL.push(close)}
@@ -1623,7 +1629,7 @@ function render(y){
   ST=planGate(ST)||ST;const v=ST.v;plTop();for(const k in BOX)$(k).hidden=k!==v;if(v!=='cam'){stopCam();dropCards($('prev'));prevKey=''}if(v!=='top')dropCards($('topList'));cancelAnimationFrame(cmpA);
   document.querySelectorAll('#menu [data-g]').forEach(b=>b.setAttribute('aria-current',b.dataset.g===(v==='set'&&ST.k==='lang'?'lang':v)));
   if(v==='top')paintTop();if(v==='log'){logV=ST.lv||'shots';dayK=ST.k||'';per=ST.per||'all';statTo=ST.to||'';paintLog()}if(v==='score'){gv=ST.g||(DB.games[0]?DB.games[0].id:'');gs=null;paintScore()}
-  if(v==='oil'&&!ST.n)paintOil();if(v==='oil'&&ST.n&&!$('oilList').querySelector('form'))paintOil();if(v==='cmp')paintCmp();if(v==='set')paintSet();if(v==='tape')paintTape();if(v==='ms')paintMission();if(v==='tgt')paintTgt();if(v==='lane')paintLane();cancelAnimationFrame(simA);if(v==='sim')paintSim();else{simStop();SM=null}if(v==='vs')paintVs();if(v==='plan')paintPlan();if(v==='rep')paintRep();if(v==='help')paintHelp();if(v==='shop')paintShop();if(v==='ask')paintAsk();if(v==='mo')paintMo();else moStop();if(v==='home')paintHome();bgm();
+  if(v==='oil'&&!ST.n)paintOil();if(v==='oil'&&ST.n&&!$('oilList').querySelector('form'))paintOil();if(v==='cmp')paintCmp();if(v==='set')paintSet();if(v==='tape')paintTape();if(v==='ms')paintMission();if(v==='tgt')paintTgt();if(v==='lane')paintLane();cancelAnimationFrame(simA);if(v==='sim')paintSim();else{simStop();SM=null}if(v==='vs')paintVs();if(v==='plan')paintPlan();if(v==='rep')paintRep();if(v==='help')paintHelp();if(v==='ref')paintRef();if(v==='rank')paintRank();if(v==='shop')paintShop();if(v==='ask')paintAsk();if(v==='mo')paintMo();else moStop();if(v==='home')paintHome();bgm();
   if(v==='cam'){if(state==='ready'||state==='done')setState(state);if(state!=='off'&&state!=='open'&&state!=='busy'&&!stream&&clip.hidden)camOn()}else syncRes();
   $(BOX[v]).scrollTop=y;tnPaint();f2Paint();btPaint();if(v==='vs')setTimeout(vsIntro,250);
 }
@@ -1634,7 +1640,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!
 
 /* ---------- ホーム画面に入れる ---------- */
 $('ver').textContent=`v${VERSION}`;
-if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=161','rpm.js?v=133','logo.png','art/vs.webp','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=162','rpm.js?v=133','logo.png','art/vs.webp','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage({type:'keep',v:VERSION,urls})).catch(()=>{})});
 let ask4=null;const alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const paintInst=()=>document.querySelectorAll('.inst').forEach(b=>b.hidden=alone()||!(ask4||IOS));
@@ -1760,7 +1766,7 @@ function paintScore(){
     b.append(el('i','',i+1),s,miniPins(F),el('b','',U[i]==null?'\u00a0':U[i]));b.setAttribute('aria-pressed',!!at&&at.i===i);b.setAttribute('aria-label',`${i+1}フレーム ${k||'まだ'} ${U[i]==null?'':`合計${U[i]}`}`);b.disabled=!F.length&&!(c&&c.i===i);b.onclick=()=>{gs=c&&c.i===i&&!F.length?null:{i,n:c&&c.i===i?c.n:0};paintScore()};G.append(b)});
   const E=el('div','card');if(at)pinEdit(E,g,at.i,at.n,(ok,j)=>{if(!ok)gs={i:at.i,n:j};else gs=need(g.f[at.i],at.i)&&g.f[at.i].length?{i:at.i,n:g.f[at.i].length}:null;paintScore()});else E.append(el('p','note','このゲームは終わりました。フレームを押すと直せます。'));
   const A=[hd,G,E];if(g.f.some(F=>F.some(x=>x.q||x.u)))A.push(el('p','note','「？」は、自動で数えて自信がない所です。押して確かめてください。'));
-  const ib=el('button','sub',infoText(g.t)||'場所・大会名・メモを入れる');ib.onclick=()=>infoSheet(g.t,paintScore);A.push(ib);
+  const ib=el('button','sub',infoText(g.t)||'場所・大会名・メモを入れる');ib.onclick=()=>infoSheet(g.t,paintScore);if(over(g))A.push(shGameBtn(g));A.push(ib);
   if(!empty(g)||!live){const n=el('button',over(g)?'big':'sub','新しいゲーム');n.onclick=()=>{if(empty(DB.games[0]))gv=DB.games[0].id;else{const q=newGame();DB.games.unshift(q);gv=q.id;saveDB()}gs=null;L.scrollTop=0;paintScore()};A.push(n)}
   const O=DB.games.filter(x=>!empty(x)),D=O.filter(over).map(total);
   if(O.length){A.push(el('h2','','これまでのゲーム'));if(D.length){const w=el('div','steady'),t=el('table');for(const[k,v]of[['平均',(D.reduce((a,b)=>a+b)/D.length).toFixed(1)],['最高',Math.max(...D)],['終わったゲーム',`${D.length}回`]]){const r=el('tr');r.append(el('th','',k),el('td','',v));t.append(r)}w.append(t);A.push(w)}
@@ -1888,7 +1894,8 @@ const BADGES=[
   ['p1','ポケット','初','初ポケット',a=>[a.pk,1]],['p3','ポケット','3連','3投連続ポケット',a=>[a.pr,3]],['p5','ポケット','5連','5投連続ポケット',a=>[a.pr,5]],['pc','ポケット','AJ','アジャスト10回',a=>[a.pc,10]],['p50','ポケット','50','ポケット50回',a=>[a.pk,50]],['p200','ポケット','200','ポケット200回',a=>[a.pk,200]],['pd','ポケット','60%','1日20投以上で、ポケット率60%',a=>[a.pd,1]],
   ['v20','球速','20','球速20km/h',a=>[a.sp,20]],['v25','球速','25','球速25km/h',a=>[a.sp,25]],['v30','球速','30','球速30km/h',a=>[a.sp,30]],['v35','球速','35','球速35km/h',a=>[a.sp,35]],['vs','球速','±1','1日10投以上で、球速のばらつき±1km/h以内',a=>[a.vs,1]],
   ['d1','続けた日','1日','はじめての記録',a=>[a.days,1]],['d5','続けた日','5日','記録した日が5日',a=>[a.days,5]],['d10','続けた日','10日','記録した日が10日',a=>[a.days,10]],['d30','続けた日','30日','記録した日が30日',a=>[a.days,30]],['d100','続けた日','100日','記録した日が100日',a=>[a.days,100]],['d365','続けた日','365日','記録した日が365日',a=>[a.days,365]],
-  ['ms1','ミッション・挑戦','★1','ミッションの★を1個取る',()=>[msAll(),1]],['ms72','ミッション・挑戦','★72','ミッションの★を全部取る',()=>[msAll(),72]],['w1','ミッション・挑戦','30投','1日で30投',a=>[a.dm,30]],['w10','ミッション・挑戦','150x3','3ゲーム続けて150点以上',a=>[a.g3(150),3]],['w100','ミッション・挑戦','200x3','3ゲーム続けて200点以上',a=>[a.g3(200),3]]];
+  ['ms1','ミッション・挑戦','★1','ミッションの★を1個取る',()=>[msAll(),1]],['ms72','ミッション・挑戦','★72','ミッションの★を全部取る',()=>[msAll(),72]],['w1','ミッション・挑戦','30投','1日で30投',a=>[a.dm,30]],['w10','ミッション・挑戦','150x3','3ゲーム続けて150点以上',a=>[a.g3(150),3]],['w100','ミッション・挑戦','200x3','3ゲーム続けて200点以上',a=>[a.g3(200),3]],
+  ['r1','紹介','1人','友だちを1人紹介',()=>[S.rcn||0,1]],['r3','紹介','3人','友だちを3人紹介',()=>[S.rcn||0,3]],['r10','紹介','10人','友だちを10人紹介',()=>[S.rcn||0,10]],['r30','紹介','30人','友だちを30人紹介',()=>[S.rcn||0,30]],['rb','紹介','招待','紹介されて始めた',()=>[S.rdn===1?1:0,1]]];
 function badgeData(){
   const Q=DB.shots.filter(s=>!s.v&&!s.o),T=tally(DB.games.map(g=>({...g,f:g.f.map(F=>F.map(b=>b.id?b:{...b,u:true}))}))),P=firsts(Q),M=Q.filter(s=>known(s)),D=tally(DB.games.filter(g=>{const B=g.f.flat();return B.length&&B.filter(b=>b.id).length>=B.length*.8})).done.filter(d=>!d.q);let pr=0,r=0,pd='';for(const x of P.slice().reverse()){if(day(x.t)!==pd){pd=day(x.t);r=0}r=isP(x)?r+1:0;pr=Math.max(pr,r)}
   const days=new Set([...Q.map(s=>day(s.t)),...DB.games.filter(g=>g.f.some(F=>F.some(b=>b.id))).map(g=>day(g.t))]).size;let sr=0;   // 古い投球は消えていくので、ゲームの日も数える
@@ -1899,14 +1906,14 @@ function badgeData(){
 /* 新しく取れたバッジを残す。show＝お知らせを出す */
 function checkBadges(show,wait=0){
   const first=!DB.bd;DB.bd=DB.bd||{};const a=badgeData(),N=BADGES.filter(b=>{if(DB.bd[b[0]])return false;const[v,g]=b[4](a);return v>=g});
-  if(!N.length){if(first&&(DB.shots.length||DB.games.some(g=>!empty(g))))saveDB();return}
-  for(const b of N)DB.bd[b[0]]=Date.now();saveDB();if(show&&!first)setTimeout(()=>badgeFx(N),wait);
+  if(!N.length){if(S.rin&&!S.rdn)setTimeout(refCheck,500);if(first&&(DB.shots.length||DB.games.some(g=>!empty(g))))saveDB();return}
+  for(const b of N)DB.bd[b[0]]=Date.now();saveDB();setTimeout(refCheck,500);if(show&&!first)setTimeout(()=>badgeFx(N),wait);
 }
 let btT=0;function badgeFx(N){se('badge');clearTimeout(btT);const o=$('bfx');if(o)o.remove();const b=el('button');b.id='bfx';b.setAttribute('role','status');const d=el('div');d.append(el('span','','バッジを取りました'),el('b','',N[0][3]+(N.length>1?`　ほか${N.length-1}個`:'')));const IT=[...ICONS,...BANS,...TITLES].filter(x=>N.some(n=>n[0]===x[3]));if(IT.length)d.append(el('span','',`プロフィールに「${IT[0][1]}」${IT.length>1?`など${IT.length}個`:''}も増えました`));b.append(medal(N[0],true),d);b.onclick=()=>b.remove();document.body.append(b);btT=setTimeout(()=>b.remove(),4200)}
 const medal=(b,on)=>{if(on&&ART.has(b[0])){const m=el('i','medal art');m.style.backgroundImage=`url(${artUrl(b[0])})`;m.setAttribute('aria-hidden','true');return m}const m=el('i',`medal m${[...new Set(BADGES.map(x=>x[1]))].indexOf(b[1])}${on?' on':''}`,b[2]);m.setAttribute('aria-hidden','true');return m};
 function paintBadge(L){
-  const a=badgeData(),n=Object.keys(DB.bd||{}).length,A=[backBtn()],h=el('div','gh');h.append(el('span','','取ったバッジ'),el('b','',`${n}/${BADGES.length}`));A.push(h);
-  for(const c of new Set(BADGES.map(b=>b[1]))){A.push(el('h2','',c));const g=el('div','bg');for(const b of BADGES.filter(b=>b[1]===c)){const on=!!(DB.bd||{})[b[0]],[v,q]=b[4](a),x=el('div',on?'on':'');x.append(medal(b,on),el('b','',b[3]),el('span','',on?`${new Date(DB.bd[b[0]]).getMonth()+1}/${new Date(DB.bd[b[0]]).getDate()}`:q>1?`いま ${v}/${q}`:'まだ'));g.append(x)}A.push(g)}
+  const a=badgeData(),n=Object.keys(DB.bd||{}).length,A=[backBtn()],h=el('div','gh');h.append(el('span','','取ったバッジ'),el('b','',`${n}/${BADGES.length}`));A.push(h,el('p','note','取ったバッジを押すと、シェアできます。'));
+  for(const c of new Set(BADGES.map(b=>b[1]))){A.push(el('h2','',c));if(c==='紹介'){const b=el('button','sub mob',`友だちを紹介する（紹介した人数：${S.rcn||0}人）`);b.append(el('i','','›'));b.onclick=()=>go('ref');A.push(b)}const g=el('div','bg');for(const b of BADGES.filter(b=>b[1]===c)){const on=!!(DB.bd||{})[b[0]],[v,q]=b[4](a),x=el(on?'button':'div',on?'on':'');if(on)x.onclick=()=>shBadge(b);x.append(medal(b,on),el('b','',b[3]),el('span','',on?`${new Date(DB.bd[b[0]]).getMonth()+1}/${new Date(DB.bd[b[0]]).getDate()}`:q>1?`いま ${v}/${q}`:'まだ'));g.append(x)}A.push(g)}
   A.push(el('p','note','カメラで測った投球だけを数えます。スコアの手入力と過去の動画は数えません。点数のバッジは、8割以上をカメラで測ったゲームが対象です。「？」が付いた本数は、直すまで数えません。'));L.replaceChildren(...A);
 }
 
@@ -1919,7 +1926,7 @@ function when(t){const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${h
 let logV='shots',shown2=60;
 function shotRow(i,s){
   const r=el('div','item'),a=el('button'),x=el('button','del','消す'),h=s.hand,q=s.arrowOk?boardNo(s.arrowB,h):'－';
-  a.append(el('span','k',`${q} → ${boardNo(outer(s),h)} → ${s.impact?boardNo(s.entryB,h):'－'}`),el('b','',s.impact?`${Math.round(s.speed)} km/h`:'－ km/h'),el('span','',`${hm(s.t)}${s.rpm?`・${s.rpm}rpm`:''}${s.v===2?'・対面の相手':s.v===2?'・対面の相手':s.v?'・過去の動画':''}${s.bn?`・${s.bn}`:''}`));const j=judge(s);const jt=[j&&(j.k==='out'&&!s.gt?'当たらず':j.t),s.pd!=null&&`${s.pd}本${s.pq?'？':''}`].filter(Boolean).join('・');if(jt)a.append(el('span',`tag j-${j?j.k:'out'}`,jt));
+  a.append(el('span','k',`${q} → ${boardNo(outer(s),h)} → ${s.impact?boardNo(s.entryB,h):'－'}`),el('b','',s.impact?`${Math.round(s.speed)} km/h`:'－ km/h'),el('span','',`${hm(s.t)}${s.rpm?`・${s.rpm}rpm`:''}${s.v===2?'・対面の相手':s.v?'・過去の動画':''}${s.bn?`・${s.bn}`:''}`));const j=judge(s);const jt=[j&&(j.k==='out'&&!s.gt?'当たらず':j.t),s.pd!=null&&`${s.pd}本${s.pq?'？':''}`].filter(Boolean).join('・');if(jt)a.append(el('span',`tag j-${j?j.k:'out'}`,jt));
   a.onclick=()=>go('top',{ids:[s.id]});x.setAttribute('aria-label',`${hm(s.t)}の投球を消す`);
   x.onclick=()=>{if(!confirm(`${when(s.t)} の投球を消しますか？元には戻せません。`))return;DB.shots=DB.shots.filter(y=>y.id!==s.id);if(shotNow&&shotNow.id===s.id){shotNow=null;if(state==='done'&&!blob)state='ready'}saveDB();refresh();paintLog()};
   r.append(a,x);return r;
@@ -1978,7 +1985,7 @@ $('restore').onchange=async e=>{
 };
 if(navigator.storage&&navigator.storage.persist&&DB.shots.length)navigator.storage.persist().catch(()=>{});
 theme();paintMs();fillNums($('n0'),null);paintInst();checkBadges(false);
-render(0);vsBoot();fsAsk();
+render(0);refBoot();vsBoot();fsAsk();
 </script>
 </body>
 </html>
