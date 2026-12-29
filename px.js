@@ -29,23 +29,28 @@ async function pxGot(id,v,g0){
   try{await pxDb.put(x,v&&v.b)}catch(e){toast('保存できませんでした。スマホの空きを確かめてください',4500);if(pxOn())next();return}
   if(PX!==k)return;k.n++;pxPaint();pxAsk(x,id,v&&v.b,async(r)=>{
     if(id){await Promise.race([redoQ,pause(6000)]);const z=byId(id);if(z&&r)r.fin=structuredClone(pxShot(z));if(r)try{await pxDb.put(r)}catch(e){}DB.shots=DB.shots.filter(y=>y.id!==id);refresh()}
-    if(PX===k){k.two=!!(r&&r.ans&&r.ans.ball===1&&r.ans.left&&r.ans.left.length);next()}})}
+    if(PX===k){k.two=!!(r&&r.ans&&r.ans.ball===1&&r.ans.left&&r.ans.left.length);k.pm=k.two?r.ans.left.reduce((m,n)=>m|bit(n),0):0;next()}})}
 /* 正しい答えを入れる紙 */
 const pxTxt=a=>!a?'答えなし':a.none?'投げていない':[a.gut?'ガター':a.left?a.left.length?`${a.left.join('・')}番が残った`:a.ball===2?'スペア':'ストライク':'',a.sp?`${a.sp}km/h`:'',a.a?`スパット${a.a}枚`:'',a.b?`ピン${a.b}枚`:''].filter(Boolean).join('　')||'答えなし';
+/* アプリが数えた残りピン。1投目の答えが分かっていれば、それを元に数える */
+function pxGuess(x,two,pm){
+  if(!x.found)return null;if(x.fin&&x.fin.gt)return{gut:true,left:null};const e=x.pins;if(!e||!e.cols)return null;
+  const z=left(e.cols,two?pm||(e.before?left(e.before,ALL,e.bb).m:ALL):ALL,e.bk,x.fin&&x.fin.impact?x.fin.entryB:null),L=[];for(let k=1;k<=10;k++)if(z.m&bit(k))L.push(k);return{gut:false,left:L,q:z.q||!e.sure}}
 function pxAsk(x,id,b,done){
-  const o=el('div'),d=el('div'),A=x.ans||{ball:PX&&PX.two?2:1},bye=[];let left=A.left?new Set(A.left):null,gut=!!A.gut,two=A.ball===2,r=x;o.id='sheet';d.className='pxs';d.setAttribute('role','dialog');d.setAttribute('aria-label','正しい答え');o.append(d);document.body.append(o);ovl(()=>{bye.forEach(f=>f());o.remove();done(r)});
-  d.append(el('h3','',x.found?'正しい答え':'カメラが見つけられませんでした'),el('p','note',x.found?'分かる所だけでOKです。':'この動画も役に立ちます。分かる所だけ入れてください。'));
+  const o=el('div'),d=el('div'),pm=PX&&PX.two?PX.pm:0,b2=!!(x.pins&&x.pins.before&&!x.pins.before.every(Boolean)),A=x.ans||{ball:PX&&PX.two||b2?2:1},bye=[];let two=A.ball===2,gs=x.ans?null:pxGuess(x,two,pm),left=A.left?new Set(A.left):gs&&gs.left?new Set(gs.left):null,gut=!!A.gut||!!(gs&&gs.gut),r=x,mine=!!x.ans;o.id='sheet';d.className='pxs';d.setAttribute('role','dialog');d.setAttribute('aria-label','正しい答え');o.append(d);document.body.append(o);ovl(()=>{bye.forEach(f=>f());o.remove();done(r)});
+  d.append(el('h3','',x.found?'正しい答え':'カメラが見つけられませんでした'),el('p','note',gs?'アプリの答えです。違う時だけ、下で直してください。':x.found?'本数が分かりませんでした。残ったピンを押してください。':'この動画も役に立ちます。分かる所だけ入れてください。'));
   if(id&&OV.get(id))d.append(pinPic(id));else if(b){const v=el('video'),u=URL.createObjectURL(b);v.src=u;v.controls=v.muted=v.playsInline=true;bye.push(()=>{v.removeAttribute('src');v.load();URL.revokeObjectURL(u)});d.append(v)}
   const sg=el('div'),st=el('p','pxt'),T=el('div','pt'),F=el('div','pxf'),I={};
-  const paint=()=>{sg.replaceChildren(segOf([['1','1投目'],['2','2投目']],two?'2':'1',v=>{two=v==='2';paint()},'何投目か'));st.textContent=gut?'ガター':!left?'残ったピンを押す（まだ入れていません）':left.size?`${[...left].sort((a,b)=>a-b).join('・')}番が残った`:two?'スペア':'ストライク';for(const q of T.querySelectorAll('[data-k]'))q.setAttribute('aria-pressed',!!(left&&left.has(+q.dataset.k)));sl.textContent=two?'スペア':'ストライク';sl.setAttribute('aria-pressed',!!(left&&!left.size));sr.setAttribute('aria-pressed',gut)};
-  for(const L of[[7,8,9,10],[4,5,6],[2,3],[1]]){const w=el('div');for(const k of L){const q=el('button','',k);q.dataset.k=k;q.setAttribute('aria-label',`${k}番ピン`);q.onclick=()=>{gut=false;left=left||new Set();left.has(k)?left.delete(k):left.add(k);if(!left.size)left=null;paint()};w.append(q)}T.append(w)}
-  const sl=el('button','sub sl',''),sr=el('button','sub sr','ガター');sl.onclick=()=>{gut=false;left=left&&!left.size?null:new Set();paint()};sr.onclick=()=>{gut=!gut;left=null;paint()};T.append(sl,sr);
+  const paint=()=>{sg.replaceChildren(segOf([['1','1投目'],['2','2投目']],two?'2':'1',v=>{two=v==='2';if(gs&&!mine){gs=pxGuess(x,two,pm);if(gs){left=gs.left?new Set(gs.left):null;gut=gs.gut}}paint()},'何投目か'));st.textContent=gut?'ガター':!left?'残ったピンを押す（まだ入れていません）':left.size?`${[...left].sort((a,b)=>a-b).join('・')}番が残った`+(two?'':`（${10-left.size}本）`):two?'スペア':'ストライク';if(gs&&!mine&&gs.q&&!gut)st.textContent+='　？';ok.textContent=gs&&!mine?'合っている':'残す';for(const q of T.querySelectorAll('[data-k]'))q.setAttribute('aria-pressed',!!(left&&left.has(+q.dataset.k)));sl.textContent=two?'スペア':'ストライク';sl.setAttribute('aria-pressed',!!(left&&!left.size));sr.setAttribute('aria-pressed',gut)};
+  for(const L of[[7,8,9,10],[4,5,6],[2,3],[1]]){const w=el('div');for(const k of L){const q=el('button','',k);q.dataset.k=k;q.setAttribute('aria-label',`${k}番ピン`);q.onclick=()=>{mine=true;gut=false;left=left||new Set();left.has(k)?left.delete(k):left.add(k);if(!left.size)left=null;paint()};w.append(q)}T.append(w)}
+  const sl=el('button','sub sl',''),sr=el('button','sub sr','ガター');sl.onclick=()=>{mine=true;gut=false;left=left&&!left.size?null:new Set();paint()};sr.onclick=()=>{mine=true;gut=!gut;left=null;paint()};T.append(sl,sr);
   for(const[k,t]of[['sp','球速 km/h'],['a','スパット 枚'],['b','ピン手前 枚']]){const l=el('label','',t),i=el('input');i.inputMode='decimal';i.autocomplete='off';i.value=A[k]??'';l.append(i);F.append(l);I[k]=i}
   const ml=el('label','','メモ（なくてもOK）'),mi=el('input');mi.maxLength=100;mi.autocomplete='off';mi.value=A.memo||'';ml.append(mi);
   const ok=el('button','big','残す'),no=el('button','sub','投げていないのに反応した'),x2=el('button','sub','この投球は残さない'),end=async z=>{ok.disabled=true;r=z;try{z?await pxDb.put(z):await pxDb.del(x.id)}catch(e){toast('保存できませんでした',3000)}history.back()};
-  ok.onclick=()=>{const a={ball:two?2:1};if(gut)a.gut=true;else if(left)a.left=[...left].sort((p,q)=>p-q);for(const[k,lo,hi,t]of[['sp',5,70,'球速'],['a',1,39,'スパットの枚数'],['b',1,39,'ピン手前の枚数']]){const s=I[k].value.normalize('NFKC').trim();if(!s)continue;const n=parseFloat(s);if(!(n>=lo&&n<=hi)){toast(`${t}は${lo}〜${hi}で入れてください`,3000);I[k].focus();return}a[k]=n}if(mi.value.trim())a.memo=mi.value.trim();end({...x,ans:a})};
+  ok.onclick=()=>{const a={ball:two?2:1};if(gs&&!mine)a.same=true;if(gut)a.gut=true;else if(left)a.left=[...left].sort((p,q)=>p-q);for(const[k,lo,hi,t]of[['sp',5,70,'球速'],['a',1,39,'スパットの枚数'],['b',1,39,'ピン手前の枚数']]){const s=I[k].value.normalize('NFKC').trim();if(!s)continue;const n=parseFloat(s);if(!(n>=lo&&n<=hi)){toast(`${t}は${lo}〜${hi}で入れてください`,3000);I[k].focus();return}a[k]=n}if(mi.value.trim())a.memo=mi.value.trim();end({...x,ans:a})};
   no.hidden=!x.found;no.onclick=()=>end({...x,ans:{none:true}});x2.onclick=()=>end(null);
-  d.append(sg,st,T,F,ml,ok,no,x2);paint()}
+  const de=el('details','card'),su=el('summary','','球速や枚数も入れる（なくてもOK）');de.append(su,F,ml);de.open=!!(A.sp||A.a||A.b||A.memo);
+  d.append(sg,st,T,ok,de,no,x2);paint()}
 /* 圧縮なしのzip */
 const pxCrc=(()=>{const T=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?3988292384^c>>>1:c>>>1;T[i]=c}return u=>{let c=-1;for(let i=0;i<u.length;i++)c=T[(c^u[i])&255]^c>>>8;return(c^-1)>>>0}})();
 async function pxZip(L){ // L=[[名前,Blob]]
