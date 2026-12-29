@@ -12,7 +12,7 @@ const RPN=20,RPK=[
   {k:'an',t:'入射角',u:'度',dg:1,dir:0,d:'平均。大きいほど良い、とは限りません'}];
 const rpAvg=(L,n)=>L.length>=n?L.reduce((a,b)=>a+b,0)/L.length:null,rpM0=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),1).getTime()},rpMv=(t,n)=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth()+n,1).getTime()},rpKey=t=>{const d=new Date(t);return`${d.getFullYear()}-${d.getMonth()+1}`};
 const rpOne=()=>{const no=new Set();for(const g of DB.games)for(const F of g.f)F.forEach((b,n)=>{if(b.id&&!fresh(F,n))no.add(b.id)});const L=DB.shots.filter(s=>!s.v&&!no.has(s.id));return L.length?L.filter(s=>s.hand===L[0].hand):[]};
-const rpSpat=s=>s.gt||s.arrowOk===false?null:s.arrowB,rpSpd=s=>s.impact&&!s.gt?s.speed:null;
+const rpSpat=s=>s.gt||s.arrowOk===false?null:s.arrowB,rpSpd=s=>s.impact&&!s.gt&&!s.part?s.speed:null;
 function rpSd(L,f,mx){let q=0,n=0;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],x=f(a),y=f(b);if(x==null||y==null||a.ball!==b.ball||day(a.t)!==day(b.t))continue;const d=Math.abs(x-y);if(d>mx)continue;q+=d*d;n++}return n>=8?Math.sqrt(q/n/2):null}
 function rpCalc(m){
   const e=rpMv(m,1),inM=t=>t>=m&&t<e,L=rpOne().filter(s=>inM(s.t)).sort((a,b)=>a.t-b.t),J=L.map(judge).filter(Boolean),T=tally(DB.games.filter(g=>inM(g.t))),v={};

@@ -239,6 +239,7 @@ button.shb{display:flex;align-items:center;justify-content:center;gap:9px}.shb s
 #help,#shop,#ask,#ref,#rank{flex-direction:column;padding:8px 14px 0}#sheet.fsa{z-index:20;align-items:center;padding:14px}#sheet.fsa>div{border-radius:18px;border:2px solid var(--vio)}#sheet.fsa .sub{min-height:66px}
 .dot{position:relative}.dot:after{content:"";position:absolute;right:4px;top:4px;width:13px;height:13px;border-radius:50%;background:#ff3b5c;border:2px solid #fff}.are{border-left:4px solid var(--up);padding:2px 0 2px 10px;margin:8px 0}.are p{margin:2px 0;white-space:pre-wrap}
 .pcand .sub{display:flex;flex-direction:column;align-items:center;padding:6px 2px}.pcand svg{width:100%;max-width:132px}.lgt{flex:none}
+.nums dd small.half{display:block;font-size:11px;line-height:1.1;margin:0}
 </style>
 </head>
 <body>
@@ -259,7 +260,7 @@ button.shb{display:flex;align-items:center;justify-content:center;gap:9px}.shb s
     <div id="recmark" hidden>0:00</div>
     <button id="turn" hidden></button><div id="turn2" role="group" aria-label="投げる人" hidden></div>
     <canvas id="resClip" role="img" aria-label="線つき動画。押すと大きく見られます" hidden></canvas><p id="resWait" hidden></p><button id="kae" hidden></button>
-    <div id="msg"><p id="msgText">レーンを映すために、カメラを使います。</p><progress id="bar" max="1" value="0" hidden></progress><button class="big" id="camOn">カメラを始める</button><button class="sub" id="pickFile">過去の動画を分析する</button><button class="sub inst" hidden>ホーム画面に入れる</button><button class="sub" id="cancel" hidden>中止</button></div>
+    <div id="msg"><p id="msgText">レーンを映すために、カメラを使います。</p><progress id="bar" max="1" value="0" hidden></progress><button class="big" id="camOn">カメラを始める</button><button class="sub" id="camPos">置き場所の図</button><button class="sub" id="pickFile">過去の動画を分析する</button><button class="sub inst" hidden>ホーム画面に入れる</button><button class="sub" id="cancel" hidden>中止</button></div>
   </div></div>
   <div id="btl" hidden><div class="bth"><span id="btT" hidden></span><span id="btSt" hidden></span></div><div id="btRows"></div><div class="duo bto"><div class="lbox"><canvas id="opLane" role="img" aria-label="相手の上空図"></canvas></div><div id="opX"></div></div></div>
   <dl class="nums" id="n0"></dl><div class="eval"><button id="vsBar" hidden></button><button id="msBar" hidden></button><div id="resJ"></div><button id="resP"></button></div></div>
@@ -299,30 +300,30 @@ button.shb{display:flex;align-items:center;justify-content:center;gap:9px}.shb s
 </div>
 
 <div id="work" hidden><p id="workText"></p><canvas id="workCv"></canvas><progress id="workBar" max="1" value="0"></progress><button class="sub" id="workNo">中止</button></div>
-<script src="kit.js?v=170"></script>
-<script src="mp4fix.js?v=170"></script>
-<script src="clip.js?v=170"></script>
-<script src="snd.js?v=170"></script>
-<script src="decode.js?v=170"></script>
-<script src="sim.js?v=170"></script>
-<script src="simse.js?v=170"></script>
-<script src="sim3d.js?v=170"></script>
-<script src="oil.js?v=170"></script>
-<script src="cloud.js?v=170"></script>
-<script src="prof.js?v=170"></script>
-<script src="moshi.js?v=170"></script>
-<script src="rep.js?v=170"></script>
-<script src="plan.js?v=170"></script>
-<script src="vs.js?v=170"></script>
-<script src="lv.js?v=170"></script>
-<script src="rank.js?v=170"></script>
-<script src="btl.js?v=170"></script>
-<script src="f2.js?v=170"></script>
-<script src="share.js?v=170"></script>
-<script src="px.js?v=170"></script>
+<script src="kit.js?v=171"></script>
+<script src="mp4fix.js?v=171"></script>
+<script src="clip.js?v=171"></script>
+<script src="snd.js?v=171"></script>
+<script src="decode.js?v=171"></script>
+<script src="sim.js?v=171"></script>
+<script src="simse.js?v=171"></script>
+<script src="sim3d.js?v=171"></script>
+<script src="oil.js?v=171"></script>
+<script src="cloud.js?v=171"></script>
+<script src="prof.js?v=171"></script>
+<script src="moshi.js?v=171"></script>
+<script src="rep.js?v=171"></script>
+<script src="plan.js?v=171"></script>
+<script src="vs.js?v=171"></script>
+<script src="lv.js?v=171"></script>
+<script src="rank.js?v=171"></script>
+<script src="btl.js?v=171"></script>
+<script src="f2.js?v=171"></script>
+<script src="share.js?v=171"></script>
+<script src="px.js?v=171"></script>
 <script>
 'use strict';
-const VERSION='1.7.0';
+const VERSION='1.7.1';
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
 const DEF={fl:[.22,.68],fr:[.78,.68],bl:[.43,.50],br:[.57,.50]};   // 手前左右・奥左右（映像に対する割合）
@@ -334,7 +335,7 @@ const BF=[['name','名前'],['cover','カバーストック'],['core','コア'],
 function clean(o){ // 読み込んだものは、形が正しいものだけを使う
   const d={n:0,shots:[],balls:[],games:[],mg:2};if(!o||typeof o!=='object')return d;
   for(const s of Array.isArray(o.shots)?o.shots:[])if(s&&num(s.t,1e12,1e14)&&num(s.speed,5,70)&&num(s.arrowB,-2,42)&&num(s.entryB,-2,42)&&Array.isArray(s.p)&&(s.p.length>4||!s.p.length&&num(s.ob,-2,42))&&s.p.length<200&&s.p.every(q=>Array.isArray(q)&&num(q[0],0,20)&&num(q[1],0,70)&&num(q[2],-2,42)))
-    d.shots.push({id:txt(s.id,40)||String(s.t),n:num(s.n,1,1e6)?s.n:0,t:s.t,speed:s.speed,arrowB:s.arrowB,arrowOk:s.arrowOk!==false,entryB:s.entryB,impact:!!s.impact,ruler:s.ruler!==false,p:s.p.map(q=>q.slice(0,3)),v:s.v===2?2:s.v?1:0,o:s.o?1:0,rpm:num(s.rpm,0,700)?Math.round(s.rpm):null,gt:s.gt===1||s.gt===2?s.gt:0,bk:Array.isArray(s.bk)&&s.bk.length===2&&s.bk.every(v=>num(v,1,39))?s.bk:null,gf:num(s.gf,0,62)?s.gf:null,ld:num(s.ld,0,30)?s.ld:null,tk:Array.isArray(s.tk)&&s.tk.length===3&&s.tk.every(v=>num(v,1,39))?s.tk:null,oil:txt(s.oil,40),ob:num(s.ob,-2,42)?s.ob:null,an:num(s.an,0,90)?s.an:null,pd:num(s.pd,0,10)?s.pd:null,pq:!!s.pq,hand:s.hand==='left'?'left':'right',ball:txt(s.ball,40),bn:txt(s.bn)});
+    d.shots.push({id:txt(s.id,40)||String(s.t),n:num(s.n,1,1e6)?s.n:0,t:s.t,speed:s.speed,arrowB:s.arrowB,arrowOk:s.arrowOk!==false,entryB:s.entryB,impact:!!s.impact,part:s.part?1:0,ruler:s.ruler!==false,p:s.p.map(q=>q.slice(0,3)),v:s.v===2?2:s.v?1:0,o:s.o?1:0,rpm:num(s.rpm,0,700)?Math.round(s.rpm):null,gt:s.gt===1||s.gt===2?s.gt:0,bk:Array.isArray(s.bk)&&s.bk.length===2&&s.bk.every(v=>num(v,1,39))?s.bk:null,gf:num(s.gf,0,62)?s.gf:null,ld:num(s.ld,0,30)?s.ld:null,tk:Array.isArray(s.tk)&&s.tk.length===3&&s.tk.every(v=>num(v,1,39))?s.tk:null,oil:txt(s.oil,40),ob:num(s.ob,-2,42)?s.ob:null,an:num(s.an,0,90)?s.an:null,pd:num(s.pd,0,10)?s.pd:null,pq:!!s.pq,hand:s.hand==='left'?'left':'right',ball:txt(s.ball,40),bn:txt(s.bn)});
   for(const b of Array.isArray(o.balls)?o.balls:[])if(b&&txt(b.id,40)&&txt(b.name)){const x={id:txt(b.id,40)};for(const[k]of BF)x[k]=txt(b[k]);if(typeof b.img==='string'&&b.img.length<80000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.img))x.img=b.img;if(x.img&&typeof b.org==='string'&&b.org.length<160000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.org))x.org=b.org;if(x.org&&Array.isArray(b.cr)&&b.cr.length===3&&b.cr.every(v=>num(v,0,1)))x.cr=b.cr.slice();d.balls.push(x)}
   d.oils=(Array.isArray(o.oils)?o.oils:[]).filter(q=>q&&txt(q.id,40)&&typeof q.g==='string'&&/^[0-9a-f]{2340}$/.test(q.g)).slice(0,40).map(q=>({id:txt(q.id,40),name:txt(q.name,40)||'オイル',g:q.g,...(num(q.len,15,60)?{len:q.len}:{}),...(num(q.vol,3,80)?{vol:q.vol}:{}),...(Array.isArray(q.tb)&&q.tb.length&&q.tb.length<40&&q.tb.every(r=>Array.isArray(r)&&r.length===6&&/^[fr]$/.test(r[0])&&r.slice(1).every(v=>num(v,0,60)))?{tb:q.tb.map(r=>r.slice()),ub:num(q.ub,5,200)?q.ub:50}:{})}));
   for(const g of Array.isArray(o.games)?o.games.slice(0,6000):[])if(g&&num(g.t,1e12,1e14)&&Array.isArray(g.f)&&g.f.length===10&&g.f.every(F=>Array.isArray(F)&&F.length<4&&F.every(b=>b&&num(b.l,0,1023)&&b.l%1===0)))
@@ -528,7 +529,7 @@ async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;se
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=170');
+  if(worker)return worker;worker=new Worker('analyze.js?v=171');
   worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
@@ -660,7 +661,7 @@ function openFeed(V,g,max,lag,on,live=false){
    長い動画は、先にとびとびに見て、投げた所の前後だけをくわしく見る。使えない時は false を返す */
 async function runFile(blob,g,o){
   const alive=o.alive||(()=>true),M=await openMp4(blob);if(!M||!alive())return false;const B=feedBox(M.W,M.H,g,125000),{w,h}=B,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
-  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=170');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
+  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=171');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
   W.onmessage=({data:m})=>{if(m.type==='can'){yuv=m.yuv;can&&can()}else if(m.type==='did'){pend--;if(m.s)sh.push([m.t,m.s[0]*B.k/M.W,m.s[1]*B.k/M.H]);for(const e of m.ev)emit(e)}else if(m.type==='ended'){for(const e of m.ev)emit(e);ended&&ended()}else if(m.type==='error')bad=new Error(m.message)};W.onerror=()=>bad=new Error('worker');
   await Promise.race([new Promise(r=>can=r),pause(3000)]);   // 途中で絵の取り出し方が変わらないようにする
   const emit=e=>{if(e.type==='shot'){got++;if(e.mem)mem=e.mem;e.ov=B.over(e,sh)}if(alive())o.on(e)},run=async segs=>{const all=segs.reduce((s,q)=>s+Math.min(M.dur,q[1])-q[0],0);let past=0;
@@ -674,8 +675,8 @@ let redoQ=Promise.resolve();
 function redo(id,blob,ov,g,mem){
   redoQ=redoQ.then(async()=>{const a=ov.start-ov.base,b=ov.hit-ov.base;if(!byId(id)||!(b>a)||document.hidden)return;let e=null;
     const ok=await runFile(blob,g,{span:[Math.max(0,b-4.8),b+1.2],mem,alive:()=>!!byId(id)&&state!=='busy',on:q=>{if(q.type==='shot'&&!q.gutter&&Math.abs(q.hit-b)<.6)e=q}}),s=byId(id);
-    if(!ok||!e||!s||s.gt||!e.impact)return;const n=s.entryB,far=Math.abs(e.speed-s.speed)>2.5||Math.abs(e.arrowB-s.arrowB)>3||(s.impact&&Math.abs(e.entryB-n)>4.5);if(far)return;   // すぐ出した結果と大きくちがう時は、使わない
-    const R=(v,d)=>+v.toFixed(d);upd(id,{speed:R(e.speed,2),arrowB:R(e.arrowB,2),arrowOk:e.arrowOk!==false,entryB:R(e.entryB,2),impact:true,ruler:!!e.ruler,p:e.p.filter((_,i)=>i%2===0||i===e.p.length-1),ld:e.land??s.ld??null});trimLane();saveDB();
+    if(!ok||!e||!s||s.gt||!e.impact)return;const n=s.entryB,far=Math.abs(e.speed-s.speed)>2.5||(!s.part&&!e.part&&Math.abs(e.arrowB-s.arrowB)>3)||(s.impact&&Math.abs(e.entryB-n)>4.5);if(far)return;   // すぐ出した結果と大きくちがう時は、使わない
+    const R=(v,d)=>+v.toFixed(d);upd(id,{part:e.part?1:0,speed:R(e.speed,2),arrowB:R(e.arrowB,2),arrowOk:e.arrowOk!==false,entryB:R(e.entryB,2),impact:true,ruler:!!e.ruler,p:e.p.filter((_,i)=>i%2===0||i===e.p.length-1),ld:e.land??s.ld??null});trimLane();saveDB();
     Object.assign(ov,{path:e.ov.path,g:e.ov.g,sh:e.ov.sh,start:e.start,hit:e.hit,base:0,out:null});ov.rg.clear();ov.rp=0;refresh();kaeCheck(id);if(RV&&RV.id===id){RV.stop();RV=null}for(const c of CARDS)if(c.id===id){c.stop();c.fill();if(c.vis)c.play()}
     if(shotNow&&shotNow.id===id){shotNow=SHOTS.find(x=>x.id===id)||shotNow;if(!$('cam').hidden){fillCur();if(state==='done')$('tip').textContent='録画の全部のコマで計算し直しました。'}syncRes()}
   }).catch(()=>{});
@@ -685,10 +686,10 @@ function addShot(r,v=0){
   if(!v&&pxOn())v=3;
   const fb=!v&&f2B();if(fb)v=2;
   const b=DB.balls.find(x=>x.id===S.ball),R=(v,d)=>+v.toFixed(d),t=Date.now();
-  DB.shots.unshift({id:`${t}-${Math.random().toString(36).slice(2,7)}`,n:v===3?0:++DB.n,t,speed:R(r.speed,2),arrowB:R(r.arrowB,2),arrowOk:r.arrowOk!==false,entryB:R(r.entryB,2),impact:!!r.impact,ruler:!!r.ruler,v,p:r.p.filter((_,i)=>i%2===0||i===r.p.length-1),hand:fb?S.f2.hd:S.hand,ball:b&&!fb?b.id:'',bn:fb?S.f2.n:b?b.name:'',rpm:r.gutter?0:null,gt:r.gutter||0,gf:r.fell??null,ld:r.land??null,pd:r.gutter?0:null,tk:!v&&msT()?[msT().a,msT().b,S.ms.w]:null,bk:!v&&!r.gutter&&(BK=bestNow())?[boardNo(BK.arrowB,BK.hand),boardNo(outer(BK),BK.hand)]:null,oil:oilOf(v===1?vOil:S.oil)?v===1?vOil:S.oil:''});trimLane();
+  DB.shots.unshift({id:`${t}-${Math.random().toString(36).slice(2,7)}`,n:v===3?0:++DB.n,t,speed:R(r.speed,2),arrowB:R(r.arrowB,2),arrowOk:r.arrowOk!==false,entryB:R(r.entryB,2),impact:!!r.impact,part:r.part?1:0,ruler:!!r.ruler,v,p:r.p.filter((_,i)=>i%2===0||i===r.p.length-1),hand:fb?S.f2.hd:S.hand,ball:b&&!fb?b.id:'',bn:fb?S.f2.n:b?b.name:'',rpm:r.gutter?0:null,gt:r.gutter||0,gf:r.fell??null,ld:r.land??null,pd:r.gutter?0:null,tk:!v&&msT()?[msT().a,msT().b,S.ms.w]:null,bk:!v&&!r.gutter&&(BK=bestNow())?[boardNo(BK.arrowB,BK.hand),boardNo(outer(BK),BK.hand)]:null,oil:oilOf(v===1?vOil:S.oil)?v===1?vOil:S.oil:''});trimLane();
   if(r.mem&&r.key)LM={key:r.key,mem:r.mem};
   if(fb){S.f2.ids.push(DB.shots[0].id);save(1)}prune();saveDB();refresh();
-  if(r.ov){OV.set(DB.shots[0].id,r.ov);trimOV()}return SHOTS[0]}
+  if(r.ov){if(r.part)r.ov.rd=true;OV.set(DB.shots[0].id,r.ov);trimOV()}return SHOTS[0]}
 
 /* 撮りながら分析 */
 let LB=null,clipOn=false,trail=[],trailAt=0,F0=null,LM=null;                      // LM＝同じ位置で撮る次の投球へ引き継ぐもの
@@ -867,11 +868,11 @@ const advOf=w=>Plan.paid()?w.adv:w.adv.slice(0,1);
 function paintJudge(box,s){
   const j=judge(s),w=why(s),t=el('b','jt',j?j.t:'判定なし'),x=tgtText(s)||bkText(s),A=[t];t.style.setProperty('--jc',JC[j?j.k:'out']);box.className='judge';if(x)A.push(el('p','jk',x));
   A.push(el('p','jh','原因'),el('p','jp',w.one));const mr=el('i','','くわしく ›');A.at(-2).append(mr);if(w.adv&&w.adv.length){const o=el('ol','ja'),v=advOf(w);for(const a of v)o.append(el('li','',a));A.push(el('p','jh','アドバイス'),o)}
-  box.replaceChildren(...A);box.setAttribute('role','button');box.tabIndex=0;box.onclick=()=>{if(state!=='rec'||ST.v!=='cam')whySheet(byId(s.id)||s)};
+  if(s.part)A.splice(1,0,el('p','jk','手前が体に隠れたので、見えた所だけ測りました。球速は後半の速さです。'));box.replaceChildren(...A);box.setAttribute('role','button');box.tabIndex=0;box.onclick=()=>{if(state!=='rec'||ST.v!=='cam')whySheet(byId(s.id)||s)};
 }
 /* 安定度：平均と、ふだんのばらつき（標準偏差） */
 function steady(){
-  const h0=DB.shots.find(s=>!s.v),h=h0&&h0.hand,L=DB.shots.filter(s=>!s.v&&!s.gt&&s.hand===h).slice(0,10),R=[['球速',' km/h',s=>s.impact?s.speed:null],['RPM',' rpm',s=>s.rpm||null],['スパット','枚目',s=>s.arrowOk===false?null:h==='left'?39-s.arrowB:s.arrowB],['一番外','枚目',s=>h==='left'?39-outer(s):outer(s)],['ピン手前','枚目',s=>known(s)?h==='left'?39-s.entryB:s.entryB:null]];
+  const h0=DB.shots.find(s=>!s.v),h=h0&&h0.hand,L=DB.shots.filter(s=>!s.v&&!s.gt&&s.hand===h).slice(0,10),R=[['球速',' km/h',s=>s.impact&&!s.part?s.speed:null],['RPM',' rpm',s=>s.rpm||null],['スパット','枚目',s=>s.arrowOk===false?null:h==='left'?39-s.arrowB:s.arrowB],['一番外','枚目',s=>s.part?null:h==='left'?39-outer(s):outer(s)],['ピン手前','枚目',s=>known(s)?h==='left'?39-s.entryB:s.entryB:null]];
   if(L.length<3)return null;
   const box=el('div','steady'),T=el('table'),H=el('thead'),B=el('tbody'),tr=el('tr');tr.append(el('th','',`直近${L.length}投`),el('th','','平均'),el('th','','ばらつき'));H.append(tr);
   for(const[n,u,f]of R){const v=L.map(f).filter(x=>x!=null),r=el('tr');r.append(el('th','',n));if(v.length<3)r.append(el('td','',`－${u}`),el('td','','－'));
@@ -881,7 +882,7 @@ function steady(){
 function numbers(s){
   const hit=s.sample||s.impact;
   const an=angle(s),lm=num(s.ld,0,30)?s.ld*.3048:null;
-  return{S:hit?`${s.speed.toFixed(2)}<small> km/h</small>`:ng('km/h'),R:s.rpm?`${s.rpm}<small> rpm</small>`:ng('rpm'),T:s.rpm&&hit&&s.speed?`${(s.rpm/60*18.29/(s.speed/3.6)).toFixed(1)}<small> 回転</small>`:ng('回転'),A:s.arrowOk===false?ng('枚目'):mai(boardNo(s.arrowB,s.hand)),O:s.gt?'G<small> 溝</small>':mai(boardNo(outer(s),s.hand)),E:hit?mai(boardNo(s.entryB,s.hand))+(s.ruler===false?'<small>（目安）</small>':''):ng('枚目'),G:an==null?ng('度'):`${an.toFixed(1)}<small> 度</small>`,L:lm==null||s.id==='sim'?ng('m'):`${lm.toFixed(2)}<small> m</small>`};
+  return{S:hit?`${s.speed.toFixed(2)}<small${s.part?' class="half"':''}> km/h${s.part?'（後半）':''}</small>`:ng('km/h'),R:s.rpm?`${s.rpm}<small> rpm</small>`:s.part?'－<small> rpm</small>':ng('rpm'),T:s.rpm&&hit&&s.speed?`${(s.rpm/60*18.29/(s.speed/3.6)).toFixed(1)}<small> 回転</small>`:ng('回転'),A:s.arrowOk===false?ng('枚目'):mai(boardNo(s.arrowB,s.hand)),O:s.gt?'G<small> 溝</small>':s.part?ng('枚目'):mai(boardNo(outer(s),s.hand)),E:hit?mai(boardNo(s.entryB,s.hand))+(s.ruler===false?'<small>（目安）</small>':''):ng('枚目'),G:an==null?ng('度'):`${an.toFixed(1)}<small> 度</small>`,L:lm==null||s.id==='sim'?ng('m'):`${lm.toFixed(2)}<small> m</small>`};
 }
 function drawLane(time,cv,p,mini=false,hand='right',prev=null,shot=null,oil=shot?oilOf(shot.oil):null,p2=null){
   const w=cv.w0||cv.clientWidth,h=cv.h0||cv.clientHeight,r=cv.r0||devicePixelRatio||1;if(!w||!h)return;
@@ -909,7 +910,7 @@ function drawLane(time,cv,p,mini=false,hand='right',prev=null,shot=null,oil=shot
   const e=pts[pts.length-1];c.beginPath();c.arc(...e,mini?6:10,0,7);c.fillStyle=TL.l1;c.fill();c.shadowBlur=0;c.strokeStyle='#fff';c.lineWidth=3;c.stroke();
   // 印：▲スパット、●一番外（通りすぎたら出す）
   if(shot&&!mini){const d=pts.length,at=(ft)=>{for(let i=1;i<p.length;i++)if(p[i][1]>=ft){const a=p[i-1],b=p[i],k=(ft-a[1])/(b[1]-a[1]||1);return{t:a[0]+(b[0]-a[0])*k,b:a[2]+(b[2]-a[2])*k,f:ft}}return null};
-    const o=outer(shot),gi=shot.gt?p.findIndex(z=>z[2]<0||z[2]>39):-1,q=shot.gt?p[gi]:p.find(z=>z[2]===o),M=[];if(shot.arrowOk!==false){const a=at(15);if(a)M.push({...a,b:shot.arrowB,n:boardNo(shot.arrowB,hand),k:'a'})}if(q)M.push({t:q[0],b:q[2],f:q[1],n:shot.gt?'G':boardNo(o,hand),k:'b'});
+    const o=outer(shot),gi=shot.gt?p.findIndex(z=>z[2]<0||z[2]>39):-1,q=shot.gt?p[gi]:p.find(z=>z[2]===o),M=[];if(shot.arrowOk!==false){const a=at(15);if(a)M.push({...a,b:shot.arrowB,n:boardNo(shot.arrowB,hand),k:'a'})}if(q&&!shot.part)M.push({t:q[0],b:q[2],f:q[1],n:shot.gt?'G':boardNo(o,hand),k:'b'});
     const cR=cv.r1||1;c.font=`800 ${17*cR}px system-ui,sans-serif`;c.textBaseline='middle';
     for(const m of M)if(m.t<=time){const x=X(m.b),y=Y(m.f),tw=c.measureText(m.n).width,bw=tw+16*cR,bh=26*cR,lx=x-bw-15*cR<1?x+15*cR:x-bw-15*cR;
       const mc=m.k==='a'?TL.ma:TL.mb;c.fillStyle=TL.lb;c.beginPath();c.roundRect?c.roundRect(lx,y-bh/2,bw,bh,8*cR):c.rect(lx,y-bh/2,bw,bh);c.fill();c.strokeStyle=mc;c.lineWidth=1.5*cR;c.stroke();c.fillStyle=mc;c.textAlign='center';c.fillText(m.n,lx+bw/2,y+1);
@@ -1131,7 +1132,7 @@ function rgGrab(v,o,t){ // ボールだけを、32×32の小さな白黒画像�
   const r=.1024*(g.wb+(g.wf-g.wb)*(y-g.yb)/(g.yf-g.yb))*W;if(!(r>5))return;rcx.drawImage(v,(x+sh[1])*W-r,(y+sh[2])*H-2*r,2*r,2*r,0,0,32,32);const d=rcx.getImageData(0,0,32,32).data,G=new Float32Array(1024);for(let i=0;i<1024;i++)G[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;o.rg.set(k,{t:T,g:G});
 }
 async function rpmEnd(id,o){ // 1回流し終わるたびに調べる。3回で決まらなければ「出せない」とする
-  if(o.rd||o.rb)return;o.rp=(o.rp||0)+1;const F=[...o.rg.values()];if(F.length<14){if(o.rp>=3){o.rd=true;o.rg.clear();done(0)}return}
+  if(o.rd||o.rb||byId(id)?.part)return;o.rp=(o.rp||0)+1;const F=[...o.rg.values()];if(F.length<14){if(o.rp>=3){o.rd=true;o.rg.clear();done(0)}return}
   o.rb=true;const n=await rpmAsk(F);o.rb=false;if(n||o.rp>=4){o.rd=true;o.rg.clear();done(n||0)}
   function done(n){upd(id,{rpm:n});saveDB();refill(id)}
 }
@@ -1142,14 +1143,31 @@ function rpmHelp(){
   const t=el('button','big','テープを貼る位置を見る');t.onclick=()=>go('tape');const b=el('button','sub','閉じる');b.onclick=()=>history.back();d.append(t,b);o.append(d);o.onclick=e=>{if(e.target===o)history.back()};document.body.append(o);ovl(()=>o.remove());
 }
 
+/* ---------- カメラの置き場所の図（上から見たところ） ---------- */
+function camPic(am,L){
+  const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" style="fill:${f}"/>`,lane=x=>`<rect x="${x}" y="8" width="56" height="92" style="fill:var(--panel2);stroke:var(--mute)"/>`,tx=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--ink);font-size:13px">${t}</text>`;
+  const xs=am?[82,182]:[132],side=L?-1:1,cam=am?(L?90:230):160+side*46;
+  const who=xs.map(x=>C(x+28-side*11,118,10,'var(--mute)')+C(x+28+side*10,112,6,'var(--cyan)')).join('');
+  const bx=am?70:102,bw=am?180:116,line=xs.map(x=>`<path d="M${cam} 160L${x+28+side*10} 112" style="stroke:#ff8a4c;stroke-width:1.5;stroke-dasharray:4 3"/>`).join('');
+  return`<svg viewBox="0 0 320 188" role="img" aria-label="${am?'アメリカン':'ヨーロピアン'}・${L?'左':'右'}投げの置き場所。自分の席の中で、球の側の端">${xs.map(lane).join('')}${xs.map(x=>tx(x+28,24,am?(x<100?'左':'右'):'ピン')).join('')}<rect x="${bx}" y="136" width="${bw}" height="44" rx="6" style="fill:none;stroke:var(--mute);stroke-dasharray:5 4"/>${tx(160,176,'自分の席')}${who}${line}${C(cam,160,9,'#ff8a4c')}</svg>`;
+}
+function camGuide(){
+  const o=el('div'),d=el('div'),L=S.hand==='left',a=L?'左':'右';o.id='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-label','カメラの置き場所');
+  d.innerHTML=`<h2>カメラの置き場所（${a}投げ）</h2><p><b>自分の席の後ろで、${a}の端に寄せる</b></p><p class="note">橙＝カメラ　青＝球　灰＝投げる人</p>
+<p><b>ヨーロピアン</b>（スマホは縦）</p>${camPic(0,L)}<p><b>アメリカン</b>（準備中。横向きの予定）</p>${camPic(1,L)}
+<ul><li>胸くらいの高さで十分です。</li><li>寄せられない時は真ん中でも大丈夫です。体に隠れた所の数字は「－」になることがあります。</li><li>アプローチや通路には置かないでください。</li><li>撮ってよいか、置く場所は、お店に確かめてください。</li></ul>`;
+  const b=el('button','sub','閉じる');b.onclick=()=>history.back();d.append(b);o.append(d);o.onclick=e=>{if(e.target===o)history.back()};document.body.append(o);ovl(()=>o.remove());
+}
+$('camPos').onclick=camGuide;
+
 /* ---------- 2投をくらべる ---------- */
 let cmpA=0;
 function paintCmp(){
   const L=$('cmpList'),A=DB.shots.filter(s=>s.p.length&&!s.v&&s.t>=Plan.cut());cancelAnimationFrame(cmpA);if(A.length<2){L.replaceChildren(el('p','note','カメラで測った投球が2つになると、くらべられます。過去の動画は入りません。'));return}
   const a=byId(ST.a)||A[0];let b=byId(ST.b);if(!b||b===a)b=A.find((s,i)=>s!==a&&A.indexOf(a)<i)||A.find(s=>s!==a);
-  const pick=(v,k,c)=>{const l=el('label',`ck ${c}`,k==='a'?'A':'B'),s=el('select');for(const q of A.slice(0,200)){const o=el('option','',`${when(q.t)}　${q.impact?Math.round(q.speed)+'km/h':'－km/h'}　${boardNo(q.arrowB,q.hand)}→${boardNo(outer(q),q.hand)}→${q.impact?boardNo(q.entryB,q.hand):'－'}${q.v?'（動画）':''}`);o.value=q.id;s.append(o)}s.value=v.id;s.onchange=()=>{ST={...ST,a:a.id,b:b.id,[k]:s.value};history.replaceState({...ST,d:DEP},'');paintCmp()};l.append(s);return l};
+  const pick=(v,k,c)=>{const l=el('label',`ck ${c}`,k==='a'?'A':'B'),s=el('select');for(const q of A.slice(0,200)){const o=el('option','',`${when(q.t)}　${q.impact?Math.round(q.speed)+'km/h':'－km/h'}　${q.part?'－':boardNo(q.arrowB,q.hand)}→${q.part?'－':boardNo(outer(q),q.hand)}→${q.impact?boardNo(q.entryB,q.hand):'－'}${q.v?'（動画）':''}`);o.value=q.id;s.append(o)}s.value=v.id;s.onchange=()=>{ST={...ST,a:a.id,b:b.id,[k]:s.value};history.replaceState({...ST,d:DEP},'');paintCmp()};l.append(s);return l};
   const cv=el('canvas','cmpc'),T=el('table','rows'),hd=el('tr'),go2=el('button','sub','もう一度流す'),W=s=>`${s.rpm||'－'} rpm`,B=(v,s)=>`${boardNo(v,s.hand)}枚目`,ag=s=>{const x=angle(s);return x==null?'－度':`${Math.round(x)}度`};
-  hd.append(el('th','',''),el('td','ca','A'),el('td','cb','B'));T.append(hd);for(const[k,f]of[['球速',s=>s.impact?`${s.speed.toFixed(1)} km/h`:'－ km/h'],['RPM',W],['▲スパット',s=>s.arrowOk===false?'－枚目':B(s.arrowB,s)],['●一番外',s=>B(outer(s),s)],['ピン手前',s=>s.impact?B(s.entryB,s):'－枚目'],['入射角',ag],['判定',s=>{const j=judge(s);return j?j.t:'－'}],['倒れた本数',s=>s.pd==null?'－':`${s.pd}本`]]){const r=el('tr');r.append(el('th','',k),el('td','',f(a)),el('td','',f(b)));T.append(r)}
+  hd.append(el('th','',''),el('td','ca','A'),el('td','cb','B'));T.append(hd);for(const[k,f]of[['球速',s=>s.impact?`${s.speed.toFixed(1)} km/h`:'－ km/h'],['RPM',W],['▲スパット',s=>s.arrowOk===false?'－枚目':B(s.arrowB,s)],['●一番外',s=>s.part?'－枚目':B(outer(s),s)],['ピン手前',s=>s.impact?B(s.entryB,s):'－枚目'],['入射角',ag],['判定',s=>{const j=judge(s);return j?j.t:'－'}],['倒れた本数',s=>s.pd==null?'－':`${s.pd}本`]]){const r=el('tr');r.append(el('th','',k),el('td','',f(a)),el('td','',f(b)));T.append(r)}
   const c=el('div','card');c.append(T);L.replaceChildren(pick(a,'a','ca'),pick(b,'b','cb'),cv,go2,c,el('p','note','ボールが見え始めた時をそろえて、同時に流しています。'));
   const end=Math.max(a.p.at(-1)[0],b.p.at(-1)[0]),run=()=>{cancelAnimationFrame(cmpA);let s=0;const f=n=>{if(!cv.isConnected)return;s=s||n;const t=(n-s)/1000;drawLane(t,cv,a.p,false,a.hand,null,null,oilOf(a.oil),b.p);if(t<end+.05)cmpA=requestAnimationFrame(f)};cmpA=requestAnimationFrame(f)};go2.onclick=run;run();
 }
@@ -1185,9 +1203,9 @@ function band(c,P,X,w,on){ // 幅つきの帯。X＝[枚数,フィート]→画�
   const L=P.map(q=>X(q[1]-w-.5,q[0])),R=P.map(q=>X(q[1]+w+.5,q[0])),M=P.map(q=>X(q[1],q[0]));c.save();c.lineJoin=c.lineCap='round';c.beginPath();L.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));for(const q of R.reverse())c.lineTo(...q);c.closePath();c.fillStyle='rgba(93,240,166,.24)';c.fill();
   for(const[col,d]of[['rgba(0,20,10,.55)',on+2],['#5df0a6',on]]){c.strokeStyle=col;c.lineWidth=d;c.setLineDash([on*4,on*3.4]);c.beginPath();M.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke()}c.restore()}
 /* 投げた球が、目標の幅に入ったか。測れなかった所があれば、判定しない（null） */
-function tgtCheck(s,g,w){const a=s.arrowOk===false?null:boardNo(s.arrowB,s.hand)-g.a,b=s.gt?null:boardNo(outer(s),s.hand)-g.b;return{a,b,A:s.gt&&a==null?false:a==null?null:Math.abs(a)<=w,B:s.gt?false:Math.abs(b)<=w}}
+function tgtCheck(s,g,w){const a=s.arrowOk===false?null:boardNo(s.arrowB,s.hand)-g.a,b=s.gt||s.part?null:boardNo(outer(s),s.hand)-g.b;return{a,b,A:s.gt&&a==null?false:a==null?null:Math.abs(a)<=w,B:s.gt?false:s.part?null:Math.abs(b)<=w}}
 const sg=v=>v===0?'ぴったり':`${v>0?'内':'外'}へ${Math.abs(v)}枚`;
-function tgtText(s){if(!s.tk)return'';const g={a:s.tk[0],b:s.tk[1]},c=tgtCheck(s,g,s.tk[2]);return`目標${c.A&&c.B?' 成功':c.A===null?'':' はずれ'}：スパット ${c.a==null?'－':sg(c.a)}・一番外 ${s.gt?'ガター':sg(c.b)}`}
+function tgtText(s){if(!s.tk||s.part)return'';const g={a:s.tk[0],b:s.tk[1]},c=tgtCheck(s,g,s.tk[2]);return`目標${c.A&&c.B?' 成功':c.A===null?'':' はずれ'}：スパット ${c.a==null?'－':sg(c.a)}・一番外 ${s.gt?'ガター':sg(c.b)}`}
 
 /* ---------- ミッション ---------- */
 const PK=s=>{const j=judge(s);return!!(j&&j.k==='pocket')},rng=L=>Math.max(...L)-Math.min(...L);
@@ -1199,7 +1217,7 @@ const MS=[
   {k:'rn',t:'続けて通す',d:'10投の中で、スパットを続けて通した数',n:10,g:1,run:1,ok:(s,c)=>c.A,st:[3,5,7]},
   {k:'pk',t:'ポケットに集める',d:'10投のうち、ポケットに入った数',n:10,ok:s=>known(s)||s.gt?PK(s):null,st:[4,6,8]},
   {k:'st',t:'ストライクをねらう',d:'10投のうち、ストライクの数',n:10,ok:s=>s.pd==null?null:s.pd===10,st:[2,4,6]},
-  {k:'sv',t:'球速をそろえる',d:'5投の、一番速い球と遅い球の差',n:5,u:'km/h',v:s=>s.impact?s.speed:null,sp:{3:[4,3,2],2:[3,2,1.5],1:[2,1.5,1]}},
+  {k:'sv',t:'球速をそろえる',d:'5投の、一番速い球と遅い球の差',n:5,u:'km/h',v:s=>s.impact&&!s.part?s.speed:null,sp:{3:[4,3,2],2:[3,2,1.5],1:[2,1.5,1]}},
   {k:'sa',t:'スパットをそろえる',d:'5投の、スパットの右と左の差',n:5,u:'枚',v:s=>s.arrowOk===false?null:s.arrowB,sp:{3:[7,5,4],2:[5,4,3],1:[4,3,2]}}];
 const MD=[[8,'銅メダル','#c98a4b'],[24,'銀メダル','#c3cede'],[48,'金メダル','#ffcf4a'],[72,'トロフィー','#8fe9ff']],msAll=()=>Object.values(DB.ms||{}).reduce((a,b)=>a+b,0),msDef=()=>S.ms&&(S.ms.pr?prDef(S.ms.pr):MS.find(m=>m.k===S.ms.k)),starT=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 /* いまの成績 → [数, ★, 表示] */
@@ -1252,7 +1270,7 @@ const wLen=f=>`${(f*.3048).toFixed(1)}m`;
 function feat(s){ // くらべるための数字
   if(s.gt)return{a:s.arrowOk===false?null:boardNo(s.arrowB,s.hand),gt:1};
   const h=s.hand,n=b=>h==='left'?39-b:b,P=s.p.filter(q=>q[1]>=11);let o=null,bf=null;if(P.length>5){let m=1e9;for(const q of P)if(n(q[2])<m){m=n(q[2]);bf=q[1]}o=m;const near=P.filter(q=>n(q[2])<m+.35);bf=near.reduce((a,q)=>a+q[1],0)/near.length}else o=n(outer(s));
-  const k=known(s);return{a:s.arrowOk===false?null:n(s.arrowB),o,bf,sp:s.impact?s.speed:null,rp:s.rpm||null,e:k?n(s.entryB):null,ld:num(s.ld,0,30)?s.ld:null,hk:k&&o!=null?n(s.entryB)-o:null,an:angle(s)}}
+  const k=known(s);if(s.part)o=bf=null;return{a:s.arrowOk===false?null:n(s.arrowB),o,bf,sp:s.impact&&!s.part?s.speed:null,rp:s.rpm||null,e:k?n(s.entryB):null,ld:num(s.ld,0,30)?s.ld:null,hk:k&&o!=null?n(s.entryB)-o:null,an:angle(s)}}
 const mid=L=>{const v=L.filter(x=>x!=null).sort((a,b)=>a-b),n=v.length;return n?n%2?v[n>>1]:(v[n/2-1]+v[n/2])/2:null};
 /* くらべる相手：同じ手の、それまでの良い球（ポケット）10投の真ん中の値。スパットと一番外は、目標があればそちら */
 function refOf(s){
@@ -1379,7 +1397,7 @@ function bestNow(ex){if(S.count==='off')return bestIn(new Set(DB.shots.filter(s=
 function bestFor(q){if(!q||q.v)return null;const g=DB.games.find(g=>g.f.some(F=>F.some(b=>b.id===q.id)));return g?bestIn(firstIds(g),q.hand,q.id):S.count==='off'?bestIn(new Set(DB.shots.filter(s=>!s.v&&day(s.t)===day(q.t)).map(s=>s.id)),q.hand,q.id):null}
 /* 目標ラインは、目標を使うミッションの間だけ出す */
 const msT=()=>{const m=msDef(),R=S.ms,g=tgt();return m&&m.g&&!R.done&&R.g?{...R.g,h:S.hand,p:g&&g.a===R.g.a&&g.b===R.g.b?g.p:null}:null};
-function bkText(s){if(!s.bk||s.gt)return'';const a=s.arrowOk===false?null:boardNo(s.arrowB,s.hand)-s.bk[0],b=boardNo(outer(s),s.hand)-s.bk[1];return`${a!=null&&Math.abs(a)<=1&&Math.abs(b)<=1?'一番の球と同じコース':'一番の球とくらべて'}：スパット ${a==null?'－':sg(a)}・一番外 ${sg(b)}`}
+function bkText(s){if(!s.bk||s.gt||s.part)return'';const a=s.arrowOk===false?null:boardNo(s.arrowB,s.hand)-s.bk[0],b=boardNo(outer(s),s.hand)-s.bk[1];return`${a!=null&&Math.abs(a)<=1&&Math.abs(b)<=1?'一番の球と同じコース':'一番の球とくらべて'}：スパット ${a==null?'－':sg(a)}・一番外 ${sg(b)}`}
 const loftWord=m=>m<.6?'低め':m<1.8?'ふつう':'ロフト';
 
 /* ---------- アドバイス（試す順） ---------- */
@@ -1543,7 +1561,7 @@ setInterval(async()=>{
   if(state!=='adjust'||!stream||!clip.hidden||finding||drag||plBusy||document.hidden||!video.videoWidth||OVL.length)return;plBusy=true;
   try{const s=Math.min(1,820/Math.max(video.videoWidth,video.videoHeight)),w=Math.round(video.videoWidth*s),h=Math.round(video.videoHeight*s);grab.width=w;grab.height=h;gx.drawImage(video,0,0,w,h);const buf=gx.getImageData(0,0,w,h).data.buffer,a=(await ask({type:'lane',buf,w,h},[buf])).guide;
     if(state==='adjust'&&clip.hidden){const t=sample(),c=g=>(g.bl[0]+g.br[0]+g.fl[0]+g.fr[0])/4,L=a?a.lanes.slice().sort((x,y)=>Math.abs(c(x)-c(t))-Math.abs(c(y)-c(t))):[],r=L.length?placeOf(L[0],w,h):'白い点線の形に、レーンを合わせてください';
-      plN=r?0:plN+1;const was=plOk;plOk=plN>=2||(plOk&&!r);if(plOk||r)paintPlace(plOk?`いい位置です（投げる人がレーンにかぶらないように。かぶる時は${S.hand==='left'?'左':'右'}へ）`:r);if(plOk!==was){if(plOk&&S.vib!=='off'&&navigator.vibrate)navigator.vibrate(30);draw()}}
+      plN=r?0:plN+1;const was=plOk;plOk=plN>=2||(plOk&&!r);if(plOk||r)paintPlace(plOk?`いい位置です（${S.hand==='left'?'左':'右'}に少し寄せると、体に隠れにくいです）`:r);if(plOk!==was){if(plOk&&S.vib!=='off'&&navigator.vibrate)navigator.vibrate(30);draw()}}
   }catch(e){}plBusy=false;
 },1100);
 
@@ -1634,7 +1652,7 @@ function paintSet(){
       if(!U){O.push(el('p','','ログインすると、記録がネットにも保存されます。スマホを変えても、同じ記録が使えます。'));const x=bt(Cloud.ready?'Googleでログイン':Cloud.err?'もう一度つなぐ':'準備しています…',()=>Cloud.ready?Cloud.login():(Cloud.err='',draw(),Cloud.load()),'big');x.disabled=!Cloud.ready&&!Cloud.err;er();O.push(el('p','note','いまスマホにある記録は、最初のログインの時に自動で移ります。ログインしなくても、アプリは今までどおり使えます。'),el('p','note','保存するもの：投球の数字とライン・スコア・マイボール・バッジ・設定。投球の動画は保存しません。Googleの名前とメールアドレスは、画面に出しません。'))}
       else{const c=el('div','card');c.append(el('b','','ログイン中'),el('p','',Cloud.busy?`保存しています…${Cloud.prog}`:Cloud.last?`✓ 保存しました（${when(Cloud.last)}）`:Cloud.err?'まだ保存できていません':'確かめています…'));O.push(c);er();bt('いま保存する',()=>Cloud.sync()).disabled=Cloud.busy;O.push(el('p','note','ふだんは自動で保存します。圏外で測った記録は、つながった時に保存します。'));bt('ログアウト',()=>Cloud.logout()).disabled=Cloud.busy;O.push(el('p','note','ログアウトしても、スマホの記録は残ります。'));const w=bt('ネットの記録とアカウントを消す',()=>Cloud.wipe());w.classList.add('del2');w.disabled=Cloud.busy}
       b.replaceChildren(...O);if(Cloud.head)Cloud.head()};Cloud.paint=draw;draw();Cloud.load()}
-  if(k==='shoot'){seg('撮り方','mode','manual',[['manual','毎回押す'],['auto','自動']]);A.push(el('p','note','自動は、1回押すと、終了を押すまで何投でも続けて測ります。'));seg('投げる手','hand','right',[['right','右投げ'],['left','左投げ']])}
+  if(k==='shoot'){seg('撮り方','mode','manual',[['manual','毎回押す'],['auto','自動']]);A.push(el('p','note','自動は、1回押すと、終了を押すまで何投でも続けて測ります。'));seg('投げる手','hand','right',[['right','右投げ'],['left','左投げ']]);btn('カメラの置き場所を図で見る',camGuide)}
   if(k==='ball'){sel('使うボール',DB.balls.map(b=>[b.id,b.name]),S.ball,v=>save1('ball',v));btn('マイボールを見る・登録する',()=>go('log',{lv:'balls'}));sel(isFile()?'オイル（いま開いている動画）':'オイル',(DB.oils||[]).map(o=>[o.id,o.name]),curOil(),v=>putOil(v));btn('オイル表を登録する',()=>go('oil'));btn('いまのオイルとボールの提案',()=>go('lane'));A.push(el('p','lab','RPM（回転数）'));btn('テープを貼る位置',()=>go('tape'));btn('RPMの測り方',rpmHelp)}
   if(k==='rec'){seg('上空図を保存','keep','on',[['on','全部残す'],['off','新しい3投だけ']],()=>{trimLane();saveDB();refresh()});A.push(el('p','note','「新しい3投だけ」にすると、それより前の線は消えます（元に戻せません）。球速や枚数、判定は残ります。'));seg('カメラで測った投球','count','on',[['on','スコアに入れる'],['off','入れない']]);seg('本数に自信がない時','ask','go',[['go','「？」で進む'],['stop','止まって聞く']])}
   if(k==='lang'){A.push(segOf([['ja','日本語']],'ja',()=>{},'言語'),el('p','note','いまは日本語だけです。ほかの言語は、あとから増やします。'))}
@@ -1683,7 +1701,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!
 
 /* ---------- ホーム画面に入れる ---------- */
 $('ver').textContent=`v${VERSION}`;
-if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=170','rpm.js?v=133','logo.png','art/vs.webp','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=171','rpm.js?v=133','logo.png','art/vs.webp','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage({type:'keep',v:VERSION,urls})).catch(()=>{})});
 let ask4=null;const alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const paintInst=()=>document.querySelectorAll('.inst').forEach(b=>b.hidden=alone()||!(ask4||IOS));
@@ -1979,7 +1997,7 @@ function when(t){const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${h
 let logV='shots',shown2=60;
 function shotRow(i,s){
   const r=el('div','item'),a=el('button'),x=el('button','del','消す'),h=s.hand,q=s.arrowOk?boardNo(s.arrowB,h):'－';
-  a.append(el('span','k',`${q} → ${boardNo(outer(s),h)} → ${s.impact?boardNo(s.entryB,h):'－'}`),el('b','',s.impact?`${Math.round(s.speed)} km/h`:'－ km/h'),el('span','',`${hm(s.t)}${s.rpm?`・${s.rpm}rpm`:''}${s.v===2?'・対面の相手':s.v?'・過去の動画':''}${s.bn?`・${s.bn}`:''}`));const j=judge(s);const jt=[j&&(j.k==='out'&&!s.gt?'当たらず':j.t),s.pd!=null&&`${s.pd}本${s.pq?'？':''}`].filter(Boolean).join('・');if(jt)a.append(el('span',`tag j-${j?j.k:'out'}`,jt));
+  a.append(el('span','k',`${q} → ${s.part?'－':boardNo(outer(s),h)} → ${s.impact?boardNo(s.entryB,h):'－'}`),el('b','',s.impact?`${Math.round(s.speed)} km/h`:'－ km/h'),el('span','',`${hm(s.t)}${s.rpm?`・${s.rpm}rpm`:''}${s.v===2?'・対面の相手':s.v?'・過去の動画':''}${s.bn?`・${s.bn}`:''}`));const j=judge(s);const jt=[j&&(j.k==='out'&&!s.gt?'当たらず':j.t),s.pd!=null&&`${s.pd}本${s.pq?'？':''}`].filter(Boolean).join('・');if(jt)a.append(el('span',`tag j-${j?j.k:'out'}`,jt));
   a.onclick=()=>go('top',{ids:[s.id]});x.setAttribute('aria-label',`${hm(s.t)}の投球を消す`);
   x.onclick=()=>{if(!confirm(`${when(s.t)} の投球を消しますか？元には戻せません。`))return;DB.shots=DB.shots.filter(y=>y.id!==s.id);if(shotNow&&shotNow.id===s.id){shotNow=null;if(state==='done'&&!blob)state='ready'}saveDB();refresh();paintLog()};
   r.append(a,x);return r;

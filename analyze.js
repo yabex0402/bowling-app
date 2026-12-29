@@ -76,7 +76,7 @@ class Analyzer{
     return ev;
   }
   flush(){const ev=[];if(!this.bgY){if(this.ring.length<6)return[{type:'short'}];this.background()}
-    while(this.queue.length)this.step(this.queue.shift(),ev);if(this.pend)this.finish(ev,true);if(this.gw)this.gutEnd(ev);if(this.pw)this.count(null,ev,true);return ev}
+    while(this.queue.length)this.step(this.queue.shift(),ev);if(this.pend)this.finish(ev,true);this.tail(ev,true);if(this.gw)this.gutEnd(ev);if(this.pw)this.count(null,ev,true);return ev}
   /* 手ぶれ：ピンより上の壁の模様で、最初のコマからのずれを測る */
   align(F){
     const{w,h}=this,S=20,Y=F.Y;
@@ -314,6 +314,10 @@ class Analyzer{
         const al=Math.min(1,dt/.16),u=d.u*(1-al)+al*df/dt;if(d.len>7&&(u<8||u>50))continue;   // 止まっているものは、ボールではない
         const v=d.v+(c.s-.25)*this.dt-sk*.06*this.dt-.012*Math.abs(c.b-d.b);if(v>c.v){c.v=v;c.p=d;c.len=d.len+1;c.u=u}}}
     }
+    // 体にかくれて途中から出てきた球の道すじ（いつもの道すじとは別に持つ）
+    for(const c of K){c.w=c.ft>=20&&c.ft<46&&c.b>2&&c.b<37?c.s-.25:-1e9;c.wp=null;c.wl=1;c.wu=24;
+      for(let g=H.length-1;g>=0;g--){const dt=t-H[g].t;if(dt>.25)break;for(const d of H[g].K){if(!(d.w>-1e8))continue;const df=c.ft-d.ft,ns=(c.n+d.n)*.8;if(df<14*dt-ns||df>44*dt+ns||Math.abs(c.b-d.b)>15*dt+1.2)continue;const al=Math.min(1,dt/.16),u=d.wu*(1-al)+al*df/dt;if(d.wl>5&&(u<13||u>42))continue;   // 止まっているものは、つながない
+        const v=d.w+(c.s-.25)*this.dt-.012*Math.abs(c.b-d.b);if(v>c.w){c.w=v;c.wp=d;c.wl=d.wl+1;c.wu=u}}}}
     if(this.tp!=null)this.dt=.8*this.dt+.2*clamp((t-this.tp)*30,.3,1.5);this.tp=t;
     H.push({t,K});while(H.length&&H[0].t<t-5)H.shift();
     if(this.pw)this.count(F,ev,false);else if(this.pl)this.late(F,ev);
@@ -325,10 +329,31 @@ class Analyzer{
     if(live){let a=live,k=0;while(a.p&&k<40&&live.t-a.t<.25){a=a.p;k++}const sp=(live.ft-a.ft)/(live.t-a.t||1);if(sp>10&&sp<45&&live.ft<58&&(live.ft>45?this.on>t-.4:live.b>.5&&live.b<35.8&&this.rolls(live)&&(this.on=t))&&!(this.pend&&this.pend.hit)){this.last={t,c:live};ev.push({type:'ball',t,ft:+live.ft.toFixed(2),b:+this.fix(live.b,live.ft).toFixed(2)})}}
     for(const c of K)if(c.ft>44&&c.v>1.5&&(!this.pend||c.v>this.pend.c.v)){let a=c,far=c.far;while(a.p){a=a.p;if(a.far)far=true}if(a.ft<24&&c.t-a.t>.6&&!(far&&t<(this.noFar||0))){this.pend=this.pend||{};this.pend.c=c}}
     if(this.pend)this.finish(ev,false);
+    for(const c of K)if(c.ft>50&&c.w>2&&c.wl>=14&&(!this.tc||c.w>this.tc.w))this.tc=c;
+    this.tail(ev,false);
+  }
+  /* 手前がかくれた投球：見えた所だけ測る（球速は後半・ピン手前の位置・入射角）。ピンが動いた時だけ出す */
+  tail(ev,force){
+    const e=this.te,now=this.tp;if(e&&(force||now>e.hit+1.6)){this.te=null;if(this.hitT==null||Math.abs(e.hit-this.hitT)>6){this.hitT=e.hit;this.quiet=now+1;this.pend=null;this.H=[];if(this.pw)this.count(null,ev,true);ev.push(e);this.watch(e.hit);e.mem={cal:this.cal,full:this.full}}}
+    const c=this.tc;if(!c||(!force&&now<c.t+.5))return;this.tc=null;
+    if((this.hitT!=null&&c.t<this.hitT+7)||this.te||(this.rdy!=null&&c.t-this.rdy<2))return;
+    let P=[];for(let a=c;a;a=a.wp)P.unshift(a);if(P[0].ft<20)return;
+    const t0=P[0].t,line=A=>{let W=A.map(p=>1/(.5+p.ft/20)),q=null;for(let k=0;k<4;k++){q=polyfit(A.map(p=>p.t-t0),A.map(p=>p.ft),W,1);if(!q)return null;W=A.map(p=>{const d=Math.abs(poly(q,p.t-t0)-p.ft)/(1+p.ft/22);return(d<1?1:1/(d*d*d))/(.5+p.ft/20)})}return q};
+    const q=line(P);if(!q||q[1]<13||q[1]>40)return;const est=t0+(PIN_FT-q[0])/q[1];P=P.filter(p=>p.t<=est+.02);
+    if(P.length<14||P.at(-1).ft-P[0].ft<17||P.at(-1).ft<52)return;
+    const res=median(P.map(p=>Math.abs(poly(q,p.t-t0)-p.ft)));let W=P.map(p=>Math.max(.05,p.s)),bq=null;for(let k=0;k<5;k++){bq=polyfit(P.map(p=>p.t-est),P.map(p=>p.b),W,2);if(!bq)return;W=P.map(p=>{const d=Math.abs(poly(bq,p.t-est)-p.b);return Math.max(.05,p.s)*(d<.8?1:.64/(d*d))})}
+    const br=median(P.map(p=>Math.abs(poly(bq,p.t-est)-p.b))),good=P.filter(p=>Math.abs(poly(bq,p.t-est)-p.b)<1.5).length/P.length;
+    if(res>1.2||br>.9||good<.75)return;const hit=this.impact(est,poly(bq,0));if(hit==null)return;
+    // いつもの投球と同じように、1コマずつ横位置を測り直す
+    const ts=P[0].t,dt=hit-ts,ftAt=t=>poly(q,t-t0);let bAt=t=>poly(bq,Math.min(t,P.at(-1).t+.03)-est);
+    const fine=this.refine(ftAt,bAt,ts,hit);if(fine.length>=Math.max(14,P.length*.6)){const b1=bAt;bAt=t=>{t=clamp(t,fine[0].t,fine.at(-1).t+.05);const hw=.17,A=fine.filter(p=>Math.abs(p.t-t)<hw*2.2);let W=null,s=null;for(let k=0;k<4;k++){W=A.map(p=>{const e=s?Math.abs(poly(s,p.t-t)-p.b):0;return Math.exp(-(((p.t-t)/hw)**2))*p.s*(e<.45?1:.2/(e*e))});const r=polyfit(A.map(p=>p.t-t),A.map(p=>p.b),W,A.length>=7?2:1);if(!r)break;s=r}return s?s[0]:b1(t)}}
+    const N=40,out=[],px=[];for(let i=0;i<N;i++){const t=ts+dt*i/(N-1),ft=clamp(ftAt(t),0,PIN_FT),b=bAt(t),[x,y]=this.inv(b,ft);out.push([+(t-ts).toFixed(3),+ft.toFixed(2),+clamp(this.fix(b,ft),0,39).toFixed(2)]);px.push([+t.toFixed(3),+x.toFixed(1),+y.toFixed(1)])}
+    const eB=out.at(-1)[2];if(eB<3||eB>36)return;
+    this.te={type:'shot',ok:true,part:true,speed:q[1]*1.09728,arrowB:0,arrowOk:false,entryB:eB,impact:true,ruler:!!this.cal,first:P[0].ft,p:out,px,start:ts,hit};
   }
   /* 奥まで来た投球をまとめる。ピンに当たるのを待つ */
   finish(ev,force){
-    const P=[];for(let c=this.pend.c;c;c=c.p)P.unshift(c);const now=this.tp,end=(e)=>{this.pend=null;this.H=[];this.quiet=now+1.2;if(this.hitT!=null&&(e.gutter?e.start<this.hitT+6:e.type==='miss'&&now<this.hitT+7))return;if(this.gw&&!(e.type==='shot'&&!e.gutter&&e.impact&&e.entryB>3&&e.entryB<36))return;ev.push(e);if(e.type==='shot'){if(!e.gutter)this.hitT=e.hit;this.gp=this.gw=null;this.GH=[];this.gq=e.hit+7;if(this.pw)this.count(null,ev,true);this.watch(e.hit);e.mem={cal:this.cal,full:this.full}}};
+    const P=[];for(let c=this.pend.c;c;c=c.p)P.unshift(c);const now=this.tp,end=(e)=>{this.pend=null;this.H=[];this.quiet=now+1.2;if(this.hitT!=null&&(e.gutter?e.start<this.hitT+6:e.type==='miss'&&now<this.hitT+7))return;if(this.gw&&!(e.type==='shot'&&!e.gutter&&e.impact&&e.entryB>3&&e.entryB<36))return;ev.push(e);if(e.type==='shot'){this.te=this.tc=null;if(!e.gutter)this.hitT=e.hit;this.gp=this.gw=null;this.GH=[];this.gq=e.hit+7;if(this.pw)this.count(null,ev,true);this.watch(e.hit);e.mem={cal:this.cal,full:this.full}}};
     let pt=P.map(c=>({t:c.t,ft:c.ft,b:c.b,s:c.s,x:c.x,y:c.y,r:c.r})).filter(p=>p.ft>10.5);
     // 一直線に進む点だけを残す（投げた人の手足などを、はじめに拾った分を捨てる）
     const line=(A)=>{let bst=null;for(let i=0;i<A.length;i+=2)for(let j=i+4;j<A.length;j+=3){const dt=A[j].t-A[i].t;if(dt<.35)continue;const v=(A[j].ft-A[i].ft)/dt;if(v<13||v>42)continue;let n=0;for(const p of A)if(Math.abs(A[i].ft+v*(p.t-A[i].t)-p.ft)<1.4+p.ft*.05)n++;if(!bst||n>bst.n)bst={n,v,t:A[i].t,f:A[i].ft}}return bst};
