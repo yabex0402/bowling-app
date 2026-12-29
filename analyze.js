@@ -252,9 +252,10 @@ class Analyzer{
       }
       y+=Math.max(1,r/9);
     }}
+    const cover=c=>{const I=this.I,W1=w+1,x0=clamp(Math.round(c.x-4*c.r),0,w-1),x1=clamp(Math.round(c.x+4*c.r),x0+1,w),y0=clamp(Math.round(c.y-7*c.r),0,h-1),y1=clamp(Math.round(c.y+c.r),y0+1,h);return(I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0])/((x1-x0)*(y1-y0))};
     out.sort((a,b)=>b.s-a.s);const K=[];
     for(const c of out){if(K.length>=10)break;if(K.every(k=>Math.hypot(k.x-c.x,k.y-c.y)>k.r*.7))K.push(c)}
-    for(const c of K){[c.b,c.ft]=this.map(c.x,c.y);c.n=Math.abs(this.map(c.x,c.y-1)[1]-c.ft)*1.6+.3}
+    for(const c of K){[c.b,c.ft]=this.map(c.x,c.y);c.n=Math.abs(this.map(c.x,c.y-1)[1]-c.ft)*1.6+.3;if(c.b<4||c.b>35)c.bg=cover(c)}
     return K;
   }
   /* ---------- ガター ----------
@@ -280,7 +281,7 @@ class Analyzer{
     const G=this.gp;if(!G)return false;const A=[];for(let c=G.c;c;c=c.p)A.unshift(c);let W=A.map(p=>1/(.5+p.ft/20)),q=null;for(let k=0;k<4;k++){q=polyfit(A.map(p=>p.t-A[0].t),A.map(p=>p.ft),W,1);if(!q)break;W=A.map(p=>{const e=Math.abs(poly(q,p.t-A[0].t)-p.ft)/(1+p.ft/22);return(e<1?1:1/(e*e*e))/(.5+p.ft/20)})}
     const no=()=>{this.gp=null;return false};if(!q||q[1]<8||q[1]>42)return t>G.t+.6?no():false;
     const est=A[0].t+(60-q[0])/q[1];if(t<est+.45)return false;
-    const e=median(A.map(p=>Math.abs(poly(q,p.t-A[0].t)-p.ft))),sc=A.reduce((a,p)=>a+p.s,0)/A.length,fill=A.length/Math.max(1,this.GH.filter(z=>z.t>=A[0].t&&z.t<=A.at(-1).t).length);this.gdbg={e,sc,fill,n:A.length,f0:A[0].ft,f1:A.at(-1).ft,v:q[1],ln:!!G.c.ln};
+    const e=median(A.map(p=>Math.abs(poly(q,p.t-A[0].t)-p.ft))),sc=A.reduce((a,p)=>a+p.s,0)/A.length,fill=A.length/Math.max(1,this.GH.filter(z=>z.t>=A[0].t&&z.t<=A.at(-1).t).length);this.gdbg={e,sc,fill,bgs:A.filter((_,i)=>i%Math.ceil(A.length/8)===0).map(p=>p.ft.toFixed(0)+':'+p.bg.toFixed(2)).join(' '),n:A.length,f0:A[0].ft,f1:A.at(-1).ft,v:q[1],ln:!!G.c.ln};
     if((this.rdy!=null&&A[0].t-this.rdy<(this.lag?.4:2.5)&&(!this.lag||!G.c.ln))||(!G.c.ln&&A[0].ft<9)||e>4.2||sc<.42||fill<.55||median(A.map(p=>p.bg))>.27||this.impact(est,0)!=null||this.impact(est,39)!=null)return no();
     // 落ちる前にレーンの上を転がった分が、ボールらしい速さで、溝の中の速さとつながっているか（人の動きや、隣のレーンを拾わない）
     if(q[1]<11)return no();if(G.c.ln){const Y=[];for(let c=G.c.ln;c;c=c.p)Y.unshift(c);const y=Y.filter(p=>p.t>Y.at(-1).t-.6),g=y.length>3?polyfit(y.map(p=>p.t-y[0].t),y.map(p=>p.ft),y.map(()=>1),1):null,rs=g&&median(y.map(p=>Math.abs(poly(g,p.t-y[0].t)-p.ft)));if(!g||g[1]<13||g[1]>42||rs>1.6||q[1]/g[1]<.5||q[1]/g[1]>1.7||y.at(-1).ft-y[0].ft<3)return no()}
@@ -339,6 +340,9 @@ class Analyzer{
     if(!force&&hit==null&&now<est0+.95)return;
     if(!force&&hit!=null&&now<hit+.04)return;
     const r=this.result(pt,hit);if(r.type==='miss'&&this.hidden){this.pend=null;this.noFar=now+1.5;return}   // かくれた分をつないでみたが、球ではなかった
+    // レーンの端をなぞってガターに見えた時も、すぐには決めない。体が重なっていれば、投げる人の動きとみなす
+    if(r.gutter){const B=P.filter(c=>c.bg!=null).map(c=>c.bg);if(B.length>3&&median(B)>.27){this.pend=null;this.H=[];this.quiet=now+.4;return}
+      if(!force&&!(this.hitT!=null&&r.start<this.hitT+6)){this.pend=null;this.gp=null;this.GH=[];this.gq=now+1.2;this.gw={t:now+1.3,e:{...r,mem:{cal:this.cal,full:this.full}}};return}}
     end(r);
   }
   result(pt,hit){
@@ -346,7 +350,9 @@ class Analyzer{
     const cut=hit!=null?pt.findIndex(p=>p.t>hit+.01):pt.findIndex(p=>p.ft>=57)+3;if(cut>3)pt.length=Math.min(pt.length,cut);
     this.hidden=false;if(pt.length<10)return fail('notfound');
     // 途中でかくれた球は、そのあと長くはっきり見えて、ピンに当たった時だけ使う
-    {let i=pt.length-1;while(i>0&&pt[i].t-pt[i-1].t<=.34)i--;if(i>0){this.hidden=true;const b=median(pt.slice(i).map(p=>p.b));if(hit==null||pt.length-i<14||pt.at(-1).ft-pt[i].ft<14||b<2||b>37)return fail('unsure')}else this.hidden=false}
+    {let i=pt.length-1;while(i>0&&pt[i].t-pt[i-1].t<=.34)i--;if(i>0){this.hidden=true;const b=median(pt.slice(i).map(p=>p.b));if(hit==null||pt.length-i<14||pt.at(-1).ft-pt[i].ft<14||b<2||b>37)return fail('unsure');
+      // かくれる前・あと・全体の速さが、そろっているか
+      const sl=A=>{const q=polyfit(A.map(p=>p.t-A[0].t),A.map(p=>p.ft),A.map(()=>1),1);return q?q[1]:0},v2=sl(pt.slice(i)),vm=(pt.at(-1).ft-pt[0].ft)/(pt.at(-1).t-pt[0].t),jump=(pt[i].ft-pt[i-1].ft)/(pt[i].t-pt[i-1].t);if(!(vm>v2*.82&&vm<v2*1.25&&jump>v2*.75&&jump<v2*1.6))return fail('unsure')}else this.hidden=false}
     const t0=pt[0].t,fit=(anchor)=>{let W=pt.map(p=>p.ft<13||p.ft>60?0:1/(.5+p.ft/20)),q=null;
       for(let k=0;k<4;k++){const t=pt.map(p=>p.t-t0),v=pt.map(p=>p.ft),w=W.slice();if(anchor!=null){t.push(anchor-t0);v.push(PIN_FT);w.push(.05*W.reduce((a,b)=>a+b,0)+1)}
         q=polyfit(t,v,w,anchor!=null?2:1);if(!q)return null;W=pt.map(p=>{const e=Math.abs(poly(q,p.t-t0)-p.ft)/(1+p.ft/22);return(p.ft<13||p.ft>60?0:1)/(.5+p.ft/20)*(e<1?1:1/(e*e*e))})}return q};
