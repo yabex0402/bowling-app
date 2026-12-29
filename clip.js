@@ -3,7 +3,7 @@
    o:{a,b（使う秒）,W,H,out（描くキャンバス）,paint(元の絵,秒),hold（最後に止める秒）,sound:'mic'|'se'|'off',render(長さ)→AudioBuffer,prog,alive} */
 async function fastClip(blob,o){
   if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined')return null;const M=await openMp4(blob);if(!M||!o.alive())return null;
-  let cf=null;for(const c of['avc1.64002a','avc1.640028','avc1.4d002a','avc1.42002a','avc1.42e01f']){const q={codec:c,width:o.W,height:o.H,bitrate:o.W>1300?12e6:9e6,framerate:60,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(q)).supported){cf=q;break}}catch(e){}}if(!cf)return null;
+  let cf=null;for(const c of['avc1.64002a','avc1.640028','avc1.4d002a','avc1.42002a','avc1.42e01f']){const q={codec:c,width:o.W,height:o.H,bitrate:o.W>1300?5e6:4e6,framerate:60,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(q)).supported){cf=q;break}}catch(e){}}if(!cf)return null;
   let err=null,avcC=null,E=null;const V=[];
   try{
     const k=Math.min(1,1440/Math.max(M.W,M.H)),src=document.createElement('canvas');src.width=src.videoWidth=Math.round(M.W*k/2)*2;src.height=src.videoHeight=Math.round(M.H*k/2)*2;const x=src.getContext('2d');
@@ -22,7 +22,7 @@ async function fastClip(blob,o){
 /* 計算で作った音 → 動画に入れられる形 */
 async function encodeSound(B){
   if(typeof AudioEncoder==='undefined'||typeof AudioData==='undefined')return null;const R=B.sampleRate,X=B.getChannelData(0);
-  for(const codec of['mp4a.40.2','opus']){const q={codec,sampleRate:R,numberOfChannels:1,bitrate:128000};try{if(!(await AudioEncoder.isConfigSupported(q)).supported)continue}catch(e){continue}
+  for(const codec of['mp4a.40.2','opus']){const q={codec,sampleRate:R,numberOfChannels:1,bitrate:96000};try{if(!(await AudioEncoder.isConfigSupported(q)).supported)continue}catch(e){continue}
     const S=[];let desc=null,err=null;const A=new AudioEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);S.push({data:d,d:Math.round((c.duration||(codec==='opus'?20000:1024/R*1e6))*R/1e6),k:true});const z=m&&m.decoderConfig&&m.decoderConfig.description;if(z)desc=new Uint8Array(z instanceof ArrayBuffer?z.slice(0):z.buffer.slice(z.byteOffset,z.byteOffset+z.byteLength))},error:e=>err=e});
     try{A.configure(q);for(let i=0;i<X.length;i+=9600){const d=X.slice(i,i+9600),f=new AudioData({format:'f32-planar',sampleRate:R,numberOfFrames:d.length,numberOfChannels:1,timestamp:Math.round(i/R*1e6),data:d});A.encode(f);f.close()}await A.flush()}catch(e){err=e}finally{try{A.close()}catch(e){}}
     if(err||!S.length||(codec!=='opus'&&!desc))continue;return{S,ts:R,stsd:M4.snd(codec==='opus'?'opus':'mp4a',1,R,desc),trak:M4.trak(2,R,null)}}
