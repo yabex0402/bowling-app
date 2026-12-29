@@ -35,7 +35,7 @@ class Fast{ // 1つの大きさの絵に使う置き場所を、まとめて取�
    1コマずつ受け取り、その場で計算する。frame() と flush() は、起きたことの一覧を返す。
    ready＝背景の準備ができた / ball＝転がっている位置 / shot＝1投の結果 / miss＝見えたが測れなかった */
 class Analyzer{
-  constructor(c){ // c:{w,h,guide:{fl,fr,bl,br},lag} 切り出した画像の大きさと、その中のガイド位置。lag＝先のコマまで見てから計算する秒数（動画用）
+  constructor(c){ this.bc=c.bc||null; // c:{w,h,guide:{fl,fr,bl,br},lag} 切り出した画像の大きさと、その中のガイド位置。lag＝先のコマまで見てから計算する秒数（動画用）
     Object.assign(this,c);this.lag=c.lag||0;this.cw=c.w>>1;this.ch=c.h>>1;
     const g=c.guide;const LN=[[39,0],[0,0],[39,FAR_FT],[0,FAR_FT]],PX=[g.fl,g.fr,g.bl,g.br];this.map=homography(PX,LN);this.inv=homography(LN,PX);
     const ln=(a,b)=>y=>a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]),lv=(a,b)=>x=>a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
@@ -252,6 +252,8 @@ class Analyzer{
       }
       y+=Math.max(1,r/9);
     }}
+    // 球の色を覚えている時は、近い色の候補を少し有利にする
+    if(this.bc){const[u,v]=this.bc;for(const o of out){const cx=clamp(Math.round(o.x/2),1,cw-2),cy=clamp(Math.round((o.y-o.r)/2),1,ch-2);let a=0,b=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const k=((cy+j)*cw+cx+i)*2;a+=C[k];b+=C[k+1]}const d=Math.hypot(a/9-u,b/9-v);if(d<16)o.s+=.2*(1-d/16)}}
     const cover=c=>{const I=this.I,W1=w+1,x0=clamp(Math.round(c.x-4*c.r),0,w-1),x1=clamp(Math.round(c.x+4*c.r),x0+1,w),y0=clamp(Math.round(c.y-7*c.r),0,h-1),y1=clamp(Math.round(c.y+c.r),y0+1,h);return(I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0])/((x1-x0)*(y1-y0))};
     out.sort((a,b)=>b.s-a.s);const K=[];
     for(const c of out){if(K.length>=10)break;if(K.every(k=>Math.hypot(k.x-c.x,k.y-c.y)>k.r*.7))K.push(c)}
@@ -653,7 +655,7 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
   self.onmessage=({data:m})=>{
     try{
       if(m.type==='lane')postMessage({type:'lane',id:m.id,guide:detectLane(new Uint8ClampedArray(m.buf),m.w,m.h,m.seed)});
-      else if(m.type==='init'){bye();A=new Analyzer({w:m.w,h:m.h,guide:m.guide,lag:m.lag,mem:m.mem,old:m.lag?null:OLD})}
+      else if(m.type==='init'){bye();A=new Analyzer({w:m.w,h:m.h,guide:m.guide,bc:m.bc,lag:m.lag,mem:m.mem,old:m.lag?null:OLD})}
       else if(m.type==='arrows')postMessage({type:'arrows',id:m.id,...arrowFix(m.L.map(b=>new Uint8Array(b)),m.w,m.h,m.guide)});
       else if(m.type==='drift')postMessage({type:'drift',id:m.id,d:drift(new Uint8ClampedArray(m.a),new Uint8ClampedArray(m.b),m.w,m.h)})
       else if(m.type==='frame'){const ev=A?A.frame(m.L?fromYuv(m,A.w,A.h):new Uint8ClampedArray(m.buf),m.t):[];for(const e of ev)delete e.track;postMessage({type:'did',job:m.job,ev,t:m.t,s:A?A.shift:null})}
