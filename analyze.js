@@ -35,7 +35,7 @@ class Fast{ // 1つの大きさの絵に使う置き場所を、まとめて取�
    1コマずつ受け取り、その場で計算する。frame() と flush() は、起きたことの一覧を返す。
    ready＝背景の準備ができた / ball＝転がっている位置 / shot＝1投の結果 / miss＝見えたが測れなかった */
 class Analyzer{
-  constructor(c){ this.bc=c.bc||null; // c:{w,h,guide:{fl,fr,bl,br},lag} 切り出した画像の大きさと、その中のガイド位置。lag＝先のコマまで見てから計算する秒数（動画用）
+  constructor(c){ // c:{w,h,guide:{fl,fr,bl,br},lag} 切り出した画像の大きさと、その中のガイド位置。lag＝先のコマまで見てから計算する秒数（動画用）
     Object.assign(this,c);this.lag=c.lag||0;this.cw=c.w>>1;this.ch=c.h>>1;
     const g=c.guide;const LN=[[39,0],[0,0],[39,FAR_FT],[0,FAR_FT]],PX=[g.fl,g.fr,g.bl,g.br];this.map=homography(PX,LN);this.inv=homography(LN,PX);
     const ln=(a,b)=>y=>a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]),lv=(a,b)=>x=>a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
@@ -252,8 +252,6 @@ class Analyzer{
       }
       y+=Math.max(1,r/9);
     }}
-    // 球の色を覚えている時は、近い色の候補を少し有利にする
-    if(this.bc){const[u,v]=this.bc;for(const o of out){const cx=clamp(Math.round(o.x/2),1,cw-2),cy=clamp(Math.round((o.y-o.r)/2),1,ch-2);let a=0,b=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const k=((cy+j)*cw+cx+i)*2;a+=C[k];b+=C[k+1]}const d=Math.hypot(a/9-u,b/9-v);if(d<16)o.s+=.2*(1-d/16)}}
     const cover=c=>{const I=this.I,W1=w+1,x0=clamp(Math.round(c.x-4*c.r),0,w-1),x1=clamp(Math.round(c.x+4*c.r),x0+1,w),y0=clamp(Math.round(c.y-7*c.r),0,h-1),y1=clamp(Math.round(c.y+c.r),y0+1,h);return(I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0])/((x1-x0)*(y1-y0))};
     out.sort((a,b)=>b.s-a.s);const K=[];
     for(const c of out){if(K.length>=10)break;if(K.every(k=>Math.hypot(k.x-c.x,k.y-c.y)>k.r*.7))K.push(c)}
@@ -443,8 +441,8 @@ class Analyzer{
   /* 着地：ボールが床の上にあるはずの場所より、どれだけ高く見えるかを1コマずつ測り、落ちてくる動き（放物線）と合わせて、高さが0になる瞬間を求める */
   landing(pt,t15,V){
     const{w,h,cw,ch}=this,Y1=this.bgY,C1=this.bgC,N=pt.filter(p=>p.ft>12&&p.ft<19);if(N.length<3)return null;
-    const o0=clamp(median(N.map(p=>p.ft-V*(p.t-t15)))-15,-1.5,1.5),G=t=>15+o0+V*(t-t15),bq=polyfit(N.map(p=>p.t-t15),N.map(p=>p.b),N.map(()=>1),1);if(!bq)return null;
-    const R=[];let hx=0,hh=0,miss=0,vh=0;
+    const o0=clamp(median(N.map(p=>p.ft-V*(p.t-t15)))-15,-1.5,1.5);let G=t=>15+o0+V*(t-t15);const bq=polyfit(N.map(p=>p.t-t15),N.map(p=>p.b),N.map(()=>1),1);if(!bq)return null;
+    const track=()=>{const R=[];let hx=0,hh=0,miss=0,vh=0;
     for(let i=this.keep.length-1;i>=0;i--){const F=this.keep[i];if(!F.L||F.t>t15+.03)continue;const ft=G(F.t);if(ft<-4)break;
       const[x0,y0]=this.inv(clamp(poly(bq,F.t-t15),-2,41),ft),r=.1024*(this.xr(y0)-this.xl(y0));if(y0-r*8<0&&hh>7)break;
       const D=(X,Y)=>{X|=0;Y|=0;if(X<0||Y<0||X>=w||Y>=h)return-1;const p=Y*w+X,v=F.Y[p],c=(Math.min(ch-1,Y>>1)*cw+Math.min(cw-1,X>>1))*2,lo=F.L[Y1.lo[p]],hi=F.L[Y1.hi[p]],g=F.G[Y1.hi[p]];let d=1.5*(v>hi?v-hi:v<lo?lo-v:0);for(let q=0;q<2;q++){const u=F.C[c+q],a0=(C1.lo[c+q]-128)*g+128,a1=(C1.hi[c+q]-128)*g+128;d+=1.5*(u>a1?u-a1:u<a0?a0-u:0)}return d>36?1:d/36};
@@ -452,6 +450,8 @@ class Analyzer{
       // 前のコマの高さと速さから、次の場所を予想して、そのまわりだけをさがす
       let m=[-9];const ph=hh+vh,a=Math.max(-.5,ph-1.3),b=ph+(R.length<4?1.6:1.3);for(let q=a;q<=b;q+=.15)for(let dx=hx-.6;dx<=hx+.61;dx+=.15){const v=sc(x0+dx*r,y0-r-q*r)-.03*Math.abs(dx-hx)-.02*Math.abs(q-ph);if(v>m[0])m=[v,dx,q]}
       if(m[0]<.4){if(++miss>2)break;hh+=vh;continue}miss=0;vh=clamp(.5*vh+.5*(m[2]-hh),-.9,.9);hx=m[1];hh=m[2];R.push([F.t,m[2]*.1085,m[0],F,x0+hx*r,y0-r-hh*r,r])}
+    return R};
+    const solve=R=>{
     this.fly=R;if(R.length<5)return null;const T=R.map(q=>q[0]),t0=T.at(-1),t1=T[0],lo=median(R.filter(q=>q[1]<.075).map(q=>q[1]));
     // 高さ＝u・s − ½g・s²（s＝着地までの残り時間）
     let best=null;for(let tl=t1-.02;tl>=t0+.03;tl-=.004)for(let u=.6;u<4;u+=.15){let e=0,n=0,k=0;for(const q of R){const z=tl-q[0];if(z>.3)continue;const y=z>0?Math.max(0,u*z-4.905*z*z):0;n++;e+=Math.min(.12,Math.abs(q[1]-lo-y));if(z>0&&y>.05)k++}if(k<2)continue;e/=n;if(!best||e<best.e)best={e,tl,u,k}}
@@ -462,7 +462,13 @@ class Analyzer{
       if(D.length<2)for(const q of R){const z=q[0]-best.tl;if(z<=.012||z>.036)continue;const c=this.circle(q[3],q[4],q[5],q[6]);if(c)D.push([z,this.map(c[0],c[1]+c[2])[1]-V*z-z*30])}
       D.sort((a,b)=>a[0]-b[0]);const g=G(best.tl),d=D.length?median(D.slice(0,4).map(q=>q[1])):null;this.flyFit.g=g;this.flyFit.d=d;return+Math.max(0,d!=null&&Math.abs(d-g)<4?d:g).toFixed(2)}
     // 浮いた所が無い：ファウルラインの近くまで、床の上を転がって見えていれば、その手前で着いている
-    return flat>.85&&G(t0)<1?0:null}
+    return flat>.85&&G(t0)<1?0:null};
+    // 2通りで着地を求めて、手前の方を使う（奥の速さのままだと、実際より先に着いたことになりやすい）
+    const R=track(),a=solve(R);let b=null;
+    // 手前での球の進み方を、輪郭の下の端（床に触れる所）から測り直して、もう一度追う（手前と奥で速さの見え方が違う）
+    {const Q=[];for(const q of R){const z=G(q[0]);if(z<4||z>15.5)continue;const c=this.circle(q[3],q[4],q[5],q[6]);if(c&&c[3]>.85)Q.push([q[0]-t15,this.map(c[0],c[1]+c[2])[1]])}
+      const f=Q.length>9?polyfit(Q.map(q=>q[0]),Q.map(q=>q[1]),Q.map(()=>1),1):null;if(f&&f[1]>V*.7&&f[1]<V*1.25&&Math.abs(f[0]-15)<3){G=t=>f[0]+f[1]*(t-t15);V=f[1];b=solve(track())}}
+    return a==null?b:b==null?a:Math.min(a,b)}
   /* ボールの輪郭：まわり全部で「内と外の差」が一番そろう円。背景との差と、明るさそのものの差の、はっきりした方を使う */
   circle(F,x0,y0,r){
     const{w,h,cw,ch}=this,Y1=this.bgY,C1=this.bgC,n=Math.ceil(r*2)+2,N=2*n+1,X0=Math.round(x0)-n,Z0=Math.round(y0)-n,A=new Float32Array(N*N),B=new Float32Array(N*N);
@@ -655,7 +661,7 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
   self.onmessage=({data:m})=>{
     try{
       if(m.type==='lane')postMessage({type:'lane',id:m.id,guide:detectLane(new Uint8ClampedArray(m.buf),m.w,m.h,m.seed)});
-      else if(m.type==='init'){bye();A=new Analyzer({w:m.w,h:m.h,guide:m.guide,bc:m.bc,lag:m.lag,mem:m.mem,old:m.lag?null:OLD})}
+      else if(m.type==='init'){bye();A=new Analyzer({w:m.w,h:m.h,guide:m.guide,lag:m.lag,mem:m.mem,old:m.lag?null:OLD})}
       else if(m.type==='arrows')postMessage({type:'arrows',id:m.id,...arrowFix(m.L.map(b=>new Uint8Array(b)),m.w,m.h,m.guide)});
       else if(m.type==='drift')postMessage({type:'drift',id:m.id,d:drift(new Uint8ClampedArray(m.a),new Uint8ClampedArray(m.b),m.w,m.h)})
       else if(m.type==='frame'){const ev=A?A.frame(m.L?fromYuv(m,A.w,A.h):new Uint8ClampedArray(m.buf),m.t):[];for(const e of ev)delete e.track;postMessage({type:'did',job:m.job,ev,t:m.t,s:A?A.shift:null})}

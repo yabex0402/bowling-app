@@ -21,7 +21,6 @@ button:focus-visible{outline:4px solid var(--cyan);outline-offset:2px}
 header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mute);padding:calc(6px + env(safe-area-inset-top)) 12px 4px}
 header img{height:38px;width:auto;display:block;filter:drop-shadow(0 0 8px var(--lg,#6a7cff99))}header span{font-size:calc(15px*var(--fs));font-weight:700;font-variant-numeric:tabular-nums}
 .view{flex:1;min-height:0;display:flex}
-#bcBtn{position:absolute;right:10px;top:44px;min-height:44px;padding:0 14px;border-radius:22px;background:#0a0b1cd9;color:#fff;font-weight:800;font-size:calc(15px*var(--fs));border:2px solid var(--edge);display:flex;align-items:center;gap:6px}#bcBtn[hidden]{display:none}#bcBtn i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}#zoom{position:absolute;left:10px;top:44px;display:flex;gap:6px}#zoom button{min-width:52px;min-height:44px;border-radius:22px;background:#0a0b1cd9;color:#fff;font-weight:800;font-size:calc(16px*var(--fs));border:2px solid var(--edge)}#zoom button[aria-pressed=true]{border-color:var(--cyan);background:#1b3f9e;box-shadow:var(--glow)}
 #work{position:fixed;inset:0;background:#07070ff2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;z-index:9}#work p{margin:0;max-width:20em}#work canvas{max-height:52vh;max-width:80vw;border-radius:10px}#work .sub{max-width:20em}
 /* camera */
 #cam{flex-direction:column}
@@ -255,7 +254,7 @@ button.shb{display:flex;align-items:center;justify-content:center;gap:9px}.shb s
     <video id="clip" playsinline muted preload="auto" hidden></video>
     <canvas id="guide"></canvas>
     <canvas id="loupe" width="264" height="264" hidden></canvas>
-    <p id="info" hidden></p><p id="place" role="status" hidden></p><button id="bcBtn" hidden></button>
+    <p id="info" hidden></p><p id="place" role="status" hidden></p>
     <div id="zoom" role="group" aria-label="カメラの拡大" hidden><button data-z="1">1倍</button><button data-z="2">2倍</button></div>
     <div id="recmark" hidden>0:00</div>
     <button id="turn" hidden></button><div id="turn2" role="group" aria-label="投げる人" hidden></div>
@@ -300,30 +299,30 @@ button.shb{display:flex;align-items:center;justify-content:center;gap:9px}.shb s
 </div>
 
 <div id="work" hidden><p id="workText"></p><canvas id="workCv"></canvas><progress id="workBar" max="1" value="0"></progress><button class="sub" id="workNo">中止</button></div>
-<script src="kit.js?v=172"></script>
-<script src="mp4fix.js?v=172"></script>
-<script src="clip.js?v=172"></script>
-<script src="snd.js?v=172"></script>
-<script src="decode.js?v=172"></script>
-<script src="sim.js?v=172"></script>
-<script src="simse.js?v=172"></script>
-<script src="sim3d.js?v=172"></script>
-<script src="oil.js?v=172"></script>
-<script src="cloud.js?v=172"></script>
-<script src="prof.js?v=172"></script>
-<script src="moshi.js?v=172"></script>
-<script src="rep.js?v=172"></script>
-<script src="plan.js?v=172"></script>
-<script src="vs.js?v=172"></script>
-<script src="lv.js?v=172"></script>
-<script src="rank.js?v=172"></script>
-<script src="btl.js?v=172"></script>
-<script src="f2.js?v=172"></script>
-<script src="share.js?v=172"></script>
-<script src="px.js?v=172"></script>
+<script src="kit.js?v=173"></script>
+<script src="mp4fix.js?v=173"></script>
+<script src="clip.js?v=173"></script>
+<script src="snd.js?v=173"></script>
+<script src="decode.js?v=173"></script>
+<script src="sim.js?v=173"></script>
+<script src="simse.js?v=173"></script>
+<script src="sim3d.js?v=173"></script>
+<script src="oil.js?v=173"></script>
+<script src="cloud.js?v=173"></script>
+<script src="prof.js?v=173"></script>
+<script src="moshi.js?v=173"></script>
+<script src="rep.js?v=173"></script>
+<script src="plan.js?v=173"></script>
+<script src="vs.js?v=173"></script>
+<script src="lv.js?v=173"></script>
+<script src="rank.js?v=173"></script>
+<script src="btl.js?v=173"></script>
+<script src="f2.js?v=173"></script>
+<script src="share.js?v=173"></script>
+<script src="px.js?v=173"></script>
 <script>
 'use strict';
-const VERSION='1.7.2';
+const VERSION='1.7.3';
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
 const DEF={fl:[.22,.68],fr:[.78,.68],bl:[.43,.50],br:[.57,.50]};   // 手前左右・奥左右（映像に対する割合）
@@ -439,7 +438,7 @@ function setState(s){
     else{$('tip').textContent=`撮れました（${secs}秒・${(blob.size/1e6).toFixed(1)}MB）。`+(saved?'保存を始めました。':'');m.textContent='この投球を分析';c3.textContent=saved?'次の投球へ':'保存しないで次へ'}}
   if(s==='file'){$('tip').textContent='線をレーンの板の角に合わせてください（溝は入れません）。奥の線は、ピンのすぐ手前です。';m.textContent='この線で分析';resetLanes();c3.textContent=clipFrom==='rec'?'分析をやめる':'カメラへ'}
   paintZoom();paintPlace();draw();syncRes();tnPaint();f2Paint();btPaint();pxPaint();
-  $('posBtn').hidden=s!=='adjust';picking=false;paintBc();if(s==='adjust'&&!S.camSeen)setTimeout(camFirst,400);
+  $('posBtn').hidden=s!=='adjust';if(s==='adjust'&&!S.camSeen)setTimeout(camFirst,400);
 }
 $('camOn').onclick=camOn;
 $('main').onclick=()=>{
@@ -530,7 +529,7 @@ async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;se
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=172');
+  if(worker)return worker;worker=new Worker('analyze.js?v=173');
   worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
@@ -653,7 +652,7 @@ function feedBox(W,H,g,max){
 function openFeed(V,g,max,lag,on,live=false){
   const B=feedBox(V.videoWidth,V.videoHeight,g,max),{x0,y0,x1,y1,w,h,W,H}=B;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true}),F={job:++job,pending:0,on,wake:null,fail:null,last:-1,first:null,sh:[],k:B.k,W,H,g:structuredClone(g),key:live?JSON.stringify([g,W,H,zNow]):''};
-  getWorker().postMessage({type:'init',w,h,lag,mem:live&&LM&&LM.key===F.key?LM.mem:null,guide:B.guide,bc:S.bc||null});
+  getWorker().postMessage({type:'init',w,h,lag,mem:live&&LM&&LM.key===F.key?LM.mem:null,guide:B.guide});
   F.over=e=>B.over(e,F.sh);
   F.send=t=>{if(t<=F.last)return;F.last=t;if(F.first==null)F.first=t;x.drawImage(V,x0,y0,x1-x0,y1-y0,0,0,w,h);const buf=x.getImageData(0,0,w,h).data.buffer;F.pending++;worker.postMessage({type:'frame',job:F.job,t,buf},[buf])};
   return F;
@@ -662,11 +661,11 @@ function openFeed(V,g,max,lag,on,live=false){
    長い動画は、先にとびとびに見て、投げた所の前後だけをくわしく見る。使えない時は false を返す */
 async function runFile(blob,g,o){
   const alive=o.alive||(()=>true),M=await openMp4(blob);if(!M||!alive())return false;const B=feedBox(M.W,M.H,g,125000),{w,h}=B,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
-  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=172');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
+  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=173');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
   W.onmessage=({data:m})=>{if(m.type==='can'){yuv=m.yuv;can&&can()}else if(m.type==='did'){pend--;if(m.s)sh.push([m.t,m.s[0]*B.k/M.W,m.s[1]*B.k/M.H]);for(const e of m.ev)emit(e)}else if(m.type==='ended'){for(const e of m.ev)emit(e);ended&&ended()}else if(m.type==='error')bad=new Error(m.message)};W.onerror=()=>bad=new Error('worker');
   await Promise.race([new Promise(r=>can=r),pause(3000)]);   // 途中で絵の取り出し方が変わらないようにする
   const emit=e=>{if(e.type==='shot'){got++;if(e.mem)mem=e.mem;e.ov=B.over(e,sh)}if(alive())o.on(e)},run=async segs=>{const all=segs.reduce((s,q)=>s+Math.min(M.dur,q[1])-q[0],0);let past=0;
-    for(const[a,b]of segs){sh=[];W.postMessage({type:'init',w,h,lag:1.6,mem,guide:B.guide,bc:S.bc||null});let last=-1;
+    for(const[a,b]of segs){sh=[];W.postMessage({type:'init',w,h,lag:1.6,mem,guide:B.guide});let last=-1;
       const n=await decodeRun(M,span(M,a-.02,b),(f,t)=>{if(bad)throw bad;if(t<a-.02||t>b||t-last<.0145)return;last=t;pend++;if(o.prog)o.prog((past+t-a)/all);const z=yuv&&copyFrame(f,M,[B.x0,B.y0,B.x1,B.y1]);if(z){const q=chain;return chain=z.then(async m=>{await q;W.postMessage({type:'frame',job:0,t,...m},[m.buf])})}drawFrame(x,f,M,[B.x0,B.y0,B.x1,B.y1],w,h);const d=x.getImageData(0,0,w,h).data.buffer;W.postMessage({type:'frame',job:0,t,buf:d},[d])},async()=>{while(pend>14&&!bad&&alive())await pause(3);if(bad)throw bad},alive);
       if(!alive())return;if(!n)throw new Error('empty');await chain;await new Promise((ok,no)=>{ended=ok;const k=setInterval(()=>{if(bad||!alive()){clearInterval(k);bad?no(bad):ok()}},200);const f=ended;ended=()=>{clearInterval(k);f()};W.postMessage({type:'end',id:1})});past+=Math.min(M.dur,b)-a}};
   try{await run(seg);if(!got&&!o.span&&alive()&&!(seg.length===1&&seg[0][0]===0&&seg[0][1]>=M.dur))await run([[0,M.dur+1]]);return true}catch(e){if(got)return true;return false}finally{W.terminate()}
@@ -1161,28 +1160,6 @@ function camGuide(){
 }
 $('camPos').onclick=$('posBtn').onclick=camGuide;
 function camFirst(){if(S.camSeen||state!=='adjust'||$('cam').hidden)return;if($('sheet')){setTimeout(camFirst,800);return}S.camSeen=1;save();camGuide()}
-/* ---------- 球の色を覚える（試験中）。押さなければ、分析は今までと同じ ---------- */
-let picking=false;
-const bcCss=([u,v])=>`rgb(${[128+1.403*(v-128),128-.344*(u-128)-.714*(v-128),128+1.773*(u-128)].map(n=>Math.round(Math.min(255,Math.max(0,n)))).join()})`;
-function paintBc(){
-  const b=$('bcBtn');b.hidden=state!=='adjust'&&state!=='file';if(b.hidden)return;const i=el('i');
-  if(picking)b.replaceChildren('やめる');else if(S.bc){i.style.background=bcCss(S.bc);b.replaceChildren(i,'球の色を消す')}else b.replaceChildren('球の色');
-  requestAnimationFrame(bcPos);
-}
-$('bcBtn').onclick=()=>{
-  if(picking)picking=false;else if(S.bc){delete S.bc;save();toast('球の色を消しました')}else{picking=true;toast('映像の中の、あなたの球を押してください',3500)}paintBc();
-};
-$('stage').addEventListener('pointerdown',e=>{
-  if(!picking||e.target!==$('guide'))return;e.stopPropagation();e.preventDefault();const V=shown(),q=toV(pos(e),map());picking=false;
-  if(V.videoWidth&&q[0]>0&&q[0]<1&&q[1]>0&&q[1]<1){
-    const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d',{willReadFrequently:true}),n=Math.max(4,V.videoWidth*.012);x.drawImage(V,q[0]*V.videoWidth-n/2,q[1]*V.videoHeight-n/2,n,n,0,0,8,8);
-    const d=x.getImageData(0,0,8,8).data;let r=0,g=0,bl=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];bl+=d[i+2]}r/=64;g/=64;bl/=64;
-    const y=(77*r+150*g+29*bl)/256,u=128+(bl-y)*.564,v=128+(r-y)*.713;
-    if(Math.hypot(u-128,v-128)<12)toast('黒・白・灰色に近い球は、色で見分けられません',3500);else{S.bc=[Math.round(u),Math.round(v)];save();toast('球の色を覚えました（試験中）',2500)}
-  }
-  paintBc();
-},true);
-
 /* ---------- 2投をくらべる ---------- */
 let cmpA=0;
 function paintCmp(){
@@ -1579,8 +1556,7 @@ function placeOf(g,W,H){ // ''＝いい位置。それ以外は、直し方
   if(g.fl[0]<-.03)return'カメラを少し左に向けてください';if(g.fr[0]>1.03)return'カメラを少し右に向けてください';
   if((g.fl[1]-g.bl[1])*H/m<.24)return'スマホをもう少し高くしてください';return''}
 let plN=0,plOk=false,plBusy=false;
-function paintPlace(t){const o=$('place');o.hidden=!(state==='adjust'&&stream&&clip.hidden);if(t!=null){o.textContent=t;o.classList.toggle('ok',plOk)}bcPos()}
-function bcPos(){const p=$('place');$('bcBtn').style.top=p.hidden?'':p.offsetTop+p.offsetHeight+8+'px'}
+function paintPlace(t){const o=$('place');o.hidden=!(state==='adjust'&&stream&&clip.hidden);if(t!=null){o.textContent=t;o.classList.toggle('ok',plOk)}}
 setInterval(async()=>{
   if(state!=='adjust'||!stream||!clip.hidden||finding||drag||plBusy||document.hidden||!video.videoWidth||OVL.length)return;plBusy=true;
   try{const s=Math.min(1,820/Math.max(video.videoWidth,video.videoHeight)),w=Math.round(video.videoWidth*s),h=Math.round(video.videoHeight*s);grab.width=w;grab.height=h;gx.drawImage(video,0,0,w,h);const buf=gx.getImageData(0,0,w,h).data.buffer,a=(await ask({type:'lane',buf,w,h},[buf])).guide;
@@ -1725,7 +1701,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!
 
 /* ---------- ホーム画面に入れる ---------- */
 $('ver').textContent=`v${VERSION}`;
-if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=172','rpm.js?v=133','logo.png','art/vs.webp','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=173','rpm.js?v=133','logo.png','art/vs.webp','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage({type:'keep',v:VERSION,urls})).catch(()=>{})});
 let ask4=null;const alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const paintInst=()=>document.querySelectorAll('.inst').forEach(b=>b.hidden=alone()||!(ask4||IOS));
