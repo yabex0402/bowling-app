@@ -299,30 +299,30 @@ button.shb{display:flex;align-items:center;justify-content:center;gap:9px}.shb s
 </div>
 
 <div id="work" hidden><p id="workText"></p><canvas id="workCv"></canvas><progress id="workBar" max="1" value="0"></progress><button class="sub" id="workNo">中止</button></div>
-<script src="kit.js?v=173"></script>
-<script src="mp4fix.js?v=173"></script>
-<script src="clip.js?v=173"></script>
-<script src="snd.js?v=173"></script>
-<script src="decode.js?v=173"></script>
-<script src="sim.js?v=173"></script>
-<script src="simse.js?v=173"></script>
-<script src="sim3d.js?v=173"></script>
-<script src="oil.js?v=173"></script>
-<script src="cloud.js?v=173"></script>
-<script src="prof.js?v=173"></script>
-<script src="moshi.js?v=173"></script>
-<script src="rep.js?v=173"></script>
-<script src="plan.js?v=173"></script>
-<script src="vs.js?v=173"></script>
-<script src="lv.js?v=173"></script>
-<script src="rank.js?v=173"></script>
-<script src="btl.js?v=173"></script>
-<script src="f2.js?v=173"></script>
-<script src="share.js?v=173"></script>
-<script src="px.js?v=173"></script>
+<script src="kit.js?v=174"></script>
+<script src="mp4fix.js?v=174"></script>
+<script src="clip.js?v=174"></script>
+<script src="snd.js?v=174"></script>
+<script src="decode.js?v=174"></script>
+<script src="sim.js?v=174"></script>
+<script src="simse.js?v=174"></script>
+<script src="sim3d.js?v=174"></script>
+<script src="oil.js?v=174"></script>
+<script src="cloud.js?v=174"></script>
+<script src="prof.js?v=174"></script>
+<script src="moshi.js?v=174"></script>
+<script src="rep.js?v=174"></script>
+<script src="plan.js?v=174"></script>
+<script src="vs.js?v=174"></script>
+<script src="lv.js?v=174"></script>
+<script src="rank.js?v=174"></script>
+<script src="btl.js?v=174"></script>
+<script src="f2.js?v=174"></script>
+<script src="share.js?v=174"></script>
+<script src="px.js?v=174"></script>
 <script>
 'use strict';
-const VERSION='1.7.3';
+const VERSION='1.7.4';
 const $=id=>document.getElementById(id);
 const KEY='bowl-proto-1';
 const DEF={fl:[.22,.68],fr:[.78,.68],bl:[.43,.50],br:[.57,.50]};   // 手前左右・奥左右（映像に対する割合）
@@ -529,7 +529,7 @@ async function saveVideo(){if(blob&&await saveFile(blob,fileName)){saved=true;se
 /* ---------- 動画の分析 ---------- */
 let worker=null;const wait=new Map();
 function getWorker(){
-  if(worker)return worker;worker=new Worker('analyze.js?v=173');
+  if(worker)return worker;worker=new Worker('analyze.js?v=174');
   worker.onmessage=({data:m})=>{if(m.type==='did'){if(feed&&m.job===feed.job){feed.pending--;const F=feed;if(m.s){F.sh.push([m.t,m.s[0]*F.k/F.W,m.s[1]*F.k/F.H]);if(F.sh.length>1600)F.sh.splice(0,400)}for(const e of m.ev)F.on(e);if(feed&&feed.wake)feed.wake()}return}if(m.type==='error'&&m.job&&feed&&feed.job===m.job){feed.fail&&feed.fail();return}const w=wait.get(m.id);if(!w)return;if(m.type==='progress')return w.progress&&w.progress(m.p);wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
   worker.onerror=()=>{for(const w of wait.values())w.no(new Error('worker'));wait.clear();worker=null};
   return worker;
@@ -575,10 +575,19 @@ function sameRow(L,W,H){
     let s=0,c=0;for(const e of E){const d=Math.abs(e.a[0]+e.u*(y-e.a[1])-x)/w;if(d<.2){s+=1-d*3;c++}}if(!V||s>V.s)V={x,y,s,c}}
   // ファウルラインは、3つ以上がそろう高さがある時だけ、それに合わせる（外れたレーンが多い時は、さわらない）
   let yn=null,nb=0;for(const a of R){const G=R.filter(b=>Math.abs(near(b)-near(a))<w*.15);if(G.length>nb){nb=G.length;yn=md(G.map(near))}}if(nb<Math.max(3,R.length/2))yn=null;
+  // 片方の縁だけが体で曲がっている時は、もっと細かく直す。「集まる点」は、そのレーンを除いた、まわりの縁だけで求める
+  const vp=own=>{const F=E.filter(e=>e.q!==own),off=(e,p)=>Math.abs(e.a[0]+e.u*(p.y-e.a[1])-p.x)/w;let B=null;for(const m of F)for(const n of F){if(n.q===m.q||Math.abs(m.u-n.u)<.05)continue;const y=(n.a[0]-m.a[0]+m.u*m.a[1]-n.u*n.a[1])/(m.u-n.u),p={x:m.a[0]+m.u*(y-m.a[1]),y};if(!(y<yf-w*.3&&y>yf-w*5))continue;
+      let s=0;for(const e of F){const d=off(e,p);if(d<.2)s+=1-d*3}if(!B||s>B.s){p.s=s;B=p}}
+    if(!B)return null;for(let k=0;k<3;k++){let A=0,H=0,C=0,D=0,G=0;for(const e of F){const d=off(e,B);if(d>=.12)continue;const g=1-d*6,c=e.a[0]-e.u*e.a[1];A+=g;H-=g*e.u;C+=g*e.u*e.u;D+=g*c;G-=g*c*e.u}const det=A*C-H*H;if(det<=1e-9)break;const x=(D*C-H*G)/det,y=(A*G-H*D)/det;if(!(y<yf-w*.3&&y>yf-w*5))break;B.x=x;B.y=y}
+    const N=F.filter(e=>off(e,B)<.07);return N.length>=3&&new Set(N.map(e=>e.q)).size>=2?B:null};
   return P.filter(q=>R.includes(q)).map(q=>{const o={bl:q.bl,br:q.br};for(const[f,b]of[['fl','bl'],['fr','br']]){let u=(q[f][0]-q[b][0])/(q[f][1]-q[b][1]);
       if(V&&V.c>=4){const uv=(q[b][0]-V.x)/(q[b][1]-V.y);if(Math.abs(q[b][0]+u*(V.y-q[b][1])-V.x)>w*.2)u=uv}
       // ファウルラインは手前へだけ直す。縁は内側へだけ直す（人が重なると、線は奥で止まるか、外へ広がる）
       const y=yn!=null&&yn-q[f][1]>w*.35?yn:q[f][1],x0=q[b][0]+(q[f][0]-q[b][0])/(q[f][1]-q[b][1])*(y-q[b][1]),x1=q[b][0]+u*(y-q[b][1]);o[f]=[(f==='fl'?x1>x0:x1<x0)?x1:x0,y]}
+    // 片側が中くらいにずれた時は（大きすぎる時は自信がないので直さない）、正しい側の縁と、まわりから求めた奥行きで、レーン幅を割り出して角を決める
+    const Q=vp(q);if(Q){const uo=(f,b)=>(o[f][0]-q[b][0])/(o[f][1]-q[b][1]),gap=(f,b)=>(uo(f,b)-(q[b][0]-Q.x)/(q[b][1]-Q.y))*(o[f][1]-q[b][1])/w,
+        fix=(f,b,gf,gb)=>{const X=q[gb][0]+uo(gf,gb)*(Q.y-q[gb][1]);o[f]=[q[b][0]+(q[b][0]-X)/(q[b][1]-Q.y)*(o[f][1]-q[b][1]),o[f][1]]},l=gap('fl','bl'),r=gap('fr','br');
+      if(l<-.25&&l>-.5&&Math.abs(r)<.22&&-l>Math.abs(r)*2)fix('fl','bl','fr','br');else if(r>.25&&r<.5&&Math.abs(l)<.22&&r>Math.abs(l)*2)fix('fr','br','fl','bl')}
     const n={};for(const k in o)n[k]=[o[k][0]/W,o[k][1]/H];return n});
 }
 /* 線を自動で合わせる。見つからなければ、線は動かさない */
@@ -661,7 +670,7 @@ function openFeed(V,g,max,lag,on,live=false){
    長い動画は、先にとびとびに見て、投げた所の前後だけをくわしく見る。使えない時は false を返す */
 async function runFile(blob,g,o){
   const alive=o.alive||(()=>true),M=await openMp4(blob);if(!M||!alive())return false;const B=feedBox(M.W,M.H,g,125000),{w,h}=B,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
-  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=173');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
+  let seg=o.span?[o.span]:await findThrows(M,B.P,alive);const W=new Worker('analyze.js?v=174');let can=null,yuv=false,chain=Promise.resolve(),pend=0,bad=null,ended=null,sh=[],got=0,mem=o.mem||null;
   W.onmessage=({data:m})=>{if(m.type==='can'){yuv=m.yuv;can&&can()}else if(m.type==='did'){pend--;if(m.s)sh.push([m.t,m.s[0]*B.k/M.W,m.s[1]*B.k/M.H]);for(const e of m.ev)emit(e)}else if(m.type==='ended'){for(const e of m.ev)emit(e);ended&&ended()}else if(m.type==='error')bad=new Error(m.message)};W.onerror=()=>bad=new Error('worker');
   await Promise.race([new Promise(r=>can=r),pause(3000)]);   // 途中で絵の取り出し方が変わらないようにする
   const emit=e=>{if(e.type==='shot'){got++;if(e.mem)mem=e.mem;e.ov=B.over(e,sh)}if(alive())o.on(e)},run=async segs=>{const all=segs.reduce((s,q)=>s+Math.min(M.dur,q[1])-q[0],0);let past=0;
@@ -1701,7 +1710,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!
 
 /* ---------- ホーム画面に入れる ---------- */
 $('ver').textContent=`v${VERSION}`;
-if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=173','rpm.js?v=133','logo.png','art/vs.webp','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>{const urls=[...[...document.scripts].map(x=>x.getAttribute('src')).filter(Boolean),'analyze.js?v=174','rpm.js?v=133','logo.png','art/vs.webp','icon-192.png','icon-180.png','manifest.webmanifest','sound/list.json?v='+VERSION];
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage({type:'keep',v:VERSION,urls})).catch(()=>{})});
 let ask4=null;const alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const paintInst=()=>document.querySelectorAll('.inst').forEach(b=>b.hidden=alone()||!(ask4||IOS));
